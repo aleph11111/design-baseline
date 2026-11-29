@@ -25,6 +25,7 @@ import {
   type TableColumn,
 } from "../shared";
 import { PageFrame, splitShellFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
+import type { HeaderAction, HeaderActions } from "../../layout/HeaderActions";
 import { BandChrome, ToolbarBand } from "../../layout/ToolbarBand";
 import { cn } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
@@ -140,9 +141,11 @@ export type SettingsTableBodyProps<Row> = {
   /** Label for the Add-new button. Default: "Add new". */
   addNewLabel?: string;
   /**
-   * Write actions on the selection, rendered alongside the create action while a visible row is
-   * selected — in the page header `actions` in `SettingsTableShell`, in the body's flush band
-   * standalone (the count caption then reads "{n} selected").
+   * Write actions on the selection, rendered while a visible row is selected — in the page
+   * frame's band (the band's trailing cluster, after the count) in `SettingsTableShell`, in the
+   * body's flush band standalone (the count caption then reads "{n} selected"). Free-form by
+   * design: bulk-write controls are richer than one verb (a segmented control + inputs in the
+   * fleet) and carry no header hierarchy, so they are not typed `HeaderAction`s.
    */
   bulkActions?: React.ReactNode;
   /**
@@ -222,8 +225,9 @@ export type SettingsTableBodyProps<Row> = {
 
 /**
  * The page-shell form: the `PageFrame` slots (title / subtitle / badges / actions) plus the body
- * (which owns the toolbar, count, create, and bulk-write actions — routed to the frame's `toolbar`
- * / `count` slots and header `actions` here, not to the body's own band). Composes
+ * (which owns the toolbar, count, create, and bulk-write controls — routed to the frame's `toolbar`
+ * / `count` slots, the header `actions` (create, as the typed `primary`), and the frame's internal
+ * `trailing` band slot (bulk-write node) here, not to the body's own band). Composes
  * `SettingsTableBody` as its frame body, so the frame owns the heading and the one raised surface
  * while the body owns the table, its rows, and the selection planes.
  *
@@ -604,9 +608,11 @@ function hideBelowContainerClass(col: Pick<TableColumn<unknown>, "hideBelow" | "
 /**
  * The page-archetype shell (D2) — `SettingsTableBody` inside a `PageFrame`. The frame owns the
  * heading, the one raised surface, the toolbar band (search / filters, and the result count — or
- * "{n} selected" while a row is selected), and the create + bulk-write actions; the body owns the
- * table, its rows, and the selection planes. The `toolbar` / `rowLabel` / `bulkActions` /
- * `onBulkDelete` props are routed to the frame's `toolbar` / `count` slots and header `actions`
+ * "{n} selected" while a row is selected) with the bulk-write node trailing it, and the header
+ * `actions` (the consumer's typed verbs plus, when `onAddNew` is set, the shell's create action
+ * as the typed `primary`); the body owns the table, its rows, and the selection planes. The
+ * `toolbar` / `rowLabel` / `bulkActions` / `onBulkDelete` props are routed to the frame's
+ * `toolbar` / `count` slots, the header `actions`, and the frame's internal `trailing` band slot
  * — not forwarded to the body — so the frame is the page's only band and the body's own band
  * stays out of a standalone page.
  *
@@ -618,7 +624,7 @@ function hideBelowContainerClass(col: Pick<TableColumn<unknown>, "hideBelow" | "
  * nested frame it is a second nested heading repeating the tab label.
  */
 export function SettingsTableShell<Row>(props: SettingsTableShellProps<Row>): React.ReactElement {
-  const { actions, rows, getRowId, onAddNew, addNewLabel: addNewLabelProp, rowLabel, bulkActions, onBulkDelete, labels, bulkSelectable, selectedIds = [], onBulkSelectChange } = props;
+  const { rows, getRowId, onAddNew, addNewLabel: addNewLabelProp, rowLabel, bulkActions, onBulkDelete, labels, bulkSelectable, selectedIds = [], onBulkSelectChange } = props;
   // One split, no per-prop forward: frame slots go to `PageFrame`, every other prop to the body.
   const { frame, body } = splitShellFrameProps(props);
   const L = useLabels();
@@ -644,18 +650,42 @@ export function SettingsTableShell<Row>(props: SettingsTableShellProps<Row>): Re
     onBulkSelectChange,
   });
 
-  const addButton = onAddNew ? <SettingsTableAddButton onAddNew={onAddNew} label={addNewLabel} /> : null;
-  const mergedActions =
-    bulkNode.show || addButton || actions ? (
-      <>
-        {bulkNode.show && bulkNode.node}
-        {addButton}
-        {actions}
-      </>
-    ) : undefined;
+  // The shell's create action is the page's one primary verb (create included, ADR-0008 slot
+  // map) — so it lands in the header `actions` as the typed `primary`, spread over the
+  // consumer's `menu` / `renderLink`, and the consumer's own primary demoted to `secondary`.
+  // (The same merge shape `StructureBuilderShell` uses for its Save action — save here that
+  // create always wins the primary slot when present.) `frame.actions` is the consumer's
+  // `actions` prop (routed by the split); the merge forwards it, so the swallowed-slot
+  // lint sees the forward.
+  const createAction: HeaderAction | undefined = onAddNew
+    ? { label: addNewLabel, icon: Plus, onSelect: onAddNew }
+    : undefined;
+  const consumerActions: HeaderActions | undefined = frame.actions;
+  const headerActions: HeaderActions | undefined =
+    createAction || consumerActions
+      ? {
+          ...consumerActions,
+          primary: createAction ?? consumerActions?.primary,
+          secondary: [
+            ...(createAction && consumerActions?.primary ? [consumerActions.primary] : []),
+            ...(consumerActions?.secondary ?? []),
+          ],
+        }
+      : undefined;
+
+  // The free-form bulk-write node (a `SegmentedControl` + inputs in the fleet — no header
+  // hierarchy applies) has no header home: it rides the frame's internal `trailing` band slot,
+  // after the count, the same cluster the body's flush band and list-with-detail's bulk band use.
+  const trailing = bulkNode.show ? bulkNode.node : undefined;
 
   return (
-    <PageFrame {...frame} title={props.title} actions={mergedActions} count={count}>
+    <PageFrame
+      {...frame}
+      title={props.title}
+      actions={headerActions}
+      trailing={trailing}
+      count={count}
+    >
       {/* The frame owns the page's toolbar/count/bulk-write actions; the body's own band is
           suppressed so the page has exactly one band. `onAddNew` still drives the body's
           empty-state CTA. The frame surface never pads its body, so `flush={false}` keeps the
