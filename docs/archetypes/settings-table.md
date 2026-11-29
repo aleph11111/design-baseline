@@ -13,7 +13,7 @@ status: locked
 
 > **v3.5 (2026-11-26) — create is the typed `primary` of the header
 > `actions`; the free-form bulk node rides the band.** `PageFrame` `actions`
-> is typed-only as of v0.71.0 (the rendered-node form is removed), and this
+> is typed-only as of v0.79.0 (the rendered-node form is removed), and this
 > shell was composing its own free-form `bulkActions` node plus the `onAddNew`
 > button into it — the node form this bump removes. The shell now maps
 > `onAddNew` to a **typed `primary`** of the header `actions` (the one primary
@@ -195,7 +195,7 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
 
 **Allowed variation:**
 - **`subtitle`** / **`badges`** — compact metadata and read-only status next to the title.
-- **`actions`** — the consumer's page verbs, typed only (the page header's `{ primary, secondary, menu }` form, v0.71.0), plus the shell's create action: the shell maps `onAddNew` (label `addNewLabel`, default "Add new") to the **typed `primary`** of this slot, and a consumer `primary` demotes to a `secondary` with it (at most two secondary inline — "Import", "Sync"-style verbs; the rest behind one `⋯` menu). `menu` / `renderLink` pass through the merge untouched. Don't pass an Add button in `actions` yourself — the shell owns it from `onAddNew`.
+- **`actions`** — the consumer's page verbs, typed only (the page header's `{ primary, secondary, menu }` form, v0.79.0), plus the shell's create action: the shell maps `onAddNew` (label `addNewLabel`, default "Add new") to the **typed `primary`** of this slot, and a consumer `primary` demotes to a `secondary` with it (at most two secondary inline — "Import", "Sync"-style verbs; the rest behind one `⋯` menu). `menu` / `renderLink` pass through the merge untouched. Don't pass an Add button in `actions` yourself — the shell owns it from `onAddNew`.
 
 **Forbidden:**
 - A hand-rolled page title or header — always the shell's props.

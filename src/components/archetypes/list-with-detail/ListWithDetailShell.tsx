@@ -579,7 +579,7 @@ export function ListWithDetailBody<Row>(
             // (absolute, top-4 right-4; touch: right-1, 44px) floats over the
             // bar's right edge, so the bar's right padding clears it — for the
             // title too when the actions wrap beneath it (structural).
-            // `detailActions` is typed-only since v4.9 (v0.71.0): the capped
+            // `detailActions` is typed-only since v4.9 (v0.79.0): the capped
             // row stays on one line from `sm` up and widens the overlay
             // (ADR-0010) — the conditional that used to gate this on the
             // typed/node discriminant is now just presence. On phone the ⋯
