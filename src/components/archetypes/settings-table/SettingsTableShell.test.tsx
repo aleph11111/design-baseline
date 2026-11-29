@@ -334,7 +334,7 @@ describe("SettingsTableShell row-checkbox accessible names", () => {
 });
 
 describe("SettingsTableShell — page frame (ADR-0008)", () => {
-  it("renders one h1, no on-surface title; the typed page verb in the header, Add in the band's trailing cluster, count in the band", () => {
+  it("renders one h1, no on-surface title; the shell's create action is the header's typed primary, the consumer's primary demotes to secondary, count in the band", () => {
     const { container } = render(
       <SettingsTableShell
         title="Suppliers"
@@ -351,16 +351,17 @@ describe("SettingsTableShell — page frame (ADR-0008)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getAllByText("Suppliers")).toHaveLength(1);
     expect(container.querySelector('[data-slot="surface-header"]')).toBeNull();
-    // The shell's own create action is shell-owned: it rides the band's trailing
-    // cluster (inside the raised surface, between the count and the View menu),
-    // not the typed header actions.
+    // The shell's create action is the page's one primary verb (ADR-0008: create
+    // included), so it owns the header's primary slot; the consumer's primary
+    // demotes to a secondary inline button. Both are header buttons.
     const add = screen.getByRole("button", { name: "Add supplier" });
-    const band = screen.getByRole("textbox", { name: "Search" }).closest(".border-b") as HTMLElement;
-    expect(band.contains(add)).toBe(true);
-    expect(band.textContent).toContain("3 suppliers");
-    // The typed page verb stays in the page header, clear of the band.
     const exp = screen.getByRole("button", { name: "Export" });
+    const band = screen.getByRole("textbox", { name: "Search" }).closest(".border-b") as HTMLElement;
+    expect(band.contains(add)).toBe(false);
     expect(band.contains(exp)).toBe(false);
+    // Nothing rides the band when no row is selected: no trailing cluster at all.
+    expect(band.textContent).toContain("3 suppliers");
+    expect(band.querySelector("[data-band-trailing]")).toBeNull();
   });
 
   it("bulk mode: '{n} selected' replaces the count; bulk delete rides the band's trailing cluster", () => {
@@ -402,6 +403,50 @@ describe("SettingsTableShell — page frame (ADR-0008)", () => {
     );
     expect(container.textContent).toContain("3 suppliers");
     expect(container.textContent).not.toContain("1 selected");
+  });
+
+  it("a consumer's menu items and renderLink survive the shell's create-primary merge", () => {
+    const onDelete = vi.fn();
+    render(
+      <SettingsTableShell
+        title="Suppliers"
+        rows={makeRows(3)}
+        columns={columns}
+        getRowId={(r) => r.id}
+        rowLabel="suppliers"
+        onAddNew={() => {}}
+        actions={{
+          menu: [{ label: "Delete all", destructive: true, onSelect: onDelete }],
+        }}
+      />,
+    );
+    // "Delete all" is destructive: menu-only, so no inline button for it — the
+    // ⋯ trigger exists because the consumer's menu (plus nothing else) feeds it.
+    expect(screen.queryByRole("button", { name: "Delete all" })).toBeNull();
+    const trigger = screen.getByRole("button", { name: "More actions" });
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+    const menu = document.querySelector<HTMLElement>('[role="menu"]');
+    if (!menu) throw new Error("menu did not open");
+    const items = Array.from(menu.querySelectorAll('[role="menuitem"]')).map((i) => i.textContent);
+    expect(items).toEqual(["Delete all"]);
+    // renderLink survives the merge too: an href secondary renders through the
+    // consumer's link renderer, not the default <a>.
+    render(
+      <SettingsTableShell
+        title="Suppliers"
+        rows={makeRows(3)}
+        columns={columns}
+        getRowId={(r) => r.id}
+        rowLabel="suppliers"
+        actions={{
+          secondary: [{ label: "Report", href: "/r" }],
+          renderLink: (href, children) => <a href={href} data-router-link="">{children}</a>,
+        }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Report" });
+    expect(link.getAttribute("href")).toBe("/r");
+    expect(link.hasAttribute("data-router-link")).toBe(true);
   });
 });
 

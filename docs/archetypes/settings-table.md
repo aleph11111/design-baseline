@@ -11,19 +11,22 @@ status: locked
 
 # Archetype D2 — Settings table
 
-> **v3.5 (2026-11-26) — shell-owned create + bulk writes ride the band;
-> header `actions` is the consumer's typed verbs only.** `PageFrame` `actions`
+> **v3.5 (2026-11-26) — create is the typed `primary` of the header
+> `actions`; the free-form bulk node rides the band.** `PageFrame` `actions`
 > is typed-only as of v0.71.0 (the rendered-node form is removed), and this
 > shell was composing its own free-form `bulkActions` node plus the `onAddNew`
-> button into it — the node form this bump removes. The shell's create and
-> bulk-write controls now render in the toolbar band's right cluster (the
-> frame's `trailing` slot — between the `count` caption and the View menu),
-> where the caption already reads "{n} selected" while a row is selected; the
-> consumer's whole-page verbs stay in the header `actions` (Layer 3). The
-> frameless body's flush band already held create + bulk there — the page form
-> now matches it. Breaking for a consumer that passed rendered nodes as this
-> shell's `actions`: pass `{ primary, secondary, menu }`. `bulkActions`,
-> `onBulkDelete` and `onAddNew` (label `addNewLabel`) are unchanged.
+> button into it — the node form this bump removes. The shell now maps
+> `onAddNew` to a **typed `primary`** of the header `actions` (the one primary
+> action, create included — ADR-0008's slot map); a consumer `primary` demotes
+> to a `secondary` with it, and the consumer's `menu` / `renderLink` pass
+> through untouched. The free-form bulk-write node — which carries no header
+> hierarchy (a `SegmentedControl` + inputs in the fleet) — is the only
+> shell-owned control without a header home: it rides the frame's internal
+> `trailing` band slot (between the `count` caption and the View menu), the
+> same home the frameless body's flush band already gave it. Breaking for a
+> consumer that passed rendered nodes as this shell's `actions`: pass
+> `{ primary, secondary, menu }`. `bulkActions`, `onBulkDelete` and `onAddNew`
+> (label `addNewLabel`) are unchanged.
 >
 > **v3.3 (2026-10-06) — narrow the frameless body's default-`flush` placement
 > to a `SettingsPageShell` tab.** Docs / JSDoc only, no behavior change. The
@@ -192,7 +195,7 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
 
 **Allowed variation:**
 - **`subtitle`** / **`badges`** — compact metadata and read-only status next to the title.
-- **`actions`** — the consumer's page verbs only, typed only (the page header's `{ primary, secondary, menu }` form, v0.71.0): the one primary action plus at most two secondary ones (e.g. "Import", "Sync" as an async action button) — never rendered nodes. The create action comes from `onAddNew` (label `addNewLabel`, default "Add new"), which the shell renders in the toolbar band's right cluster (after the `count` caption), not in the header; don't also pass an Add button.
+- **`actions`** — the consumer's page verbs, typed only (the page header's `{ primary, secondary, menu }` form, v0.71.0), plus the shell's create action: the shell maps `onAddNew` (label `addNewLabel`, default "Add new") to the **typed `primary`** of this slot, and a consumer `primary` demotes to a `secondary` with it (at most two secondary inline — "Import", "Sync"-style verbs; the rest behind one `⋯` menu). `menu` / `renderLink` pass through the merge untouched. Don't pass an Add button in `actions` yourself — the shell owns it from `onAddNew`.
 
 **Forbidden:**
 - A hand-rolled page title or header — always the shell's props.
@@ -204,11 +207,11 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
 **Required:**
 - **Result count** — `rowLabel` (the entity-plural noun, or a function of the count for singular/plural nouns) makes the shell render `{n} {entity-plural}`, `n` being the length of the (filtered) `rows`. While bulk selection is active, "{n} selected" replaces it.
 
-**Allowed variation** (all in the `toolbar` slot — it holds controls that **scope** the rows, never writes):
+**Allowed variation** (the band's contents — `toolbar` on the left holds controls that **scope** the rows, never writes; write actions on the right ride the frame's internal `trailing` band slot):
 - **Search input** — the shared **search-input molecule**; never hand-rolled. Required when the dataset is not intrinsically small (threshold: more than ~10 rows). Omit for pages where search adds no value (e.g. a fixed list of ≤10 numbering series).
 - **Filter pill bar** — for categorical filters (e.g. status), via the shared **one-of-N segmented control** — a pill row — not a dropdown select.
 - **Binary filter switches** — for toggle-style filters (e.g. "Show archived").
-- **Bulk actions** — `bulkActions` / `onBulkDelete` are write actions on the selection: they render in the toolbar band's right cluster (after the `count` caption) only while a visible row is selected; the header `actions` stays the consumer's typed page verbs.
+- **Bulk actions** — `bulkActions` / `onBulkDelete` are write actions on the selection: they render in the toolbar band's right cluster (after the `count` caption) only while a visible row is selected. The free-form node (no header hierarchy applies) is the only shell-owned control without a header home; the create action stays the header's typed `primary` (Layer 3).
 
 **Forbidden:**
 - Status filters rendered as dropdown selects (use the segmented control).
@@ -251,7 +254,9 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
     visible row is selected and a bulk action exists, otherwise "{n} {rowLabel}".
   - The `count` caption and the bulk actions derive from the same shared helper
     (`computeBulkSelection` / `resolveBulkActions`) the page form routes to the
-    frame's `count` / `actions` slots, so the two cannot disagree.
+    frame's `count` slot, the header `actions` (create, as the typed `primary`),
+    and the frame's internal `trailing` band slot (the free-form bulk node), so
+    the two cannot disagree.
 - **Edge-to-edge (frameless placement only).** The `SettingsPageShell` tab
   panel pads its bodies (`p-5`); a body is edge-to-edge only for a
   tab-placement case — so the body bleeds its chrome out of that pad and the
@@ -497,9 +502,10 @@ When a target project applies this archetype, it wires the generic primitives to
       overlay (that's archetype A). *Wrapper tell:* a detail panel bolted on.
       (Split-pane variant: the click selects the row the frame's edit pane
       edits — Layer 5.)
-- [ ] **Page verbs are typed page `actions`** (`{ primary, secondary, menu }`);
-      create (`onAddNew`) and bulk writes (`bulkActions` / `onBulkDelete`) render in the band's
-      right cluster; filters and search are the `toolbar`; no second home for either.
+- [ ] **Page verbs are typed page `actions`** (`{ primary, secondary, menu }`)
+      with the create action the typed `primary` (from `onAddNew`); the free-form
+      bulk writes (`bulkActions` / `onBulkDelete`) ride the band's right
+      cluster; filters and search are the `toolbar`; no second home for either.
 - [ ] **One settings-table shell** owns the page frame + table + row-actions dropdown; no
       hand-rolled card. (Split-pane variant: the edit form is the frame's
       right pane, hairline-divided — the page's only raised surface, never a

@@ -65,11 +65,13 @@ export type PageFrameProps = {
    *  treatment. Pass the formatted string (`"12 results"`). */
   count?: React.ReactNode;
   /**
-   * Shell-owned controls in the band's right cluster, between the count and
-   * the View menu: the shell's own create action and bulk-write actions for a
-   * selection. A shell (settings-table) passes it — a page never does; page
-   * verbs belong to the typed `actions` slot. Below `md` it rides its own
-   * wrapping row so a wide cluster never overflows the phone.
+   * Shell-owned slot only (internal — not in `PageShellFrameProps`, so a page
+   * never sees it and no shell consumer can route it): free-form controls in
+   * the band's right cluster, between the count and the View menu. The
+   * settings-table shell passes its free-form bulk-write node here; the
+   * shell's create action stays a typed `primary` in `actions` (ADR-0008).
+   * Below `md` it rides its own wrapping row so a wide cluster never
+   * overflows the phone.
    */
   trailing?: React.ReactNode;
   /**
@@ -106,14 +108,25 @@ export type PageFrameProps = {
 };
 
 /**
- * The `PageFrame` slots a full-frame page shell takes and forwards: every slot
- * except the body, the structural root class, and the back-link/icon header
- * chrome (detail and form pages pick those by contract). An `Omit`, not a
- * `Pick`, so a new `PageFrame` slot reaches every shell built from it.
+ * The `PageFrame` slots a full-frame page shell takes and forwards: every
+ * page-facing slot except the body, the structural root class, the
+ * back-link/icon header chrome (detail and form pages pick those by
+ * contract), and the internal shell-only `trailing` band slot (a shell
+ * composes it directly; a page or shell consumer never routes it through).
+ * An `Omit`, not a `Pick`, so a new page-facing `PageFrame` slot reaches
+ * every shell built from it.
  */
 export type PageShellFrameProps = Omit<
   PageFrameProps,
-  "children" | "className" | "body" | "titleStep" | "icon" | "backHref" | "backLabel" | "renderBackLink"
+  | "children"
+  | "className"
+  | "body"
+  | "titleStep"
+  | "icon"
+  | "backHref"
+  | "backLabel"
+  | "renderBackLink"
+  | "trailing"
 >;
 
 /**
@@ -133,7 +146,6 @@ export const PAGE_SHELL_FRAME_KEYS = {
   onResetFilters: true,
   filterLabels: true,
   count: true,
-  trailing: true,
   viewOptions: true,
   viewOptionsLabel: true,
 } satisfies Record<keyof PageShellFrameProps, true>;
