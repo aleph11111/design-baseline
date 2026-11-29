@@ -624,7 +624,7 @@ function hideBelowContainerClass(col: Pick<TableColumn<unknown>, "hideBelow" | "
  * nested frame it is a second nested heading repeating the tab label.
  */
 export function SettingsTableShell<Row>(props: SettingsTableShellProps<Row>): React.ReactElement {
-  const { actions, rows, getRowId, onAddNew, addNewLabel: addNewLabelProp, rowLabel, bulkActions, onBulkDelete, labels, bulkSelectable, selectedIds = [], onBulkSelectChange } = props;
+  const { rows, getRowId, onAddNew, addNewLabel: addNewLabelProp, rowLabel, bulkActions, onBulkDelete, labels, bulkSelectable, selectedIds = [], onBulkSelectChange } = props;
   // One split, no per-prop forward: frame slots go to `PageFrame`, every other prop to the body.
   const { frame, body } = splitShellFrameProps(props);
   const L = useLabels();
@@ -651,21 +651,24 @@ export function SettingsTableShell<Row>(props: SettingsTableShellProps<Row>): Re
   });
 
   // The shell's create action is the page's one primary verb (create included, ADR-0008 slot
-  // map) — so it lands in the header `actions` as the typed `primary`, spread last over the
+  // map) — so it lands in the header `actions` as the typed `primary`, spread over the
   // consumer's `menu` / `renderLink`, and the consumer's own primary demoted to `secondary`.
   // (The same merge shape `StructureBuilderShell` uses for its Save action — save here that
-  // create always wins the primary slot when present.)
+  // create always wins the primary slot when present.) `frame.actions` is the consumer's
+  // `actions` prop (routed by the split); the merge forwards it, so the swallowed-slot
+  // lint sees the forward.
   const createAction: HeaderAction | undefined = onAddNew
     ? { label: addNewLabel, icon: Plus, onSelect: onAddNew }
     : undefined;
+  const consumerActions: HeaderActions | undefined = frame.actions;
   const headerActions: HeaderActions | undefined =
-    createAction || actions
+    createAction || consumerActions
       ? {
-          ...actions,
-          primary: createAction ?? actions?.primary,
+          ...consumerActions,
+          primary: createAction ?? consumerActions?.primary,
           secondary: [
-            ...(createAction && actions?.primary ? [actions.primary] : []),
-            ...(actions?.secondary ?? []),
+            ...(createAction && consumerActions?.primary ? [consumerActions.primary] : []),
+            ...(consumerActions?.secondary ?? []),
           ],
         }
       : undefined;
