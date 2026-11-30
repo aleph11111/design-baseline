@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: '2026-11-27'
-status: ready
+status: done
 depends_on: [import-wizard-sr-only-escapes-step-scroller]
 gate:
   score: 5
