@@ -131,11 +131,51 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   for (const el of nested.slice(0, 5))
     problems.push(`nestedOverflow: ${describe(el)} scrolls sideways (${Math.round(el.scrollWidth)}px in a ${Math.round(el.clientWidth)}px box, no data-scroll-region)`);
 
+  const CLIP_AXIS = new Set(["hidden", "clip"]); // hides text past its box
+  const SCROLL_AXIS = new Set(["auto", "scroll"]); // paints only inside its box
+  const axisVals = (s) => {
+    // jsdom does not expand the `overflow` shorthand into the longhands (see
+    // the textClip check below) — an unexpanded longhand stays at "visible",
+    // so the shorthand's tokens (first x, second y; one token is both) carry.
+    const t = s.overflow ? s.overflow.trim().split(/\s+/) : ["", ""];
+    const pick = (long, tok) => (long && long !== "visible" ? long : tok !== "visible" ? tok : "visible");
+    return { x: pick(s.overflowX, t[0]), y: pick(s.overflowY, t.length === 1 ? t[0] : t[1]) };
+  };
+  // Painted line fragments, PER LINE, for the own-text nodes of `el`.
+  // `el.getClientRects()` is the union of an element's boxes in real Chrome:
+  // per-line for INLINE holders (a span's painted line boxes) but a single
+  // BORDER BOX for BLOCK holders (`p`, `td`, `div`) — whose multi-line box
+  // intersects any neighbour sitting inside it even when the glyph lines do
+  // not touch, so the painted lines are read from the text nodes themselves
+  // instead: one `Range` per direct text node, its `getClientRects()` the
+  // painted line boxes. The Range is kept (one per text node): its geometry
+  // is re-read for every OTHER box the pair scan pairs against, and a fresh
+  // Range per pair would re-run the text-node text layout each time. jsdom
+  // has no Range geometry API (`Range.prototype.getClientRects` is absent),
+  // so the fallback chain keeps the old behaviour there: the element's own
+  // `getClientRects`, or the border box when those are empty (no layout).
+  const rangeRects = new WeakMap(); // el → Range[] for its own text nodes, or []
+  const textNodeRange = (el) => {
+    let list = rangeRects.get(el);
+    if (!list) {
+      // jsdom has no Range geometry (no `Range.prototype.getClientRects`):
+      // no Range is built there, and the element-rects fallback below stands
+      // in. `document.createRange` may NOT be detached (it throws
+      // "Illegal invocation" on a bare call — probed in real Chrome), so it
+      // is called on `document`.
+      list =
+        typeof document.createRange === "function" && Range.prototype.getClientRects
+          ? [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return r; })
+          : [];
+      rangeRects.set(el, list);
+    }
+    return list;
+  };
   // Cut-off text: a box clipping HORIZONTALLY (the axis scrollWidth/clientWidth
   // measure) wider than it is. What counts as a text-bearing box: an own text
-  // node or an own-text DESCENDANT — `<button class="overflow-hidden"><span>`
-  // has no direct text node on the button and the span does not clip itself,
-  // so the clipping box is the offender even though its text is nested.
+  // node or an own-text DESCENDANT whose painted text the box cuts —
+  // `<button class="overflow-hidden"><span>` has no direct text node on the
+  // button and the span does not clip itself, so the clipping box is the offender even though its text is nested.
   // A box that clips text INSIDE a designated horizontal scroller (the
   // `data-scroll-region` convention, the `nestedOverflow` opt-out) is a
   // scroller card, not cut-off text — that distinction is settled per page
@@ -159,7 +199,38 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   // "visible"), so the shorthand's first token (also the x-axis) is read too.
   // In a real browser the two always agree, so this only covers the jsdom unit
   // surface — it can't add findings on the `check:viewports` (Chrome) path.
-  const ownTextDesc = (el) => [...el.querySelectorAll("*")].some(ownText);
+  // A nested text holder counts only when the user sees its text CUT by this
+  // box: the holder is visible, and a painted line of it straddles the box's
+  // right edge. Text wholly past the edge (a translated carousel slide, an
+  // off-canvas drawer) or painted nowhere (a collapsed panel) is hidden on
+  // purpose. Lines are cut by the hidden|clip boxes between the holder and the
+  // box first (text already truncated inside is not cut by this box), but not
+  // by auto|scroll ones: the scroller case stays settled per page, see above.
+  // An absolute/fixed element is clipped along its containing-block chain
+  // (`offsetParent`), so a box that is not on that chain cuts nothing of it.
+  const cutsTextOf = (box, holder) => {
+    let l = -Infinity, t = -Infinity, r = Infinity, b = Infinity;
+    const clipTo = (el, v, x) => {
+      const br = el.getBoundingClientRect();
+      if (x && CLIP_AXIS.has(v.x)) { l = Math.max(l, br.left); r = Math.min(r, br.right); }
+      if (CLIP_AXIS.has(v.y)) { t = Math.max(t, br.top); b = Math.min(b, br.bottom); }
+    };
+    let n = holder;
+    while (n && n !== box) {
+      if (zeroClipped(n)) return false;
+      const s = getComputedStyle(n);
+      clipTo(n, axisVals(s), true);
+      n = s.position === "absolute" || s.position === "fixed" ? n.offsetParent : n.parentElement;
+    }
+    if (n !== box) return false;
+    clipTo(box, axisVals(getComputedStyle(box)), false); // the right edge is the one under test
+    const edge = box.getBoundingClientRect().right;
+    const ranges = textNodeRange(holder);
+    // no Range geometry (jsdom): the holder's box stands in for its lines
+    const lines = ranges.length ? ranges.flatMap((g) => [...g.getClientRects()]) : [holder.getBoundingClientRect()];
+    return lines.some((q) => Math.max(q.left, l) < edge - 1 && Math.min(q.right, r) > edge + 1 && Math.min(q.bottom, b) - Math.max(q.top, t) > 1);
+  };
+  const cutsNestedText = (box) => [...box.querySelectorAll("*")].some((d) => ownText(d) && visible(d) && cutsTextOf(box, d));
   const textClipped = [];
   for (const el of document.body.querySelectorAll("*")) {
     if (!visible(el) || el.closest("[role=dialog],pre,textarea")) continue;
@@ -168,7 +239,7 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
     if (s.overflowX !== "hidden" && s.overflowX !== "clip" && oxTok !== "hidden" && oxTok !== "clip") continue;
     if (el.scrollWidth <= el.clientWidth + 1) continue;
     if (s.textOverflow === "ellipsis") continue;
-    if (!ownText(el) && !ownTextDesc(el)) continue;
+    if (!ownText(el) && !cutsNestedText(el)) continue;
     // report the outermost offender only, not every child inside it
     if (!textClipped.some((c) => c.contains(el))) textClipped.push(el);
   }
@@ -265,16 +336,6 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   // extend past the ancestor that hides them — so fragments are clipped to
   // the elements' overflow ancestors; a clip that removes every fragment
   // leaves nothing painted, and that must NOT fall back to the unclipped box.
-  const CLIP_AXIS = new Set(["hidden", "clip"]); // hides text past its box
-  const SCROLL_AXIS = new Set(["auto", "scroll"]); // paints only inside its box
-  const axisVals = (s) => {
-    // jsdom does not expand the `overflow` shorthand into the longhands (see
-    // the textClip check above) — an unexpanded longhand stays at "visible",
-    // so the shorthand's tokens (first x, second y; one token is both) carry.
-    const t = s.overflow ? s.overflow.trim().split(/\s+/) : ["", ""];
-    const pick = (long, tok) => (long && long !== "visible" ? long : tok !== "visible" ? tok : "visible");
-    return { x: pick(s.overflowX, t[0]), y: pick(s.overflowY, t.length === 1 ? t[0] : t[1]) };
-  };
   const clipSide = (el, other) => {
     // The area an element's text is painted in, RELATIVE TO `other`. A
     // hidden|clip ancestor always cuts: text past its box is not painted (a
@@ -300,36 +361,6 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
       if (cutY) { r.top = Math.max(r.top, ar.top); r.bottom = Math.min(r.bottom, ar.bottom); }
     }
     return r;
-  };
-  // Painted line fragments, PER LINE, for the own-text nodes of `el`.
-  // `el.getClientRects()` is the union of an element's boxes in real Chrome:
-  // per-line for INLINE holders (a span's painted line boxes) but a single
-  // BORDER BOX for BLOCK holders (`p`, `td`, `div`) — whose multi-line box
-  // intersects any neighbour sitting inside it even when the glyph lines do
-  // not touch, so the painted lines are read from the text nodes themselves
-  // instead: one `Range` per direct text node, its `getClientRects()` the
-  // painted line boxes. The Range is kept (one per text node): its geometry
-  // is re-read for every OTHER box the pair scan pairs against, and a fresh
-  // Range per pair would re-run the text-node text layout each time. jsdom
-  // has no Range geometry API (`Range.prototype.getClientRects` is absent),
-  // so the fallback chain keeps the old behaviour there: the element's own
-  // `getClientRects`, or the border box when those are empty (no layout).
-  const rangeRects = new WeakMap(); // el → Range[] for its own text nodes, or []
-  const textNodeRange = (el) => {
-    let list = rangeRects.get(el);
-    if (!list) {
-      // jsdom has no Range geometry (no `Range.prototype.getClientRects`):
-      // no Range is built there, and the element-rects fallback below stands
-      // in. `document.createRange` may NOT be detached (it throws
-      // "Illegal invocation" on a bare call — probed in real Chrome), so it
-      // is called on `document`.
-      list =
-        typeof document.createRange === "function" && Range.prototype.getClientRects
-          ? [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return r; })
-          : [];
-      rangeRects.set(el, list);
-    }
-    return list;
   };
   const fragments = (el, other) => {
     const c = clipSide(el, other);
