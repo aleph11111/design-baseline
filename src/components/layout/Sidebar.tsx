@@ -40,15 +40,21 @@ export interface NavGroup {
 export interface AppSidebarProps {
   /** Brand mark shown in the header — usually a small colored tile with an icon. */
   brand: React.ReactNode;
-  /** App name shown next to the brand mark. */
+  /** App name shown next to the brand mark. Screen-reader text only while a switcher
+   *  fills `aboveNav`, and in the collapsed icon rail. */
   appName: string;
   /**
    * The workspace/tenant/asset switcher — rendered in the top row beside the brand
    * mark, in place of the visible app name (which stays as screen-reader text; ADR-0017).
    * Keep it borderless and one control high (a ghost button). `footer` is the wrong slot for those: it pins
    * them to the bottom of the rail. The wrapper clips overflow so the node cannot
-   * blow out a narrow rail; under `collapsible="icon"` the slot is hidden and only
-   * the brand mark stays.
+   * blow out a narrow rail.
+   *
+   * Under `collapsible="icon"` the slot stays visible: the top row stacks, brand
+   * mark above the slot, and each gets one icon-sized (32px) cell. The switcher
+   * owns its compact variant — key it off `group-data-[collapsible=icon]` (e.g. an
+   * `h-8 w-8` trigger showing an initial or icon, with an `aria-label` naming the
+   * current value) — and its popover must still portal.
    *
    * Because of that clip, anything that pops out of the slot (a switcher list, a
    * menu) MUST render through a portal — `Popover` / `DropdownMenu` fit. An
@@ -61,7 +67,9 @@ export interface AppSidebarProps {
   groups?: NavGroup[];
   /** Items rendered at the bottom of the scroll area (above the footer). */
   bottomItems?: NavItem[];
-  /** Anything to render in the pinned footer (e.g. settings link). */
+  /** Anything to render in the pinned footer (e.g. settings link). Hidden under
+   *  `collapsible="icon"` once collapsed — put anything the icon rail must keep in
+   *  `bottomItems` (each row keeps its icon + tooltip) instead. */
   footer?: React.ReactNode;
   /** Current pathname — used to highlight active links. */
   pathname: string;
@@ -73,7 +81,8 @@ export interface AppSidebarProps {
   /**
    * Passed straight to the `Sidebar` primitive. `"icon"` gives the icon rail,
    * in which nav labels collapse away and the per-item tooltip becomes each
-   * item's only accessible name.
+   * item's only accessible name. Group labels (`NavGroup.label`) and the
+   * `footer` are hidden in the collapsed rail; the `aboveNav` slot is not.
    */
   collapsible?: React.ComponentProps<typeof SidebarRoot>["collapsible"];
   /** Render the primitive's `<SidebarRail />` — the thin drag/click toggle strip. */
@@ -159,16 +168,18 @@ export function AppSidebar({
   return (
     <SidebarRoot collapsible={collapsible} className="border-r border-border">
       {/* One borderless top row (ADR-0017): the brand mark, then the switcher in
-          `aboveNav` — or the app name when there is none. */}
-      <SidebarHeader className="h-12 flex-row items-center gap-2 overflow-hidden px-2 py-0">
+          `aboveNav` — or the app name when there is none. In the collapsed icon
+          rail the row stacks so the brand mark and the switcher each get one
+          icon-sized cell. */}
+      <SidebarHeader className="h-12 flex-row items-center gap-2 overflow-hidden px-2 py-0 group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:py-2">
         <div className="shrink-0">{brand}</div>
         {aboveNav ? (
           <>
             <span className="sr-only">{appName}</span>
-            <div className="min-w-0 flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">{aboveNav}</div>
+            <div className="min-w-0 flex-1 overflow-hidden group-data-[collapsible=icon]:flex-none">{aboveNav}</div>
           </>
         ) : (
-          <span className="truncate font-semibold group-data-[collapsible=icon]:hidden">{appName}</span>
+          <span className="truncate font-semibold group-data-[collapsible=icon]:sr-only">{appName}</span>
         )}
       </SidebarHeader>
 

@@ -1,7 +1,7 @@
 ---
 area: layout
 opened: '2026-11-19'
-status: ready
+status: done
 gate:
   score: 5
   passed:
