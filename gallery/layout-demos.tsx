@@ -39,7 +39,7 @@ import { NativeField } from "@/components/archetypes/raw-input";
 import { SearchInput } from "@/components/ui/search-input";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ControlDensityProvider, JOINED_LABEL_CLASS, JoinedLabelText } from "@/components/ui/toolbar-band";
+import { ControlDensityProvider, JOINED_LABEL_CLASS, JoinedLabelText, ToolbarBandContext } from "@/components/ui/toolbar-band";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { StateView } from "@/components/ui/state-view";
@@ -1079,6 +1079,13 @@ function PageFrameDemo() {
             ))}
             <SelectField label="Zeile" value={formLine} onChange={setFormLine} options={lineOptions} />
           </div>
+        </div>
+      </Variant>
+      <Variant label="non-sheet narrow host (430px) — a joined number NativeField in any auto-width host shrinks to fit; only ToolbarBand re-floors it; checked by `npm run check:joined-label`">
+        <div data-testid="joined-narrow-host" className="w-[430px] max-w-full">
+          <ToolbarBandContext.Provider value={true}>
+            <NativeField label="Betrag (Wochen)" type="number" value={12} onChange={() => {}} />
+          </ToolbarBandContext.Provider>
         </div>
       </Variant>
       <Variant label="crowded band — SearchInput holds its 14rem floor (placeholder never clipped); the band scrolls instead. minWidth overrides it">

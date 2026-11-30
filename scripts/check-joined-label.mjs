@@ -22,7 +22,7 @@ const url = `${gallery.url}/#/l/page-frame`;
 const browser = await launchChrome();
 const failures = [];
 let n = 0;
-const total = 17;
+const total = 18;
 const report = (label, ok, detail) => {
   n++;
   console.log(`[${new Date().toTimeString().slice(0, 8)}] ${n}/${total} ${ok ? "ok  " : "FAIL"} ${label}: ${detail}`);
@@ -265,6 +265,23 @@ try {
   await page.close();
 } catch (e) {
   report("content-fit selects fill the filter-sheet row @ 430px", false, e.message.split("\n")[0]);
+}
+
+// Non-sheet narrow host: outside the band and the filter sheet a joined number field must
+// shrink into its container (default track minmax(0,1fr)), not overflow at its 258px intrinsic width.
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(url);
+  await page.locator('[data-testid="joined-narrow-host"]').waitFor({ timeout: 5000 });
+  const r = await page.evaluate(() => {
+    const host = document.querySelector('[data-testid="joined-narrow-host"]');
+    const input = host.querySelector("input");
+    return { host: Math.round(host.getBoundingClientRect().width), inputRight: input.getBoundingClientRect().right, hostRight: host.getBoundingClientRect().right, scroll: host.scrollWidth > host.clientWidth };
+  });
+  report("joined number field in a 430px non-sheet host", r.host === 430 && r.inputRight <= r.hostRight + 0.5 && !r.scroll, JSON.stringify(r));
+  await page.close();
+} catch (e) {
+  report("joined number field in a 430px non-sheet host", false, e.message.split("\n")[0]);
 }
 
 await browser.close();

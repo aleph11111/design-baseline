@@ -117,7 +117,7 @@ export function ToolbarBand({
   return (
     <div className="flex flex-nowrap items-center justify-between gap-x-4">
       {/* p-1/-m-1: room for the 4px focus ring + offset, which overflow-x clips. */}
-      <ScrollCue className="-m-1 min-w-0 flex-1" scrollClassName="flex flex-nowrap items-center gap-2 p-1">
+      <ScrollCue className="-m-1 min-w-0 flex-1" scrollClassName="flex flex-nowrap items-center gap-2 p-1 [&_div.grid:has(>[data-joined-label])]:grid-cols-[auto_minmax(max-content,1fr)]">
         <ToolbarBandContext.Provider value={true}>
           {has(viewSwitch) && (
             // max-w-full + overflow-x-auto: a switch wider than the band scrolls in its own
