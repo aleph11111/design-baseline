@@ -640,14 +640,15 @@ describe("SettingsTableShell — editDialog follows the pane's visibility", () =
   // jsdom lays nothing out: stub the body's box and the observer, and stand in for the pane's
   // container query with an inline display.
   const pane = () => document.querySelector('[data-slot="settings-table-pane"]') as HTMLElement;
-  let fire: () => void;
+  const observers = new Set<() => void>(); // every live one: ScrollCue observes too
   let bodyWidth: number;
   beforeEach(() => {
     bodyWidth = 780;
+    observers.clear();
     vi.stubGlobal("ResizeObserver", class {
-      constructor(cb: () => void) { fire = () => act(() => cb()); }
-      observe() {}
-      disconnect() {}
+      constructor(private cb: () => void) {}
+      observe() { observers.add(this.cb); }
+      disconnect() { observers.delete(this.cb); }
     });
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => bodyWidth);
   });
@@ -658,7 +659,7 @@ describe("SettingsTableShell — editDialog follows the pane's visibility", () =
   function resize(width: number, display: "none" | "block") {
     bodyWidth = width;
     pane().style.display = display;
-    fire();
+    act(() => observers.forEach((cb) => cb()));
   }
   function Page({ withPane = true }: { withPane?: boolean }) {
     const [row, setRow] = React.useState<Row | null>(null);
