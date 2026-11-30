@@ -1,16 +1,22 @@
 ---
 area: archetypes
-opened: 2026-11-27
-status: needs-enrichment
+opened: '2026-11-27'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:07.659Z'
 value: normal
 model: opus
-model_reason: "check-vs-reference-demo tradeoff: exempt an intentional multi-surface restatement, restructure the fixture, or narrow the check — a design choice a future operator should make"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved fork auto-resolved to the Recommended default; operator must confirm"
-  graded_at: '2026-11-27T14:30:00Z'
+model_reason: >-
+  check-vs-reference-demo tradeoff: exempt an intentional multi-surface restatement, restructure the
+  fixture, or narrow the check — a design choice a future operator should make
 ---
 
 # Reference demos render duplicate money facts by design — settle the duplicateFact handling
@@ -48,8 +54,9 @@ These are the exact findings `check:viewports` records behind the two `PAGE_GAPS
 - `detail-overview` — `duplicateFact: "55,08 €" rendered 3 times in main`; `duplicateFact: "34.0%" rendered 3 times in main`.
 - `print-statement` — `duplicateFact: "18.400 €" rendered 7 times in main`; `duplicateFact: "6.200 €" rendered 7 times in main`; `duplicateFact: "2.100 €" rendered 7 times in main`; `duplicateFact: "26.700 €" rendered 7 times in main`; `duplicateFact: "−7.400 €" rendered 7 times in main`; plus one cap line `duplicateFact: 4 more repeated fact(s) not listed` (the scan's > 5 offender cap mirrors the print-statement's 9 seven× line values).
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 How should `duplicateFact` treat an intentional reference-demo restatement of a money fact? Chosen (Recommended): (a) an explicit `data-fact-exempt` marker the scan skips — a visible, per-call-site opt-out exactly like `nestedOverflow`'s `data-scroll-region`, so the check stays strict everywhere the marker is absent. Alternatives:
 
 - (b) restructure the demo fixtures so a fact renders at most twice, no marker at all. Cheaper for the check; but `detail-overview`'s point is to show the same figure flowing through the rail summary, the breakdown and the nested stat strip, so deduping hollows out the reference.
