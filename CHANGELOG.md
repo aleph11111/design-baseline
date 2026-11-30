@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.84.2
+
+- **Fixed (`NativeField`, `ToolbarBand`):** a joined `NativeField` now defaults its value track to `minmax(0,1fr)`, so a `type=number` input shrinks in any narrow auto-width host instead of overflowing at its 258px intrinsic width. `ToolbarBand` re-scopes the `minmax(max-content,1fr)` floor on its scroll row, so the band still keeps the value whole and scrolls; FilterSheet output is unchanged. New `check:joined-label` case (430px non-sheet host).
+- **Consumer:** none.
+- **Breaking:** no.
+
 ## v0.84.1
 
 - **Fixed (`ScrollCue`, `ToolbarBand`):** the `ScrollCue` scroller and the `ToolbarBand` view-switch box are now `relative`. A static scroller is not the containing block of an absolute `.sr-only` descendant, so the import-wizard step strip's screen-reader state labels escaped the clip and widened the phone card (`scrollWidth` 487 in a 356px card). Every `ScrollCue` caller (`WizardStepper`, `PrintStatementShell`, `FigureTable`, both `ToolbarBand` strips) is fixed at the shared point.

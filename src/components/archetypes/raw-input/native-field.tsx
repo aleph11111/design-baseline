@@ -279,16 +279,13 @@ export function NativeField({
               ? // fixed box: plain flex row — the label gives way first, surplus goes to the input.
                 // inline-flex, not flex: the filter sheet stacks `div.flex` rows into columns.
                 "inline-flex w-full"
-              : "grid grid-cols-[auto_minmax(max-content,1fr)]"
+              : "grid grid-cols-[auto_minmax(0,1fr)]"
           }
         >
           {fieldLabel}
-          {/* min-w-0 so the value cell's automatic minimum does not re-floor the track
-              at the input's intrinsic width; the filter sheet's 130px + minmax(0,1fr)
-              re-scope (FilterSheet, `[&_div.grid:has([data-joined-label])]`) then shrinks
-              a number input below its 258px intrinsic width. `minmax(max-content,1fr)`
-              stays in the band, where the value must keep its own width (the band
-              scrolls instead of clipping it). */}
+          {/* minmax(0,1fr): the value shrinks in any narrow host (a number input is 258px
+              intrinsic). ToolbarBand re-scopes the track to minmax(max-content,1fr) so the
+              band keeps the value's own width and scrolls instead of clipping it. */}
           <div className={fixedBox ? "min-w-0 grow" : "min-w-0"}>{control}</div>
         </div>
       ) : (

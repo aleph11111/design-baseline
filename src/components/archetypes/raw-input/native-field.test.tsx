@@ -204,12 +204,11 @@ describe("NativeField in a PageFrame toolbar band", () => {
     expect(row.className).not.toContain("max-content");
   });
 
-  it("a content-sized field keeps its max-content floor but floors the value cell at 0", () => {
+  it("a content-sized field shrinks by default (minmax(0,1fr)); ToolbarBand re-scopes the floor", () => {
     inBand(<NativeField label="Wochen" type="number" value={12} onChange={() => {}} />);
     const row = (screen.getByText("Wochen").closest("label") as HTMLElement).parentElement as HTMLElement;
-    // The value track still floors at max-content in the band (the band scrolls,
-    // it does not clip the value); what changes is the value cell's own minimum.
-    expect(row.className).toContain("minmax(max-content,1fr)");
+    expect(row.className).toContain("minmax(0,1fr)");
+    expect(row.className).not.toContain("max-content");
     const valueCell = row.lastElementChild as HTMLElement;
     expect(valueCell.className).toContain("min-w-0");
   });
