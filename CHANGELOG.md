@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.81.0
+
+- **Added (`transaction-document`):** optional `LedgerRow.media?: ReactNode` — a small image identifying the line, rendered in a 40px box before the row's label and `detail`; an `img` inside is fitted to the box. A row without it renders as before.
+- **Version bumps:** `transaction-document` contract 1.7 → 1.8, MANIFEST 1.9 → 1.10.
+- **Consumer:** none required; to show thumbnails, bump `design-baseline` and pass your own image element as `media`.
+- **Breaking:** no.
+
 ## v0.80.0
 
 - **Changed (invariants, `checkPageInvariants`):** `textClip`'s nested-holder path (v0.76.0) no longer counts a clipping box just because *any* descendant holds text. A nested holder counts only when it is visible (`aria-hidden`, `inert`, hidden and zero-clipped holders never count) and a painted line of its text (`Range` rects of its own text nodes) straddles the box's right edge by more than 1px. Text wholly past the edge (a translated carousel slide, an off-canvas drawer) or painted nowhere (a collapsed panel) is hidden on purpose. Painted lines are first cut by the `hidden`/`clip` boxes between the holder and the box, so text an inner box already truncates is not reported on the outer one; an `absolute`/`fixed` element follows its containing-block chain (`offsetParent`), so a box that does not clip it never reports it. The direct own-text path, the ellipsis exemption and the jsdom shorthand fallback are unchanged. Inner `auto`/`scroll` boxes deliberately do not cut: the `import-wizard` scroller card stays the per-page gap v0.77.0 settled.

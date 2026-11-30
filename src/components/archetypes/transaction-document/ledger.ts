@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatFigure, type FigureKind } from "../../../lib/format";
 
 /**
@@ -26,6 +27,11 @@ export type LedgerRow = {
   label: string;
   /** Compact second identifier under the label (a set number, a SKU). */
   detail?: string;
+  /**
+   * A small image identifying the line (the consumer's own image element or an
+   * icon), shown in a 40px box before the label. An `img` inside is fitted to it.
+   */
+  media?: ReactNode;
   values: Record<string, number | null | undefined>;
   /**
    * Cell locks, keyed by column `key`: this row's cell in that column can't be

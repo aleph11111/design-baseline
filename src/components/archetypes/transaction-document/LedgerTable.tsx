@@ -103,11 +103,29 @@ export function LedgerTable({
     );
   };
 
+  const name = (row: LedgerRow) => (
+    <>
+      <div className="break-words">{row.label}</div>
+      {row.detail ? <div className="text-xs text-muted-foreground">{row.detail}</div> : null}
+    </>
+  );
+
   const line = (row: LedgerRow, total: boolean) => (
     <TableRow key={row.id} data-slot="td-ledger-row" className={total ? "font-medium" : undefined}>
       <TableCell className="min-w-0 align-top whitespace-normal">
-        <div className="break-words">{row.label}</div>
-        {row.detail ? <div className="text-xs text-muted-foreground">{row.detail}</div> : null}
+        {row.media ? (
+          <div className="flex gap-3">
+            <div
+              data-slot="td-ledger-media"
+              className="flex size-10 shrink-0 items-center justify-center overflow-hidden [&_img]:size-full [&_img]:object-contain"
+            >
+              {row.media}
+            </div>
+            <div className="min-w-0">{name(row)}</div>
+          </div>
+        ) : (
+          name(row)
+        )}
         {total || compactRowLocks
           ? null
           : columns

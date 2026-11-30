@@ -20,7 +20,7 @@
  * a one-line order number, not a heading-sized marketing line).
  */
 import * as React from "react";
-import { Copy, FileDown, Mail, Printer, RotateCcw, Tag, Truck, Undo2, XCircle, Gift, Send, PackageCheck } from "lucide-react";
+import { Copy, FileDown, Mail, Printer, RotateCcw, Tag, Truck, Undo2, XCircle, Gift, Send, PackageCheck, Package } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { formatFigure } from "@/lib/format";
@@ -65,9 +65,12 @@ const orderLine = (id: string, label: string, detail: string, charged: number, c
   detail,
   values: { charged, cost },
 });
+/** Stand-in for the consumer's item image. */
+const thumb = <Package aria-hidden className="size-6 text-muted-foreground" />;
 const ORDER_ROWS = [
-  orderLine("1", "Millennium Falcon (UCS)", "75192-1 · used, complete", 689, 512.4),
-  orderLine("2", "Hogwarts Castle", "71043-1 · new, sealed", 429.9, 318),
+  // `media`: the set lines carry a thumbnail, the shipping fee line has none.
+  { ...orderLine("1", "Millennium Falcon (UCS)", "75192-1 · used, complete", 689, 512.4), media: thumb },
+  { ...orderLine("2", "Hogwarts Castle", "71043-1 · new, sealed", 429.9, 318), media: thumb },
   orderLine("3", "Shipping DHL Paket", "fee", 14.9, 9.49),
 ];
 const orderTotal = orderLine("total", "Total", "", sum(ORDER_ROWS, "charged"), sum(ORDER_ROWS, "cost"));
