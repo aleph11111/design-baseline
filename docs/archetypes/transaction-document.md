@@ -2,7 +2,7 @@
 key: Td
 slug: transaction-document
 kind: page
-version: 1.8
+version: 1.9
 promoted_from: brickshop-manager
 promoted_at: 2026-11-09
 source_spec_version: n/a (no source spec — fleet-synthesis promotion from brickshop-manager's /orders/:id page and the transaction-documents mockup; ADR-0014)
@@ -48,7 +48,9 @@ five is not on this page.
 
 **1 — Identity (the header).** A short header: its title is set one step
 below the display step and the body follows closely, so the next step and the
-ledger reach the first screen. The title once, never cut (it wraps). Beside
+ledger reach the first screen. The title once, on at most **two lines**:
+a longer title is clamped after the second line, and its full text stays
+reachable (in the page and as the title's tooltip). Beside
 it: the **document number** (never wraps, with a copy action), **one status**
 and **at most one attention flag**. Under it: **one sentence** saying what the
 document is, and the optional **document chain** — the related documents in
@@ -176,7 +178,8 @@ read aloud without opening); the default keeps the full sentences.
 - **The phone pins the primary action** to the bottom of the screen while the
   page scrolls, outside every card; on wider screens it sits in the next-step
   card.
-- The long title wraps in full at every width.
+- The title takes at most two lines at every width; a longer one is clamped,
+  its full text still in the page and in the title's tooltip.
 
 ---
 
@@ -276,3 +279,7 @@ read aloud without opening); the default keeps the full sentences.
   applies to every document; the lock changes only with the compact opt-in.
 - **1.8** (2026-11-30) — a ledger line may carry a small identifying image
   before its name. Additive; a line without one is unchanged.
+- **1.9** (2026-11-30) — the document title is capped at two lines: a
+  longer title is clamped, its full text kept in the page and the tooltip.
+  Replaces "never cut (it wraps)", which the page-heading two-line rule
+  forbids.

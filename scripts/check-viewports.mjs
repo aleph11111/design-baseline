@@ -47,14 +47,6 @@ const SWEEP_GAPS = {};
 // every width of that page only (triad, sweep, variants) — never donor-wide,
 // so the same code still fails on every other page.
 const PAGE_GAPS = {
-  // transaction-document's contract wraps the long document title in full at
-  // every width; headingLines (v0.71.0) caps any h1 at 2 lines. The demo's
-  // long title is 3-4 lines everywhere. Which rule wins is decided in the ticket.
-  // (The phone next-step panel's cut-off side-effect line — textClip's widened
-  // nested-holder scope, v0.76.0 — was settled in v0.77.0: the card's side-effect
-  // line now wraps within the panel, so the panel's textClip gap closed and the
-  // code re-asserts. Only the headingLines gap remains here.)
-  "transaction-document": { headingLines: "transaction-document-title-vs-heading-lines" },
   // duplicateFact (v0.72.0) fires on the two money-dense reference demos BY
   // DESIGN: detail-overview restates the order's headline figures (gross
   // profit, margin) in the rail summary, the financial breakdown AND the
