@@ -1,16 +1,22 @@
 ---
 area: archetypes
-opened: 2026-11-19
-status: needs-enrichment
+opened: '2026-11-19'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:14.037Z'
 value: normal
 model: opus
-model_reason: "archetype shape is the deliverable: a page-level detail slot must reconcile grouped-list Forbidden #5 with list-with-detail's sheet/overlay without forking either contract"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved fork (page-level detail slot vs rowActions-only) capped at 4"
-  graded_at: 2026-11-19T00:00:00Z
+model_reason: >-
+  archetype shape is the deliverable: a page-level detail slot must reconcile grouped-list Forbidden
+  #5 with list-with-detail's sheet/overlay without forking either contract
 ---
 
 # Grouped-list gap: page-level detail pane across sections
@@ -39,6 +45,7 @@ Repro: try to give `WorkQueueGroups` / `GroupedListSection` a `detail` prop; non
 - [[archetype-gap-list-with-detail-bulk-stepping-summary]]
 - [[page-body-section-card-stack-grouped-list]]
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Fork auto-resolved to the first option: (A, asserted above) page-level detail slot on `GroupedListShell`, or (B) a documented `rowActions`-only pattern with no detail pane (detail navigation to a dedicated route). B loses the pane the consumer needs today; A widens the grouped-list contract. Operator to confirm A before `/feat`.
