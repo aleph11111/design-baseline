@@ -1,17 +1,22 @@
 ---
 area: layout
-opened: 2026-11-19
-status: needs-enrichment
+opened: '2026-11-19'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:40.171Z'
 value: normal
 model: opus
-model_reason: "design choice on the icon-rail header layout (ADR-0017 contract) plus a consumer-facing slot contract"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, related]
-  failed:
-    - acceptance: "no testable assertion yet"
-    - open_question: "unresolved Open question caps the score at 4"
-  graded_at: 2026-11-19T00:00:00Z
+model_reason: >-
+  design choice on the icon-rail header layout (ADR-0017 contract) plus a consumer-facing slot
+  contract
 ---
 
 # AppSidebar aboveNav switcher disappears under collapsible icon
@@ -39,6 +44,7 @@ Since v0.59.0 (ADR-0017, PR #838) `AppSidebar` in `src/components/layout/Sidebar
 - [[compact-density-step-md-up]]
 - [ADR-0017](/docs/adr/0017-compact-density-step.md) — A compact density step for desktop surfaces
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Alternative to the asserted approach: keep the slot hidden in icon mode and instead give the brand mark itself a switcher affordance (brand tile becomes the switcher trigger when `aboveNav` is set). Cheaper for the rail, but the switcher then needs a second API (a compact trigger prop) and the brand tile doubles as navigation chrome. Asserted default: render the slot and let the switcher own its compact variant. Confirm before `/feat`.
