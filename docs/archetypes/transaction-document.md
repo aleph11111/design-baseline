@@ -2,7 +2,7 @@
 key: Td
 slug: transaction-document
 kind: page
-version: 1.7
+version: 1.8
 promoted_from: brickshop-manager
 promoted_at: 2026-11-09
 source_spec_version: n/a (no source spec — fleet-synthesis promotion from brickshop-manager's /orders/:id page and the transaction-documents mockup; ADR-0014)
@@ -107,7 +107,9 @@ never a per-line column of empty cells.
 by clearing a cell. When the consumer supports it, the ledger carries its own
 add control (labelled for what it adds, e.g. *Add cost*) and a remove control
 on each line; a line that can't be dropped (an item line) opts out of removal.
-A line may also carry its **own actions** (open its stock lot), rendered with
+A line may carry a **media** mark — a small identifying image for the line
+(a picture of the item), shown at one fixed small size before its name and
+second identifier; a line without one reserves no space. A line may also carry its **own actions** (open its stock lot), rendered with
 the line. A locked ledger shows neither add nor remove. A line's cell lock may show
 compactly beside its figure, and a column lock on the ledger's header line, to keep the ledger short (see Locks).
 
@@ -272,3 +274,5 @@ read aloud without opening); the default keeps the full sentences.
   (one line per row); the identity progress line renders full width under
   the header instead of in the header's subtitle column. The progress move
   applies to every document; the lock changes only with the compact opt-in.
+- **1.8** (2026-11-30) — a ledger line may carry a small identifying image
+  before its name. Additive; a line without one is unchanged.

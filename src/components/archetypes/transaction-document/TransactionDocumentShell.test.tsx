@@ -433,6 +433,18 @@ describe("TransactionDocumentShell — row locks, add and remove", () => {
   });
 });
 
+describe("TransactionDocumentShell — row media", () => {
+  it("boxes a row's media before its label; a row without media has no box", () => {
+    render(<TransactionDocumentDemo />);
+    const rows = [...slot("td-ledger-table").querySelectorAll<HTMLElement>('tbody [data-slot="td-ledger-row"]')];
+    const box = rows[0]!.querySelector('[data-slot="td-ledger-media"]')!;
+    expect(box.className.split(" ")).toContain("size-10");
+    expect(box.nextElementSibling!.textContent).toContain("Millennium Falcon (UCS)75192-1");
+    expect(rows[2]!.querySelector('[data-slot="td-ledger-media"]')).toBeNull();
+    expect(rows[2]!.querySelector("td")!.firstElementChild!.textContent).toBe("Shipping DHL Paket");
+  });
+});
+
 describe("fitColumns", () => {
   const cols: LedgerColumn[] = [
     { key: "charged", label: "C", kind: "currency", priority: 1 },
