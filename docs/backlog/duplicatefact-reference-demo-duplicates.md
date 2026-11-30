@@ -2,6 +2,7 @@
 area: archetypes
 opened: '2026-11-27'
 status: ready
+depends_on: [import-wizard-sr-only-escapes-step-scroller]
 gate:
   score: 5
   passed:
@@ -46,6 +47,7 @@ The `duplicateFact` check shipped in v0.72.0 (`src/testing/invariants.mjs`, `mea
 - [[invariants-duplicate-fact-check]] — ships the `duplicateFact` check and records these two demos as page-scoped known gaps
 - [[invariants-overflow-blind-under-mobile-emulation]] — sibling check in the same `measure` function and the same `data-scroll-region` / `PAGE_GAPS` exemption machinery
 - [[layout-invariants-nested-overflow]] — the `nestedOverflow` / `data-scroll-region` marker pattern an exemption would mirror
+- [[import-wizard-sr-only-escapes-step-scroller]] — must ship first: both edit PAGE_GAPS, src/testing/invariants.mjs and docs/STYLE.md
 
 ## Recorded known gaps (re-verified 2026-11-27)
 
