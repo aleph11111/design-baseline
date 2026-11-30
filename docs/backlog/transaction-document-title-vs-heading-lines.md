@@ -2,6 +2,7 @@
 area: layout
 opened: '2026-11-26'
 status: ready
+depends_on: [import-wizard-sr-only-escapes-step-scroller]
 gate:
   score: 5
   passed:
@@ -47,6 +48,7 @@ Repro: `npm run check:viewports` on the PR branch. Every transaction-document pa
 - [[transaction-document-header-title-action-overlap-1024]] — same long title and header at 1024 (3 lines, 22px action overlap); the 2-line clamp may remove that overlap, so check it when working either ticket
 - [[invariants-page-title-collapse]] — sibling title invariant in the same helper
 - [[archetype-gap-transaction-document]] — origin of the archetype and its title contract
+- [[import-wizard-sr-only-escapes-step-scroller]] — must ship first: both edit PAGE_GAPS in scripts/check-viewports.mjs
 
 ## Decision
 
