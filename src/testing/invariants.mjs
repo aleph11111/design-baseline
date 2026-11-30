@@ -177,20 +177,16 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   // `<button class="overflow-hidden"><span>` has no direct text node on the
   // button and the span does not clip itself, so the clipping box is the offender even though its text is nested.
   // A box that clips text INSIDE a designated horizontal scroller (the
-  // `data-scroll-region` convention, the `nestedOverflow` opt-out) is a
-  // scroller card, not cut-off text — that distinction is settled per page
-  // (donor demos carry it as a `check:viewports` page gap, the code reports
-  // the raw clip), because the DOM geometry is ambiguous: the scroller's own
-  // border box can sit INSIDE the clipping box while the box still reports the
-  // scroller's overflow as its scrollWidth (verified on the import-wizard
-  // phone card in real Chrome), so no box-level test separates the two without
-  // page-specific knowledge.
-  // SETTLED per page (v0.77.0, ticket invariants-textclip-phone-demos): the
-  // import-wizard phone card's finding STAYS a `check:viewports` page gap (its
-  // step-strip scroller is an intended `data-scroll-region` scroller), and the
-  // box-level scroller-aware exemption is CLOSED — do not re-try it; the unit
-  // test pins this very report at the probe geometry (card scrollWidth 487 in
-  // a 356px box, scroller box inside the card's edge).
+  // `data-scroll-region` convention, the `nestedOverflow` opt-out) is reported
+  // raw: no box-level test separates a scroller card from cut-off text. The
+  // import-wizard phone card once showed this (card scrollWidth 487 in a 356px
+  // box, scroller box inside the card's edge); the cause was a component bug,
+  // not ambiguous geometry: the static `ScrollCue` scroller did not contain its
+  // absolute `.sr-only` step labels, which escaped the clip and widened the
+  // card. `ScrollCue` is now `relative`, so no demo carries a gap. The
+  // box-level scroller-aware exemption stays CLOSED (v0.77.0): a box clipping
+  // its OWN text while holding a wide scroller would be wrongly exempted. The
+  // unit test still pins the report at the 356/487 probe geometry.
   // An intentional ellipsis
   // (`text-overflow: ellipsis`, the `truncate` surface) is a design choice, not
   // a bug, so it is exempt; `pre`/`textarea`/`[role=dialog]` are excluded as in

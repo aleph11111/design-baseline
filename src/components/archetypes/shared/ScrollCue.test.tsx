@@ -17,6 +17,8 @@ describe("ScrollCue", () => {
     const scroller = container.querySelector<HTMLElement>('[data-slot="probe"]')!;
     const cue = () => container.querySelector('[data-slot="scroll-cue"]');
     expect(scroller.className).toContain("overflow-x-auto");
+    // relative: contains absolute .sr-only descendants so they cannot widen an ancestor box
+    expect(scroller.className.split(" ")).toContain("relative");
     expect(cue()).toBeNull(); // jsdom: no layout, fits
 
     size(scroller, 300, 600);

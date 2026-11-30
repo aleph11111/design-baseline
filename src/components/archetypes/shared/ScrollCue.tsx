@@ -17,7 +17,7 @@ export const FIRST_COLUMN_CLASS = "block min-w-[8ch] max-w-[calc(40cqw-2rem)] tr
 export type ScrollCueProps = {
   /** Classes on the outer, `relative` positioning box (layout in the parent: `flex-1`, `min-w-0`). */
   className?: string;
-  /** Classes on the horizontal scroller itself (`overflow-x-auto` is always set). */
+  /** Classes on the horizontal scroller itself (`overflow-x-auto` is always set, and so is `relative`: a static scroller is not the containing block of an absolute `.sr-only` descendant, which then escapes the clip and widens the ancestor box). */
   scrollClassName?: string;
   /** Background the fade runs into — default the raised surface (`from-card`); pass `from-surface-canvas` for a scroller on the page canvas. */
   cueClassName?: string;
@@ -66,7 +66,7 @@ export function ScrollCue({
         ref={ref}
         {...scrollerProps}
         data-scroll-region
-        className={cn("overflow-x-auto print:overflow-visible", scrollClassName)}
+        className={cn("relative overflow-x-auto print:overflow-visible", scrollClassName)}
       >
         {children}
       </div>

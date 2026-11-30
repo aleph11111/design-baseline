@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.84.1
+
+- **Fixed (`ScrollCue`, `ToolbarBand`):** the `ScrollCue` scroller and the `ToolbarBand` view-switch box are now `relative`. A static scroller is not the containing block of an absolute `.sr-only` descendant, so the import-wizard step strip's screen-reader state labels escaped the clip and widened the phone card (`scrollWidth` 487 in a 356px card). Every `ScrollCue` caller (`WizardStepper`, `PrintStatementShell`, `FigureTable`, both `ToolbarBand` strips) is fixed at the shared point.
+- **Changed (`check:viewports`):** the `import-wizard` `textClip` page gap is removed; the `textClip` comment in `invariants.mjs` and `docs/STYLE.md` state the real cause. No check logic changes; the box-level scroller exemption stays closed.
+- **Consumer:** none.
+- **Breaking:** no.
+
 ## v0.84.0
 
 - **Changed (`AppSidebar`, layout):** the `aboveNav` slot stays visible in the collapsed icon rail. Under `collapsible="icon"` the top row stacks once collapsed (brand mark above the slot, one icon-sized cell each, auto height) instead of hiding the slot, so a tenant/workspace switcher no longer vanishes while collapsed. The expanded row is unchanged (`h-12`, brand beside switcher, app name as screen-reader text). Without `aboveNav`, the app name becomes screen-reader text in the collapsed rail instead of `display:none`, so it stays in the accessibility tree. The `footer`, `collapsible` and `appName` JSDoc now name what hides in the collapsed rail (footer, group labels). ADR-0017 amended.
