@@ -64,11 +64,20 @@ export function GroupedListSection<Row>({
   onSortChange,
   className,
 }: GroupedListSectionProps<Row>): React.ReactElement {
-  // The shell's page-level detail: only the section holding the selected row
-  // renders the overlay, so there is one per page.
-  const { selectedRowId: pageSelectedRowId, ...pageDetail } = React.useContext(GroupedListDetailContext) ?? {};
-  const selected = selectedRowId ?? pageSelectedRowId;
-  const holdsSelected = selected != null && rows.some((r) => getRowId(r) === selected);
+  // The shell's page-level selection: highlighted in whichever section holds
+  // the row; a row click also opens the shell's one detail overlay.
+  const page = React.useContext(GroupedListDetailContext);
+  const openDetail = page?.openDetail;
+  const handleRowSelect = React.useMemo(
+    () =>
+      onRowSelect && openDetail
+        ? (row: Row) => {
+            openDetail();
+            onRowSelect(row);
+          }
+        : onRowSelect,
+    [onRowSelect, openDetail],
+  );
   return (
     <SectionCard
       title={title}
@@ -81,9 +90,8 @@ export function GroupedListSection<Row>({
         rows={rows}
         columns={columns}
         getRowId={getRowId}
-        onRowSelect={onRowSelect}
-        selectedRowId={selected}
-        {...(holdsSelected ? pageDetail : {})}
+        onRowSelect={handleRowSelect}
+        selectedRowId={selectedRowId ?? page?.selectedRowId}
         rowActions={rowActions}
         emptyStateMessage={emptyStateMessage}
         filteredEmpty={filteredEmpty}

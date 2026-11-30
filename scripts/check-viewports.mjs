@@ -601,6 +601,24 @@ for (const [name, device] of Object.entries(devices)) {
       await page.waitForTimeout(200);
       await expectRows(view, 38);
     }
+    // Page-level detail (contract Layer 11): a row click in any group opens the
+    // shell's one overlay — full-screen on phone, a side overlay beside the
+    // stack from `sm` up — and a click in another group moves it there.
+    for (const id of ["PO-2026-0146", "PO-2026-0154"]) {
+      await page.getByText(id, { exact: true }).first().click();
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor({ timeout: 3000 }).catch(() => bad.push(`detail: clicking ${id} opened no overlay`));
+      if ((await dialog.count()) !== 1) bad.push(`detail: ${await dialog.count()} overlays open for ${id}, want 1`);
+      else {
+        if (!(await dialog.textContent()).includes(id)) bad.push(`detail: overlay does not show ${id}`);
+        const w = (await dialog.boundingBox()).width;
+        const phone = device.viewport.width < 640;
+        if (phone ? w < device.viewport.width - 1 : w >= device.viewport.width - 32) bad.push(`detail: overlay ${Math.round(w)}px wide at ${device.viewport.width}px, want ${phone ? "full-screen" : "a side overlay"}`);
+        if (id === "PO-2026-0154") await page.screenshot({ path: path.join(OUT, `grouped-list-work-queue-detail--${name}.jpg`), type: "jpeg", quality: 70, scale: "css" });
+      }
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached", timeout: 3000 }).catch(() => bad.push(`detail: overlay for ${id} did not close`));
+    }
     shots.push({ slug: "grouped-list-work-queue", name, file, problems: [...bad, ...result.knownGaps] });
     report(label, { failures: bad, knownGaps: result.knownGaps });
   } catch (e) {

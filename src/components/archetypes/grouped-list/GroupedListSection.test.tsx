@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type * as React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import * as React from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { GroupedListShell } from "./GroupedListShell";
 import { GroupedListSection } from "./GroupedListSection";
 import type { ListColumn } from "../list-with-detail";
@@ -53,14 +53,25 @@ describe("GroupedListSection inside the page frame", () => {
 describe("GroupedListShell — page-level detail slot", () => {
   const a: Row[] = [{ id: "a1", name: "Ada" }];
   const b: Row[] = [{ id: "b1", name: "Grace" }];
-  const page = (selected: string | null, detail?: React.ReactNode) => (
-    <GroupedListShell title="People" selectedRowId={selected} detail={detail} detailTitle="Person">
-      <GroupedListSection title="A" rows={a} columns={columns} getRowId={(r) => r.id} />
-      <GroupedListSection title="B" rows={b} columns={columns} getRowId={(r) => r.id} />
+  const page = (
+    selected: string | null,
+    detail?: React.ReactNode,
+    extra: { sa?: Row[]; sb?: Row[]; isLoading?: boolean; onRowSelect?: (r: Row) => void; onDetailClose?: () => void } = {},
+  ) => (
+    <GroupedListShell
+      title="People"
+      selectedRowId={selected}
+      detail={detail}
+      detailTitle="Person"
+      isLoading={extra.isLoading}
+      onDetailClose={extra.onDetailClose}
+    >
+      <GroupedListSection title="A" rows={extra.sa ?? a} columns={columns} getRowId={(r) => r.id} onRowSelect={extra.onRowSelect} />
+      <GroupedListSection title="B" rows={extra.sb ?? b} columns={columns} getRowId={(r) => r.id} onRowSelect={extra.onRowSelect} />
     </GroupedListShell>
   );
 
-  it("renders one detail overlay for the selected row, from whichever section holds it", () => {
+  it("renders one detail overlay for the selected row, whichever section holds it", () => {
     const { rerender } = render(page("a1", <p>detail a1</p>));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(screen.getByRole("dialog").textContent).toContain("detail a1");
@@ -69,9 +80,35 @@ describe("GroupedListShell — page-level detail slot", () => {
     expect(screen.getByRole("dialog").textContent).toContain("detail b1");
   });
 
-  it("shows no overlay when the selected row is in no section", () => {
-    render(page("gone", <p>stale</p>));
-    expect(screen.queryByRole("dialog")).toBeNull();
+  it("a row click in any section opens the overlay; the row is highlighted there", () => {
+    const picked: string[] = [];
+    const { rerender } = render(page(null, undefined, { onRowSelect: (r) => picked.push(r.id) }));
+    fireEvent.click(screen.getByText("Grace"));
+    expect(picked).toEqual(["b1"]);
+    rerender(page("b1", <p>detail b1</p>, { onRowSelect: (r) => picked.push(r.id) }));
+    expect(screen.getByRole("dialog").textContent).toContain("detail b1");
+    expect(screen.getByText("Grace").closest("[aria-selected='true'], [data-state='selected']")).toBeTruthy();
+  });
+
+  it("keeps the overlay and its state while the row moves sections or a refetch empties the stack", () => {
+    const Counter = () => {
+      const [n, setN] = React.useState(0);
+      return <button onClick={() => setN(n + 1)}>count {n}</button>;
+    };
+    const { rerender } = render(page("a1", <Counter />));
+    fireEvent.click(screen.getByText("count 0"));
+    // a1 moves from section A to section B
+    rerender(page("a1", <Counter />, { sa: [], sb: [...a, ...b] }));
+    expect(screen.getByText("count 1")).toBeTruthy();
+    rerender(page("a1", <Counter />, { isLoading: true }));
+    expect(screen.getByText("count 1")).toBeTruthy();
+  });
+
+  it("closing calls onDetailClose", () => {
+    let closed = 0;
+    render(page("a1", <p>detail</p>, { onDetailClose: () => closed++ }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(closed).toBe(1);
   });
 
   it("renders unchanged without a detail prop", () => {

@@ -117,7 +117,7 @@
       "displayName": "Grouped list",
       "kind": "page",
       "version": "4.8",
-      "promoted_from": "hk-crm",
+      "promoted_from": "hk-crm (page-level detail: behandlungskompass /praxis/offene-leistungen)",
       "promoted_at": "2026-05-22",
       "source_spec_version": "1.6",
       "spec": "docs/archetypes/grouped-list.md",

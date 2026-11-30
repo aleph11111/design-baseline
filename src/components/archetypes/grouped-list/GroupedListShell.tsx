@@ -4,6 +4,7 @@ import { ListStateView, resolveListState, type ListStateLabels } from "../shared
 import { SectionCard } from "../../layout/SectionCard";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
 import type { ListWithDetailBodyProps } from "../list-with-detail";
+import { DetailOverlay, useDetailOverlay } from "../list-with-detail/DetailOverlay";
 
 /**
  * The page-level detail slot: one selected row shared by every section, one
@@ -14,9 +15,12 @@ export type GroupedListDetailProps = Pick<
   "selectedRowId" | "detail" | "detailTitle" | "detailActions" | "onDetailClose" | "onBeforeDetailClose"
 >;
 
-// Read by `GroupedListSection`: the section that holds `selectedRowId` renders
-// the overlay, so the page has exactly one, whichever section holds the row.
-export const GroupedListDetailContext = React.createContext<GroupedListDetailProps | null>(null);
+// Read by `GroupedListSection`: the page's one selected row (highlighted in
+// whichever section holds it), and `openDetail` for a row click.
+export const GroupedListDetailContext = React.createContext<{
+  selectedRowId?: string | null;
+  openDetail?: () => void;
+} | null>(null);
 
 // The shared renderer's own labels type — one owner of the key set, so the
 // three list shells' `labels` props can't drift. Re-exported under the shell's
@@ -55,8 +59,9 @@ export type GroupedListShellProps = Pick<
  * card per `<GroupedListSection>`, the toolbar band on the first. Handles the
  * page-level loading, empty, and error planes inside one card.
  *
- * With `detail`, the page has one detail overlay for `selectedRowId`, opened
- * from whichever section holds that row (row ids are unique across sections).
+ * With `detail`, the page has one detail overlay for `selectedRowId` — the
+ * list-with-detail overlay — opened by a row click in any section (row ids are
+ * unique across sections).
  *
  * The inner table chrome is delegated to the list-with-detail body inside each
  * `<GroupedListSection>`; this component does not render any table itself.
@@ -77,13 +82,11 @@ export function GroupedListShell({
   onBeforeDetailClose,
   ...frame
 }: GroupedListShellProps): React.ReactElement {
-  const detailContext = React.useMemo(
-    () =>
-      detail === undefined
-        ? null
-        : { selectedRowId, detail, detailTitle, detailActions, onDetailClose, onBeforeDetailClose },
-    [selectedRowId, detail, detailTitle, detailActions, onDetailClose, onBeforeDetailClose],
-  );
+  // One overlay for the page, owned here, not by a section: it stays open while
+  // the selected row moves between sections or a refetch empties the stack.
+  const { setOpen, overlayProps } = useDetailOverlay({ selectedRowId, onDetailClose, onBeforeDetailClose });
+  const openDetail = React.useCallback(() => setOpen(true), [setOpen]);
+  const detailContext = React.useMemo(() => ({ selectedRowId, openDetail }), [selectedRowId, openDetail]);
   const listState = resolveListState({ isLoading, error, isEmpty: isEmpty === true });
   const showSections = listState === "content";
 
@@ -108,6 +111,14 @@ export function GroupedListShell({
           </SectionCard>
         )}
       </PageFrame>
+      {detail !== undefined ? (
+        <DetailOverlay
+          {...overlayProps}
+          detail={detail}
+          detailTitle={detailTitle}
+          detailActions={detailActions}
+        />
+      ) : null}
     </GroupedListDetailContext.Provider>
   );
 }
