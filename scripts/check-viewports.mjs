@@ -65,23 +65,6 @@ const PAGE_GAPS = {
   // downgrades the code at the triad for any OTHER page.
   "detail-overview": { duplicateFact: "duplicatefact-reference-demo-duplicates" },
   "print-statement": { duplicateFact: "duplicatefact-reference-demo-duplicates" },
-  // import-wizard's phone demo is a scroller card: its step strip scrolls
-  // inside a `data-scroll-region` while the card itself still reports the
-  // scroller's overflow as its own scrollWidth (487px in a 356px card), so
-  // textClip's widened nested-holder scope (v0.76.0) fires on it. The
-  // scroller-vs-real-clip distinction is settled per page (the donor demos
-  // carry it as a gap here; the code reports the raw clip) because no
-  // box-level test separates the two — see the invariants.mjs textClip
-  // comment. FINAL SETTLEMENT (v0.77.0, invariants-textclip-phone-demos):
-  // case 2(b) — the per-page settlement IS the final home. The box-level
-  // scroller-aware exemption (case 2a) stays rejected: a box clipping its OWN
-  // text while coincidentally holding a wide scroller would be wrongly
-  // exempted, and the verified probe geometry (scroller box r=357 INSIDE card
-  // r=374, card scrollWidth 487) shows the marker/box relationship cannot
-  // discriminate the two at box level. This entry is the recording of that
-  // decision and stays until the geometry is resolved by a real browser
-  // capability change; it is NOT a candidate for a check change.
-  "import-wizard": { textClip: "invariants-textclip-phone-demos" },
 };
 const pageGaps = (slug) => PAGE_GAPS[slug] ?? {};
 const sweepGaps = (slug, w) => {
