@@ -501,8 +501,10 @@ export function DetailOverviewDemo(): React.ReactElement {
           layout that owns the page): it titles itself as the nested heading
           and joins the parent's surface, derived from where it renders. Also
           the vertical layout with the typed `stats` strip (slot 3, aggregates)
-          and a collapsible section. */}
-      <div>
+          and a collapsible section. `data-fact-exempt`: this nested copy
+          restates the same order's headline figures on purpose, so
+          duplicateFact leaves it out of the tally. */}
+      <div data-fact-exempt>
         <PageFrame title={o.customer.name} subtitle="Customer · parent layout owns the page">
           <DetailOverviewShell
             layout="vertical"

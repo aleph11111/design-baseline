@@ -486,6 +486,21 @@ describe("page invariants", () => {
     expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
   });
 
+  it("duplicateFact: a data-fact-exempt surface (or its descendant) is left out of the tally; an unmarked repeat still fails", async () => {
+    const fixture = (html: string) => {
+      document.body.innerHTML = `<main>${html}</main>`;
+      document.querySelectorAll("main *").forEach((el, i) => box(el, 0, i * 24, 120, 20));
+    };
+    // three surfaces, the third an intended restatement marked on an ancestor: passes
+    fixture('<p>1.234,56 €</p><p>1.234,56 €</p><section data-fact-exempt><p>1.234,56 €</p><p>1.234,56 €</p></section>');
+    let f = await runCheck();
+    expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    // the same token three times OUTSIDE the marker still fails, the marked copy not counted
+    fixture('<p>1.234,56 €</p><p>1.234,56 €</p><p>1.234,56 €</p><p data-fact-exempt>1.234,56 €</p>');
+    f = await runCheck();
+    expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact: "1\.234,56 €" rendered 3 times in main/)]));
+  });
+
   it("duplicateFact: a nested label/value figure is counted once per surface, so twice nested passes and thrice fails", async () => {
     // the common label/value shape: the figure sits in a <strong> value inside
     // a <p> that carries its own label text — each surface is one rendered

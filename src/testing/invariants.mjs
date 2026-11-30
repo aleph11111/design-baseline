@@ -460,6 +460,10 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   const factCounts = new Map();
   for (const el of factRoot.querySelectorAll("*")) {
     if (!visible(el) || !ownText(el)) continue;
+    // an intended restatement surface opts out with `data-fact-exempt` on the
+    // element or an ancestor (the `data-scroll-region` pattern): its figures
+    // are left out of the tally, so the same figure elsewhere still fails > 2×
+    if (el.closest("[data-fact-exempt]")) continue;
     const t = normWs(ownTextOf(el));
     for (const re of [FACT_MONEY, FACT_PCT]) {
       for (const m of t.matchAll(re)) {
