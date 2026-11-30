@@ -26,9 +26,13 @@ const CASES = [
   // names FreeTextCell before the route escalation.
   { label: "free-text table, marked @ 1280", width: 1280, panel: "Materialanforderungen", row: "MA-2041", want: (w) => w > 448 && w < 1216, wantText: "> 448px, < ceiling 1216px", scrollFree: true, warns: false, wraps: true },
   { label: "free-text table, unmarked @ 1280", width: 1280, panel: "Materialanforderungen", row: "MA-2042", want: (w) => w === 1216, wantText: "1216px (ceiling)", scrollFree: false, warns: true, warnText: "FreeTextCell" },
-  // Three detail actions beside a long title: the actions wrap beneath it, so
-  // the title stays readable (it collapsed to 0px before the bar wrapped).
-  { label: "3 actions + long title @ 1280", width: 1280, panel: "Show management", row: "Riverbed", want: (w) => w === 448, wantText: "448px (floor)", scrollFree: true, warns: false, minTitle: 200 },
+  // Three detail actions beside a long title: the actions sit on a row beneath
+  // it, so the title stays readable (it collapsed to 0px before the bar
+  // wrapped). From `sm` up the typed row holds one line and widens the overlay
+  // past the floor (ADR-0010 amendment "typed header actions hold one row";
+  // ~510px here: the 437px row plus the bar's padding), so the floor is not
+  // the expectation; the one-row cap is.
+  { label: "3 actions + long title @ 1280", width: 1280, panel: "Show management", row: "Riverbed", want: (w) => w > 448 && w < 1216, wantText: "> 448px, < ceiling 1216px", scrollFree: true, warns: false, minTitle: 200, maxActionRows: 1 },
   { label: "3 actions + long title @ 390", width: 390, panel: "Show management", row: "Riverbed", want: (w) => w === 390, wantText: "390px (full-screen)", scrollFree: true, warns: false, minTitle: 200 },
   // Typed detail actions at the device triad: 1 primary + 2 secondary + ⋯
   // inline, so the header is the title row plus at most one actions row.
