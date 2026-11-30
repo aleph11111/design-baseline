@@ -1,16 +1,22 @@
 ---
 area: archetypes
-opened: 2026-11-17
-status: needs-enrichment
+opened: '2026-11-17'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:43.387Z'
 value: normal
 model: opus
-model_reason: "design is the deliverable: one container-width signal must drive pane, dialog and column tiers, and the mechanism (shell-owned dialog vs exposed hook) is an open API tradeoff"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved Open question caps the score at 4"
-  graded_at: 2026-11-17T00:00:00Z
+model_reason: >-
+  design is the deliverable: one container-width signal must drive pane, dialog and column tiers,
+  and the mechanism (shell-owned dialog vs exposed hook) is an open API tradeoff
 ---
 
 # SettingsTableShell edit surface and column tiers key on viewport width
@@ -41,8 +47,9 @@ gate:
 - [[settings-table-split-pane-one-surface]] — origin of the pane and the Layer 11 dialog fallback
 - [ADR-0004](/docs/adr/0004-appearance-locality-derived-vs-inherited.md) — class-only default; this ticket is the case it does not cover
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Mechanism for the shared signal, unresolved (headless run; Recommended asserted above as "one container-width signal" without fixing the API):
 - (Recommended) Shell-owned fallback: shell takes an `editDialog` slot and renders it when the pane is absent, so the consumer holds no width logic.
 - Exposed hook/callback: shell reports pane visibility (`onEditSurfaceChange` or a `useSettingsTableEditSurface`), consumer opens its own dialog.
