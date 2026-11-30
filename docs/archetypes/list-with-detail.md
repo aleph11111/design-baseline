@@ -2,7 +2,7 @@
 key: A
 slug: list-with-detail
 kind: page
-version: 4.9
+version: 4.10
 promoted_from: brickshop-manager
 promoted_at: 2026-05-22
 source_spec_version: 1.9
@@ -11,6 +11,11 @@ status: locked
 
 # Archetype A — List-with-detail
 
+> **v4.10 (2026-11-30) — column subset keys on the table's width.** The
+> `hideBelow` tiers query the table's own container, not the viewport
+> (Layer 6): inside the app sidebar the table is far narrower than the window.
+> `md` hides below 896px of table, `2xl` below 1152px. No prop change.
+>
 > **v4.9 (2026-11-26) — `detailActions` is the typed form only.**
 > `PageFrame` `actions` is typed-only as of v0.79.0 (the rendered-node form is
 > removed), and Layer 11's overlay header takes the same contract: `detailActions`
@@ -284,14 +289,14 @@ A **list-with-detail** page shows a table of domain entities (items, users, orde
   | **Everything else** (names, descriptions, free text) | **`align="left"`** (default). |
 
   Two engineers holding the same `columns` config derive the same alignment. It is a per-column *data* prop (it describes the value the column holds), not a choice of the shell's own appearance, and it does not change the shell's surface.
-- **Responsive column subset** — `hideBelow` on a column hides it below a breakpoint, `md` or `2xl` (table presentation only). **Choose by the column's role** (what the row's reader needs to pick a row at that width):
+- **Responsive column subset** — `hideBelow` on a column hides it while the table's own container (never the viewport) is narrower than a tier, `md` (896px) or `2xl` (1152px) (table presentation only). **Choose by the column's role** (what the row's reader needs to pick a row at that width):
 
   | Column role | `hideBelow` |
   |---|---|
   | **Identifier** | never — the shell ignores the tier on the identifier column; it carries the click contract. |
   | **Row-state token** (status / priority / stage — what the reader triages by) | never. |
   | **The one figure the list is ranked or scanned by** (due date, amount, score — at most one per table) | never. |
-  | **Record provenance** — when and how the record came to be (created / updated / recorded timestamps, the pipeline or model that produced it) | **`2xl`**: it drops out below 1536px so the identifier keeps its width on a 1440px desktop. |
+  | **Record provenance** — when and how the record came to be (created / updated / recorded timestamps, the pipeline or model that produced it) | **`2xl`**: it drops out of a table narrower than 1152px so the identifier keeps its width beside the app sidebar. |
   | **Other context** — relational (company, project, owner), descriptive (comment, topics, email), or measures (size, duration) | **`md`**. |
 
   Two engineers holding the same `columns` config derive the same subset. Like `align`, it is a per-column *data* prop (it describes the column's role), not a choice of the shell's own appearance.
@@ -388,7 +393,7 @@ Mutations are out of the primitive's scope. The consumer's row-click handler or 
 
 **Required:**
 - No dedicated `/mobile/...` route for list-with-detail pages. The same route serves all viewports.
-- **Table body** — stays the base table primitive on all viewport widths. The primitive's content wrapper provides horizontal scroll so the table scrolls on narrow viewports rather than overflowing. Consumers do not add their own scroll wrapper. Context columns drop out below `md` per the Layer 6 narrow-viewport column subset rule.
+- **Table body** — stays the base table primitive on all viewport widths. The primitive's content wrapper provides horizontal scroll so the table scrolls on narrow viewports rather than overflowing. Consumers do not add their own scroll wrapper. Context columns drop out of a narrow table per the Layer 6 narrow-viewport column subset rule.
 - **Detail panel slot** — whatever element the consumer passes as the `detail` prop renders inside an **overlay surface** (sheet) anchored to the viewport's trailing edge, on every width — full-screen on mobile, a side sheet on desktop. Selecting a row opens it; a `selectedRowId` set from outside (a deep link) opens it on mount. There is no in-flow presentation: the detail never renders inside the list's own column (see forbidden pattern 10), and there is no prop to choose one.
 - **Overlay dismissal** — dismissing the overlay (Esc, backdrop click, close button) is reported back to the consumer via a dismissal callback. Required whenever a consumer relies on the overlay to reflect a cleared selection — otherwise the consumer's own selection state can go stale after the surface closes.
 - **Overlay header** — the overlay is not a page: `detailTitle` titles it and `detailActions` sit beside the title, in the overlay's own header bar. When the actions do not fit beside a readable title they wrap onto a row beneath it; they never squeeze the title.
