@@ -1,17 +1,21 @@
 ---
 area: layout
-opened: 2026-11-26
-status: needs-enrichment
+opened: '2026-11-26'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:10.926Z'
 value: normal
 blocked_on_branch: feat/layout-invariants-nested-overflow
 model: opus
-model_reason: "contract tradeoff is the deliverable: title-never-cut rule against the 2-line heading invariant"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance]
-  failed:
-    - open_question: "unresolved fork auto-resolved to the Recommended default; operator must confirm"
-  graded_at: 2026-11-26T00:00:00Z
+model_reason: 'contract tradeoff is the deliverable: title-never-cut rule against the 2-line heading invariant'
 ---
 
 # Transaction-document title rule conflicts with the headingLines check
@@ -44,8 +48,9 @@ Repro: `npm run check:viewports` on the PR branch. Every transaction-document pa
 - [[invariants-page-title-collapse]] — sibling title invariant in the same helper
 - [[archetype-gap-transaction-document]] — origin of the archetype and its title contract
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Which resolution for the title-vs-`headingLines` conflict? Chosen (Recommended): (a) cap the title at 2 lines with clamp plus full-title `title` attribute, since real documents have long titles and the check is the general rule. Alternatives:
 
 - (b) `headingLines` allows N lines on document-column pages, written as an explicit contract rule, not a silent skip. Keeps "never cut", but weakens the check for one archetype and leaves a 4-line title on phones.
