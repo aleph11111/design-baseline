@@ -1,16 +1,22 @@
 ---
 area: archetypes
-opened: 2026-11-16
-status: needs-enrichment
+opened: '2026-11-16'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:49.981Z'
 value: normal
 model: sonnet
-model_reason: "additive optional prop on a shipped archetype, follows the existing LedgerRow optional-field pattern (detail, actions)"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved ## Open question caps readiness at 4"
-  graded_at: 2026-11-16T00:00:00Z
+model_reason: >-
+  additive optional prop on a shipped archetype, follows the existing LedgerRow optional-field
+  pattern (detail, actions)
 ---
 
 # Transaction-document ledger row media thumbnail slot
@@ -43,8 +49,9 @@ Ask: add an optional media slot to `LedgerRow`, rendered at 40px in the Line cel
 - [ADR-0014](/docs/adr/0014-transaction-document-page-archetype.md) — Transaction documents are their own `kind: page` archetype
 - [transaction-document contract](/docs/archetypes/transaction-document.md)
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Two calls were resolved to defaults; reverse on review if wrong.
 
 - Media type: `ReactNode` (chosen, keeps the donor image-library-agnostic) vs `{src, alt}` (simpler call site, but forces the donor to own `<img>` markup and alt/lazy-loading policy).
