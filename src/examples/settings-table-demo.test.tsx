@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { SettingsTableDemo } from "./settings-table-demo";
 
-// The demo's split-pane mobile fallback reads useIsMobile, which reads
-// matchMedia — jsdom lacks it. Stub a desktop (max-width) match so the pane
-// stays live in these tests. Same stub ListWithDetail's tests set.
+// The edit dialog (CrudDialogSheet) reads useIsMobile, which reads matchMedia —
+// jsdom lacks it. Stub a desktop (max-width) match. The pane/dialog switch itself
+// keys on the shell's container, not on this stub.
 window.matchMedia ??= ((query: string) => ({
   matches: false,
   media: query,
