@@ -1,18 +1,25 @@
 ---
 area: tooling
-opened: 2026-11-28
-status: needs-enrichment
+opened: '2026-11-28'
+status: ready
+gate:
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:11:29.105Z'
 value: normal
 conventional_hours: 3
 conventional_hours_by: agent
 model: opus
-model_reason: "design is the deliverable: which geometry separates intentionally hidden descendants (translated slide, off-canvas drawer, collapse) from genuinely cut-off text is a check-semantics decision on a gate other sessions rely on"
-gate:
-  score: 4
-  passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved fork auto-resolved to its Recommended default; capped at 4 until the operator confirms"
-  graded_at: 2026-11-28T00:00:00Z
+model_reason: >-
+  design is the deliverable: which geometry separates intentionally hidden descendants (translated
+  slide, off-canvas drawer, collapse) from genuinely cut-off text is a check-semantics decision on a
+  gate other sessions rely on
 ---
 
 # Stop textClip false-positives from hidden or non-overflowing descendants
@@ -42,6 +49,7 @@ The widened `textClip` scope shipped in v0.76.0 (PR #892, `src/testing/invariant
 - [[invariants-textclip-phone-demos]] — sibling v0.76.0 fallout: two demo findings (transaction-document panel, import-wizard scroller); this ticket changes the check, that one settles those demos, so re-verify its findings after this lands
 - [[invariants-text-checks-cap-and-dedupe]] — same `textClip` block, earlier change
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Fully-beyond-the-edge vs partly-cut: the reported fix direction says "text actually extends past the box's right edge", but a translated carousel slide or off-canvas drawer also lies entirely past that edge and is intentional. Recommended (asserted above): count a descendant only when its text rect straddles the edge (partly cut), treating text fully outside the box as intentionally hidden. Alternative: count any text whose right exceeds the box's right (simpler, but keeps flagging carousels and off-canvas drawers, the exact cases this ticket exists to fix).
