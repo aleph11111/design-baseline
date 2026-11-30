@@ -38,8 +38,9 @@ export type TableColumn<Row> = {
    */
   isClickable?: (row: Row) => boolean;
   /**
-   * Hide the column below a breakpoint (table bodies only): `"md"` (768px) or
-   * `"2xl"` (1536px). NOT a free look choice: the shared contract decision rule
+   * Hide the column while the table's own container (not the viewport) is
+   * narrower than a tier (table bodies only): `"md"` (896px) or `"2xl"`
+   * (1152px). NOT a free look choice: the shared contract decision rule
    * (Layer 6, both list-with-detail and settings-table) keys it to the
    * column's role. The identifier, row-state tokens (status / priority /
    * stage) and the one figure the list is ranked by never hide. Record
@@ -65,6 +66,9 @@ export function alignClass(align: TableColumn<unknown>["align"]): string {
 /**
  * The responsive visibility class for one column's head and cells.
  * The identifier column never hides — it carries the row's click contract.
+ * The tiers query the table's `@container` (its table body must provide one),
+ * never the viewport: inside `AppShell` the real column is far narrower than
+ * the window. `md` is `@4xl` (896px), `2xl` is `@6xl` (1152px) of table width.
  * Class strings are spelled out so Tailwind emits both tiers.
  */
 export function hideBelowClass(
@@ -72,8 +76,8 @@ export function hideBelowClass(
 ): string | undefined {
   if (col.isIdentifier === true) return undefined;
   const tier = col.hideBelow;
-  if (tier === "md") return "hidden md:table-cell";
-  if (tier === "2xl") return "hidden 2xl:table-cell";
+  if (tier === "md") return "hidden @4xl:table-cell";
+  if (tier === "2xl") return "hidden @6xl:table-cell";
   return undefined;
 }
 

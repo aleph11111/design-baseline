@@ -17,6 +17,7 @@ import {
   RowActionsMenu,
   alignClass,
   computeBulkSelection,
+  hideBelowClass,
   identifierCell,
   resolveBulkActions,
   resolveCountLabel,
@@ -185,12 +186,20 @@ export type SettingsTableBodyProps<Row> = {
    * Split-pane editing (Layer 5, ADR-0008 §3): the consumer's persistent edit
    * form joins the page frame's right pane, hairline-divided from the table
    * (never a second raised surface). The row-click contract (Layer 6) drives
-   * the selection the pane edits. On viewports below `md` the pane is out of
-   * the frame and the consumer's mobile edit-dialog overlay takes over
-   * (Layer 11). The slot is owned by `SettingsTableShell` (rendered through
+   * the selection the pane edits. While the body's own container is narrower
+   * than `@4xl` (896px) the pane is out of the frame and `editDialog` takes
+   * over (Layer 11) — pass both. The slot is owned by `SettingsTableShell` (rendered through
    * the shared body) and also applies to the frameless body.
    */
   editPane?: React.ReactNode;
+  /**
+   * The edit dialog (a portalled overlay, e.g. `CrudDialogSheet`), rendered
+   * exactly while no `editPane` is visible: always without an `editPane`, only
+   * in a too-narrow container with one. Drive its `open` from the same selection
+   * the pane edits; hold no width logic of your own — the shell decides which
+   * of the two surfaces is live.
+   */
+  editDialog?: React.ReactNode;
 
   // Per-row secondary actions (dropdown menu)
   /**
@@ -286,6 +295,31 @@ function SettingsTableAddButton({
 // ---------------------------------------------------------------------------
 
 /**
+ * Whether the `editPane` shows. CSS decides (the pane's `@4xl` container query)
+ * and this reads the result back on every body resize, so pane and `editDialog`
+ * can never disagree about the width. A body with no box (a hidden tab) keeps
+ * the last answer: its pane is not missing for lack of width.
+ */
+function useEditPaneVisible(
+  bodyRef: React.RefObject<HTMLElement | null>,
+  paneRef: React.RefObject<HTMLElement | null>,
+  hasPane: boolean,
+): boolean {
+  const [visible, setVisible] = React.useState(true);
+  React.useEffect(() => {
+    const body = bodyRef.current;
+    const pane = paneRef.current;
+    if (!hasPane || !body || !pane || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (body.offsetWidth > 0) setVisible(getComputedStyle(pane).display !== "none");
+    });
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [bodyRef, paneRef, hasPane]);
+  return hasPane && visible;
+}
+
+/**
  * The frameless settings table — D2's table content, no page header, no second raised surface.
  * Exported for tab content inside a `SettingsPageShell` (F2 archetype), mirroring the
  * `ListWithDetailBody` precedent: there the tab trigger label is the only heading, so the body
@@ -321,6 +355,7 @@ export function SettingsTableBody<Row>({
   band: bandEnabled = true,
   flush: flushEnabled = true,
   editPane,
+  editDialog,
   rowActions,
   isLoading,
   error,
@@ -338,6 +373,10 @@ export function SettingsTableBody<Row>({
   const L = useLabels();
   const addNewLabel = addNewLabelProp ?? L.addNew;
   const hasBulk = bulkSelectable === true;
+  const hasPane = editPane != null && editPane !== false;
+  const bodyRef = React.useRef<HTMLDivElement>(null);
+  const paneRef = React.useRef<HTMLDivElement>(null);
+  const paneVisible = useEditPaneVisible(bodyRef, paneRef, hasPane);
 
   const selection = computeBulkSelection(rows, getRowId, selectedIds, hasBulk);
   const { selectedSet, allIds, visibleSelected, allSelected, someSelected } = selection;
@@ -440,7 +479,7 @@ export function SettingsTableBody<Row>({
             </TableHead>
           )}
           {columns.map((col) => (
-            <TableHead key={col.key} className={cn("whitespace-nowrap", alignClass(col.align), hideBelowContainerClass(col))}>
+            <TableHead key={col.key} className={cn("whitespace-nowrap", alignClass(col.align), hideBelowClass(col))}>
               {col.header}
             </TableHead>
           ))}
@@ -477,7 +516,7 @@ export function SettingsTableBody<Row>({
                     key={col.key}
                     className={cn(
                       alignClass(col.align),
-                      hideBelowContainerClass(col),
+                      hideBelowClass(col),
                       cellProps?.className,
                     )}
                     {...cellProps}
@@ -561,27 +600,32 @@ export function SettingsTableBody<Row>({
     // `-mt-5` pulls the body's first child (the band, or the table when there
     // is no band) up through the panel's top `p-5`, so the tab body starts at
     // the tab strip's ruled line — the vertical half of the same bleed.
-    <div data-slot="settings-table-body" className={cn("@container", flushEnabled && "-mt-5")}>
+    <div ref={bodyRef} data-slot="settings-table-body" className={cn("@container", flushEnabled && "-mt-5")}>
       {band}
       {/* One surface, always. With `editPane` the body splits into two panes
           (Layer 5, ADR-0008 §3): the table and the consumer's persistent edit
           form, divided by the frame's hairline at the body's container width `@4xl` (896px) and up — never a second
-          raised surface. Below `@4xl` the pane is out of the frame and the
-          click-contract edit dialog (Layer 11) is the mobile editing surface. */}
+          raised surface. Below `@4xl` the pane is out of the frame and
+          `editDialog` (Layer 11) is the editing surface. */}
       <div className={cn("flex", bleed)}>
         {/* The table scroll region below (clipped) the band so the table scrolls
             beneath the band, not the surface itself. No bleed here: this is a
             flex-1 ITEM beside the `editPane`, and a negative margin on an item
             adds free space that item absorbs (the table would grow 40px and
-            paint over the pane's hairline) — the wrapper carries the bleed. */}
-        <div data-slot="settings-table-region" className="relative min-w-0 flex-1 overflow-x-auto">
+            paint over the pane's hairline) — the wrapper carries the bleed.
+            Its own `@container`: the `hideBelow` tiers follow the table's width,
+            which beside an open pane is half the body's. */}
+        <div data-slot="settings-table-region" className="@container relative min-w-0 flex-1 overflow-x-auto">
           {listStatePlane}
           {tableContent}
         </div>
-        {editPane != null && editPane !== false && (
-          <div className="hidden w-1/2 @4xl:block @4xl:border-l">{editPane}</div>
+        {hasPane && (
+          <div ref={paneRef} data-slot="settings-table-pane" className="hidden w-1/2 @4xl:block @4xl:border-l">
+            {editPane}
+          </div>
         )}
       </div>
+      {!paneVisible && editDialog}
     </div>
   );
 }
@@ -591,19 +635,6 @@ SettingsTableBody.displayName = "SettingsTableBody";
 // ---------------------------------------------------------------------------
 // Shell (page form)
 // ---------------------------------------------------------------------------
-
-/**
- * Column `hideBelow` tiers keyed on the body's own container (the `@container`
- * root of this shell), not the viewport: the sidebar makes the real column far
- * narrower than the window. `md` hides below 896px of body, `2xl` below 1152px.
- * Spelled out so Tailwind emits both tiers.
- */
-function hideBelowContainerClass(col: Pick<TableColumn<unknown>, "hideBelow" | "isIdentifier">): string | undefined {
-  if (col.isIdentifier === true) return undefined;
-  if (col.hideBelow === "md") return "hidden @4xl:table-cell";
-  if (col.hideBelow === "2xl") return "hidden @6xl:table-cell";
-  return undefined;
-}
 
 /**
  * The page-archetype shell (D2) — `SettingsTableBody` inside a `PageFrame`. The frame owns the

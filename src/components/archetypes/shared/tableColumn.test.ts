@@ -3,8 +3,8 @@ import { hideBelowClass } from "./tableColumn";
 
 describe("hideBelowClass", () => {
   it("maps each tier to its spelled-out class", () => {
-    expect(hideBelowClass({ hideBelow: "md" })).toBe("hidden md:table-cell");
-    expect(hideBelowClass({ hideBelow: "2xl" })).toBe("hidden 2xl:table-cell");
+    expect(hideBelowClass({ hideBelow: "md" })).toBe("hidden @4xl:table-cell");
+    expect(hideBelowClass({ hideBelow: "2xl" })).toBe("hidden @6xl:table-cell");
     expect(hideBelowClass({})).toBeUndefined();
   });
 

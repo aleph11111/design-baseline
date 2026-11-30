@@ -103,117 +103,120 @@ export function TableBody<Row>({
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          {bulk && (
-            <TableHead className="w-10">
-              <Checkbox
-                checked={bulk.allSelected ? true : bulk.someSelected ? "indeterminate" : false}
-                onCheckedChange={bulk.onToggleAll}
-                aria-label={bulk.selectAllLabel}
-              />
-            </TableHead>
-          )}
-          {columns.map((col) => {
-            const canSort = col.sortable === true && onSortChange !== undefined;
-            return (
-              <TableHead
-                key={col.key}
-                style={
-                  col.width !== undefined
-                    ? { width: col.width }
-                    : undefined
-                }
-                className={cn(alignClass(col.align), hideBelowClass(col))}
-                aria-sort={
-                  canSort
-                    ? sortBy === col.key
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                    : undefined
-                }
-              >
-                {canSort ? (
-                  // A real button, so the sort is reachable and operable from
-                  // the keyboard (Tab + Enter/Space); `aria-sort` stays on the
-                  // header cell, where assistive tech reads it.
-                  <button
-                    type="button"
-                    className={cn("flex cursor-pointer select-none items-center gap-2 rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", touchTarget)}
-                    onClick={() => handleSortClick(col.key)}
-                  >
-                    {col.header}
-                    <SortIcon
-                      columnKey={col.key}
-                      sortBy={sortBy}
-                      sortDirection={sortDirection}
-                    />
-                  </button>
-                ) : (
-                  col.header
-                )}
+    // The container the `hideBelow` tiers query (`hideBelowClass`).
+    <div className="@container">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {bulk && (
+              <TableHead className="w-10">
+                <Checkbox
+                  checked={bulk.allSelected ? true : bulk.someSelected ? "indeterminate" : false}
+                  onCheckedChange={bulk.onToggleAll}
+                  aria-label={bulk.selectAllLabel}
+                />
               </TableHead>
+            )}
+            {columns.map((col) => {
+              const canSort = col.sortable === true && onSortChange !== undefined;
+              return (
+                <TableHead
+                  key={col.key}
+                  style={
+                    col.width !== undefined
+                      ? { width: col.width }
+                      : undefined
+                  }
+                  className={cn(alignClass(col.align), hideBelowClass(col))}
+                  aria-sort={
+                    canSort
+                      ? sortBy === col.key
+                        ? sortDirection === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : "none"
+                      : undefined
+                  }
+                >
+                  {canSort ? (
+                    // A real button, so the sort is reachable and operable from
+                    // the keyboard (Tab + Enter/Space); `aria-sort` stays on the
+                    // header cell, where assistive tech reads it.
+                    <button
+                      type="button"
+                      className={cn("flex cursor-pointer select-none items-center gap-2 rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", touchTarget)}
+                      onClick={() => handleSortClick(col.key)}
+                    >
+                      {col.header}
+                      <SortIcon
+                        columnKey={col.key}
+                        sortBy={sortBy}
+                        sortDirection={sortDirection}
+                      />
+                    </button>
+                  ) : (
+                    col.header
+                  )}
+                </TableHead>
+              );
+            })}
+            {hasActions && (
+              <TableHead className="w-12">
+                <span className="sr-only">{rowActionsLabel || L.rowActions}</span>
+              </TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <UiTableBody>
+          {rows.map((row) => {
+            const rowId = getRowId(row);
+            const isSelected = selectedRowId === rowId;
+            const isTicked = bulk?.selected.has(rowId) ?? false;
+            return (
+              <TableRow
+                key={rowId}
+                data-state={isSelected || isTicked ? "selected" : undefined}
+                aria-selected={onRowSelect ? isSelected : undefined}
+              >
+                {bulk && (
+                  <TableCell className="w-10">
+                    <Checkbox
+                      checked={isTicked}
+                      onCheckedChange={() => bulk.onToggleRow(rowId)}
+                      aria-label={bulk.rowLabel(row)}
+                    />
+                  </TableCell>
+                )}
+                {columns.map((col) => {
+                  const activate =
+                    col.isIdentifier === true && onRowSelect !== undefined
+                      ? () => onRowSelect(row)
+                      : undefined;
+                  const cellProps = activate ? identifierCell(col, activate, row) : null;
+                  return (
+                    <TableCell
+                      key={col.key}
+                      className={cn(
+                        alignClass(col.align),
+                        hideBelowClass(col),
+                        cellProps?.className,
+                      )}
+                      {...cellProps}
+                    >
+                      {col.cell(row)}
+                    </TableCell>
+                  );
+                })}
+                {hasActions && (
+                  <TableCell className="w-12">
+                    <RowActionsMenu row={row} actions={rowActions} triggerLabel={rowActionsLabel} />
+                  </TableCell>
+                )}
+              </TableRow>
             );
           })}
-          {hasActions && (
-            <TableHead className="w-12">
-              <span className="sr-only">{rowActionsLabel || L.rowActions}</span>
-            </TableHead>
-          )}
-        </TableRow>
-      </TableHeader>
-      <UiTableBody>
-        {rows.map((row) => {
-          const rowId = getRowId(row);
-          const isSelected = selectedRowId === rowId;
-          const isTicked = bulk?.selected.has(rowId) ?? false;
-          return (
-            <TableRow
-              key={rowId}
-              data-state={isSelected || isTicked ? "selected" : undefined}
-              aria-selected={onRowSelect ? isSelected : undefined}
-            >
-              {bulk && (
-                <TableCell className="w-10">
-                  <Checkbox
-                    checked={isTicked}
-                    onCheckedChange={() => bulk.onToggleRow(rowId)}
-                    aria-label={bulk.rowLabel(row)}
-                  />
-                </TableCell>
-              )}
-              {columns.map((col) => {
-                const activate =
-                  col.isIdentifier === true && onRowSelect !== undefined
-                    ? () => onRowSelect(row)
-                    : undefined;
-                const cellProps = activate ? identifierCell(col, activate, row) : null;
-                return (
-                  <TableCell
-                    key={col.key}
-                    className={cn(
-                      alignClass(col.align),
-                      hideBelowClass(col),
-                      cellProps?.className,
-                    )}
-                    {...cellProps}
-                  >
-                    {col.cell(row)}
-                  </TableCell>
-                );
-              })}
-              {hasActions && (
-                <TableCell className="w-12">
-                  <RowActionsMenu row={row} actions={rowActions} triggerLabel={rowActionsLabel} />
-                </TableCell>
-              )}
-            </TableRow>
-          );
-        })}
-      </UiTableBody>
-    </Table>
+        </UiTableBody>
+      </Table>
+    </div>
   );
 }
