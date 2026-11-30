@@ -80,7 +80,8 @@ export interface AppSidebarProps {
   /**
    * Passed straight to the `Sidebar` primitive. `"icon"` gives the icon rail,
    * in which nav labels collapse away and the per-item tooltip becomes each
-   * item's only accessible name.
+   * item's only accessible name. Group labels (`NavGroup.label`) and the
+   * `footer` are hidden in the collapsed rail; the `aboveNav` slot is not.
    */
   collapsible?: React.ComponentProps<typeof SidebarRoot>["collapsible"];
   /** Render the primitive's `<SidebarRail />` — the thin drag/click toggle strip. */
