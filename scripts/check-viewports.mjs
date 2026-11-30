@@ -258,7 +258,7 @@ const CQ_CASES = [
 ];
 for (const c of CQ_CASES) {
   const label = `container-query layout @ ${c.name}`;
-  let ctx, st;
+  let ctx, st, lwd;
   try {
     let page;
     ({ ctx, page } = await open("analytics-dashboard", c.device));
@@ -323,19 +323,23 @@ for (const c of CQ_CASES) {
     await surfaces(st.page.locator('[data-demo="settings-narrow-column"]'), "none", "780px column");
     // `hideBelow: "md"` follows the table's width (>= 896px shows the column), on both table shells
     const tier = async (root, where) => {
-      const { w, display } = await root.locator('th[class*="@4xl:table-cell"]').first().evaluate((el) => ({ w: el.closest('[class*="@container"]').getBoundingClientRect().width, display: getComputedStyle(el).display }));
+      // the first table that is laid out (a demo may keep others in a closed tab / overlay)
+      const { w, display } = await root.locator('th[class*="@4xl:table-cell"]').evaluateAll((els) => els
+        .map((el) => ({ w: el.closest('[class*="@container"]').getBoundingClientRect().width, display: getComputedStyle(el).display }))
+        .find((m) => m.w > 0) ?? { w: 0, display: "missing" });
       if ((w >= 896) !== (display !== "none")) bad.push(`${where}: hideBelow md column is "${display}" in a ${Math.round(w)}px table`);
       if ((w >= 896) !== (c.pane === "block")) bad.push(`${where}: expected a ${c.pane === "block" ? "wide" : "narrow"} table, got ${Math.round(w)}px`);
     };
     await tier(st.page, "settings-table");
-    await st.page.goto(base + "list-with-detail");
-    await st.page.waitForSelector('th[class*="@4xl:table-cell"]', { state: "attached", timeout: 10000 });
-    await tier(st.page, "list-with-detail");
+    lwd = await open("list-with-detail", c.device);
+    await lwd.page.waitForSelector('th[class*="@4xl:table-cell"]', { state: "attached", timeout: 10000 });
+    await tier(lwd.page, "list-with-detail");
     report(label, { failures: bad, knownGaps: [] });
   } catch (e) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await st?.ctx.close();
+    await lwd?.ctx.close();
     await ctx?.close();
   }
 }
