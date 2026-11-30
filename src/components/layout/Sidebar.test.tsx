@@ -66,6 +66,23 @@ describe("AppSidebar aboveNav", () => {
     expect(getByText("App").className).toContain("sr-only");
   });
 
+  it("stays visible in the collapsed icon rail, stacked under the brand mark", () => {
+    const { container, getByTestId } = renderSidebar(
+      { aboveNav: <div data-testid="switcher">Switcher</div>, collapsible: "icon" },
+      false,
+    );
+
+    expect(container.querySelector('[data-collapsible="icon"]')).not.toBeNull();
+    // jsdom applies no CSS, so pin the classes: no ancestor up to the header may
+    // hide the slot in icon mode, and the header stacks there.
+    const header = container.querySelector('[data-sidebar="header"]')!;
+    for (let el: Element | null = getByTestId("switcher"); el && el !== header; el = el.parentElement) {
+      expect(el.className).not.toContain("group-data-[collapsible=icon]:hidden");
+    }
+    expect(header.className).toContain("group-data-[collapsible=icon]:flex-col");
+    expect(header.className).toContain("group-data-[collapsible=icon]:h-auto");
+  });
+
   it("shows the app name when omitted", () => {
     const { getByText } = renderSidebar();
     expect(getByText("App").className).not.toContain("sr-only");

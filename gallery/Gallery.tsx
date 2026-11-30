@@ -44,6 +44,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useSidebar } from "@/components/ui/sidebar";
 import { ARCHETYPES, findArchetype, type ArchetypeEntry } from "./registry";
 import { LAYOUT_PRIMS, findLayoutPrim, type LayoutPrim } from "./layout-demos";
 
@@ -212,18 +213,29 @@ const WORKSPACES = ["Acme GmbH", "Globex", "Initech"];
 
 // Living demo of the `aboveNav` slot's canonical case. The slot clips overflow, so
 // the list renders through Popover's portal instead of an in-flow absolute panel.
+// In the collapsed icon rail the slot is one 32px cell, so the trigger switches to
+// a compact variant (the workspace's initial) and the list opens to the right.
 function DemoSwitcher(): React.ReactElement {
   const [value, setValue] = React.useState(WORKSPACES[0]);
   const [open, setOpen] = React.useState(false);
+  const { state, isMobile } = useSidebar();
+  const rail = state === "collapsed" && !isMobile;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="w-full justify-between px-2">
-          <span className="truncate">{value}</span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+        <Button
+          variant="ghost"
+          aria-label={`Workspace: ${value}`}
+          className="w-full justify-between px-2 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+        >
+          <span className="truncate group-data-[collapsible=icon]:hidden">{value}</span>
+          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 group-data-[collapsible=icon]:hidden" />
+          <span aria-hidden className="hidden font-semibold group-data-[collapsible=icon]:inline">
+            {value?.charAt(0)}
+          </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-56 p-0">
+      <PopoverContent side={rail ? "right" : "bottom"} align="start" className="w-56 p-0">
         <Command>
           <CommandInput placeholder="Find workspace…" />
           <CommandList>

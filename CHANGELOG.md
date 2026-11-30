@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.84.0
+
+- **Changed (`AppSidebar`, layout):** the `aboveNav` slot stays visible in the collapsed icon rail. Under `collapsible="icon"` the top row stacks once collapsed (brand mark above the slot, one icon-sized cell each, auto height) instead of hiding the slot, so a tenant/workspace switcher no longer vanishes while collapsed. The expanded row is unchanged (`h-12`, brand beside switcher, app name as screen-reader text). The `footer` JSDoc now names that the footer hides in the collapsed icon rail. ADR-0017 amended.
+- **Evidence:** `Sidebar.test.tsx` pins the slot rendered without a hiding class in the collapsed rail and the stacked header classes; the gallery's `DemoSwitcher` gains a compact icon-rail variant (initial-letter trigger, popover opens to the right).
+- **Consumer:** an `AppSidebar collapsible="icon"` with `aboveNav` must give its switcher a compact variant keyed off `group-data-[collapsible=icon]` (e.g. an `h-8 w-8` trigger with an `aria-label`); otherwise its full-width trigger is clipped to a 32px cell. The popover must still portal.
+- **Breaking:** visual only, for icon-rail consumers with `aboveNav`.
+
 ## v0.83.0
 
 - **Added (`grouped-list`):** a page-level detail slot. `GroupedListShell` takes `list-with-detail`'s detail props (`selectedRowId`, `detail`, `detailTitle`, `detailActions`, `onDetailClose`, `onBeforeDetailClose`) and renders one detail overlay for the selected row, opened from whichever `GroupedListSection` holds it (row ids must be unique across sections). It is the list-with-detail overlay on every width — no in-flow pane. Without `detail` the shell renders unchanged. The overlay is owned by the shell, not a section: it stays open (with its state) while the selected row moves between sections or a refetch empties the stack. New exported type `GroupedListDetailProps`. The gallery's work-queue variant opens an order's detail on row click.

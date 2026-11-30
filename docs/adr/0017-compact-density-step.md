@@ -19,7 +19,7 @@ The Refero visual audit (2026-11-18, item B) measured design-baseline at about 1
    - `KeyValueList` / `KeyValueRow`: unruled, `py-1` (~28px rows). Touch keeps the hairline rules and `py-2.5`.
 4. **Chrome, at every density** (it holds only controls that already size themselves):
    - `AppHeader` is `h-12` (48px) and no longer renders the page title; the page frame already renders it. `title` stays as an optional prop that names the header landmark (`aria-label`), so call sites keep compiling.
-   - `AppSidebar` has one borderless `h-12` top row: the brand mark, then the `aboveNav` switcher (the visible app name becomes screen-reader text) or the app name when there is no switcher. The bordered switcher row is gone. Under `collapsible="icon"` only the brand mark shows.
+   - `AppSidebar` has one borderless `h-12` top row: the brand mark, then the `aboveNav` switcher (the visible app name becomes screen-reader text) or the app name when there is no switcher. The bordered switcher row is gone. Under `collapsible="icon"` the row stacks once collapsed — brand mark above the `aboveNav` slot, one icon-sized cell each — and the slot stays visible: the switcher renders its own compact variant (keyed off `group-data-[collapsible=icon]`) and still portals its popover. *(Amended 2026-11-30: the slot was hidden in the icon rail until v0.84.0, which stranded the tenant switcher while collapsed.)*
    - Kanban lanes drop the sunken tray; cards stack 6px apart.
    - The toolbar band's Filter and View buttons are `ghost`, not `outline`.
 
