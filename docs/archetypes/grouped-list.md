@@ -2,7 +2,7 @@
 key: K
 slug: grouped-list
 kind: page
-version: 4.6
+version: 4.7
 promoted_from: hk-crm
 promoted_at: 2026-05-22
 source_spec_version: 1.6
@@ -10,6 +10,13 @@ status: locked
 ---
 
 # Archetype K — Grouped list
+
+> **v4.7 (2026-11-30) — page-level detail.** The shell takes one optional
+> `detail` for the page: one selected row shared by every section, one detail
+> overlay for it, opened from whichever section holds the row. Same props and
+> the same overlay surface as `list-with-detail` (on every width — never an
+> in-flow pane beside the stack). Forbidden #5 narrows to a detail *inside* a
+> section. Additive; a page without `detail` renders unchanged.
 
 > **v4.6 (2026-11-16) — work-queue variant.** Groups can be keyed by
 > **workflow step** (what has to happen next) instead of a browsing taxonomy:
@@ -193,6 +200,7 @@ type GroupedListData<Group, Row> = {
 **Delegated to the inner list-with-detail shell per section.** A's Layer 10 applies unchanged: `onRowSelect` for primary identifier click, `rowActions` for per-row dropdown actions (rendered via the shared **row-actions overflow menu**), consumer-owned mutations and invalidation.
 
 **Grouped-list-specific:**
+- **Row selection is page-level.** One `selectedRowId` for the whole page, passed to the grouped-list shell together with the optional `detail`; row ids are unique across sections. Each section still takes its own `onRowSelect`.
 - Mutations may move a row between groups (e.g. recategorising a service). The consumer invalidates the page-level query key on success; the next render places the row in the correct section.
 - Cross-section bulk operations (e.g. "Archive selected from any section") are out of scope for v1.0.
 
@@ -203,7 +211,11 @@ type GroupedListData<Group, Row> = {
 **Required:**
 - No dedicated `/mobile/...` route. The same route serves all viewports.
 - Sections stack vertically on all viewports (the only layout — there is no side-by-side variant).
-- Each section's inner **list-with-detail shell** inherits A's mobile behaviour: table scrolls horizontally, detail-slot swap to the **overlay-surface** primitive if a `detail` element is passed (rare for grouped-list — detail navigation typically goes to a dedicated route).
+- Each section's inner **list-with-detail shell** inherits A's mobile behaviour: the table scrolls horizontally.
+
+**Allowed variation — page-level detail:**
+- The grouped-list shell takes the same detail props as `list-with-detail` — `selectedRowId`, `detail`, `detailTitle`, `detailActions`, `onDetailClose`, `onBeforeDetailClose` — and renders **one** detail overlay for the selected row, whichever section holds it; selecting a row in another section moves it there. It is `list-with-detail`'s overlay surface with the same sizing, header and close guard: full-screen on mobile, a side overlay beside the stack from the small breakpoint up, never an in-flow column (`list-with-detail` Forbidden #10). A selected row that no section shows opens nothing.
+- Detail stepping across sections is out of scope; a detail that outgrows the overlay goes to its own route, as in A.
 
 **Extension points (not shipped in baseline v1.0 — consumer may add):**
 - Sticky section headers on mobile — fixing the current section's `<h2>` to the top of the viewport while the user scrolls.
@@ -231,7 +243,7 @@ Permissions are out of the primitive's scope. The consumer controls who reaches 
 2. **Per-section toolbars.** Page-level toolbar only.
 3. **Different column sets per section.** Heterogeneous columns belong in a separate archetype.
 4. **Side-by-side sections on desktop.** Sections stack vertically on every viewport.
-5. **Detail panel inside a section.** Grouped sections render the inner **list-with-detail shell** with no `detail` slot. If a detail surface is needed, use a dedicated detail route.
+5. **Detail panel inside a section.** A section takes no `detail` of its own and never renders a second detail surface. The sanctioned shape is the page-level detail on the grouped-list shell (Layer 11) — one overlay per page — or a dedicated detail route.
 6. **Partitioning inside the primitive.** Consumers partition upstream; the primitive only renders.
 7. **Re-fetching per section.** One page-level query hydrates every section.
 8. **Hand-rolled section markup.** Always compose via the grouped-list shell and its section primitive.
@@ -306,7 +318,8 @@ Use the work-queue variant when the rows are documents moving through a workflow
       toolbars. The Add action is the shell's `actions` (Layer 3) regardless of
       whether a toolbar is rendered — never a hand-placed button.
 - [ ] **No empty sections rendered** — groups pre-filtered on the data layer.
-- [ ] **No detail panel inside a section** — detail goes to a route.
+- [ ] **No detail panel inside a section** — detail is the shell's page-level
+      `detail` (one overlay per page) or a route.
 - [ ] **Work-queue variant only:** Open · Completed · All view switch with
       counts and no other status tabs; empty steps only in the pipeline line;
       one bulk action per group at most; 44px / 38px single-line rows.
@@ -315,6 +328,9 @@ Use the work-queue variant when the rows are documents moving through a workflow
 ---
 
 ## Version log
+- **4.7** — Page-level detail: the shell takes `list-with-detail`'s detail props
+  and renders one detail overlay for the selected row from whichever section
+  holds it. Forbidden #5 narrows to a detail inside a section. Additive.
 - **4.6** — Work-queue variant: step-keyed groups with a toned count and one
   bulk action, Open / Completed / All view switch with counts, empty steps
   collapsed into one pipeline line, waiting-age cell with thresholds, 44px /
