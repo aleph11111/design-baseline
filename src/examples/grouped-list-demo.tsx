@@ -14,6 +14,7 @@ import {
   ListWithDetailToolbar,
   type ListColumn,
 } from "@/components/archetypes/list-with-detail";
+import { KeyValueList, KeyValueRow } from "@/components/archetypes/detail-overview";
 import { Badge } from "@/components/ui/badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
@@ -311,6 +312,9 @@ const ARCHIVE_COLUMNS = [order, { key: "done", header: "Completed", cell: (o: Pr
 function WorkQueueDemo() {
   const [view, setView] = useState<WorkQueueView>("open");
   const [search, setSearch] = useState("");
+  // Page-level detail: one selection across every step group; the shell opens
+  // one detail overlay from whichever group holds the row.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { groups, counts } = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -341,6 +345,9 @@ function WorkQueueDemo() {
     });
     return { groups, counts };
   }, [view, search]);
+  // Detail only for a row the page shows: a search or view switch that hides
+  // the selected order closes its overlay (the shell does not check).
+  const selected = groups.flatMap((g) => g.rows).find((o) => o.id === selectedId);
 
   return (
     <GroupedListShell
@@ -350,14 +357,31 @@ function WorkQueueDemo() {
       toolbar={<ListWithDetailToolbar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Order no., customer…" />}
       isEmpty={counts[view] === 0}
       emptyMessage="No orders match your search."
+      selectedRowId={selectedId}
+      onDetailClose={() => setSelectedId(null)}
+      detailTitle={selected?.id}
+      detailActions={{ primary: { label: "Open order" }, secondary: [{ label: "New shipment" }] }}
+      detail={selected ? <OrderDetail order={selected} /> : undefined}
     >
       <WorkQueueGroups<PrintOrder>
         groups={groups}
         density={view === "open" ? "open" : "archive"}
         columns={view === "open" ? OPEN_COLUMNS : ARCHIVE_COLUMNS}
         getRowId={(o) => o.id}
-        onRowSelect={() => {}}
+        onRowSelect={(o) => setSelectedId(o.id)}
       />
     </GroupedListShell>
+  );
+}
+
+function OrderDetail({ order }: { order: PrintOrder }) {
+  return (
+    <KeyValueList>
+      <KeyValueRow label="Customer" value={order.customer} />
+      <KeyValueRow label="Country" value={order.country} />
+      <KeyValueRow label="Amount" value={order.amount} />
+      <KeyValueRow label="Step" value={STEPS.find((s) => s.key === order.step)!.label} />
+      <KeyValueRow label="Since" value={order.since} />
+    </KeyValueList>
   );
 }

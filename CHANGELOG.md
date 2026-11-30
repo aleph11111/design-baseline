@@ -2,6 +2,15 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.83.0
+
+- **Added (`grouped-list`):** a page-level detail slot. `GroupedListShell` takes `list-with-detail`'s detail props (`selectedRowId`, `detail`, `detailTitle`, `detailActions`, `onDetailClose`, `onBeforeDetailClose`) and renders one detail overlay for the selected row, opened from whichever `GroupedListSection` holds it (row ids must be unique across sections). It is the list-with-detail overlay on every width — no in-flow pane. Without `detail` the shell renders unchanged. The overlay is owned by the shell, not a section: it stays open (with its state) while the selected row moves between sections or a refetch empties the stack. New exported type `GroupedListDetailProps`. The gallery's work-queue variant opens an order's detail on row click.
+- **Changed (`list-with-detail`, internal):** the detail overlay (sheet, header bar, close guard, dev overflow warning) moves out of `ListWithDetailBody` into `list-with-detail/DetailOverlay.tsx`, shared with grouped-list. No behaviour change.
+- **Evidence:** `GroupedListSection.test.tsx` pins one overlay per page, a row click in any section, state kept across a section move and a loading refetch, `onDetailClose` on Esc, and identical markup without `detail`; `check:viewports` clicks rows in two work-queue groups at the device triad (one overlay, full-screen on phone, side overlay from `sm` up, Esc closes).
+- **Version bumps:** `grouped-list` contract 4.6 → 4.7, MANIFEST 4.7 → 4.8.
+- **Consumer:** a grouped page that needs a detail (behandlungskompass `/praxis/offene-leistungen`) bumps `design-baseline`, passes `selectedRowId` + `detail` to the shell and `onRowSelect` to its sections (or `WorkQueueGroups`).
+- **Breaking:** no.
+
 ## v0.82.0
 
 - **Changed (`settings-table`):** the split-pane edit dialog is a shell-owned slot. `SettingsTableShell` / `SettingsTableBody` take `editDialog` and render it exactly while no `editPane` is visible (always when there is no pane; with a pane, only while the body's container is under `@4xl`, 896px). The shell reads the pane's own container-query state back on resize, so pane and dialog cannot disagree; a body with no box (a hidden tab) keeps its last answer. In a ~780px column on a wide viewport the pane is absent and a row click opens the dialog; in a wide column the pane shows and no dialog opens.

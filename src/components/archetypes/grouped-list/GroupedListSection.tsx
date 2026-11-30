@@ -10,6 +10,7 @@ import {
 } from "../list-with-detail";
 import { SectionCard } from "../../layout/SectionCard";
 import { Badge } from "../../ui/badge";
+import { GroupedListDetailContext } from "./GroupedListShell";
 
 export type GroupedListSectionProps<Row> = {
   /** Section title rendered in the group's ruled title bar. */
@@ -63,6 +64,20 @@ export function GroupedListSection<Row>({
   onSortChange,
   className,
 }: GroupedListSectionProps<Row>): React.ReactElement {
+  // The shell's page-level selection: highlighted in whichever section holds
+  // the row; a row click also opens the shell's one detail overlay.
+  const page = React.useContext(GroupedListDetailContext);
+  const openDetail = page?.openDetail;
+  const handleRowSelect = React.useMemo(
+    () =>
+      onRowSelect && openDetail
+        ? (row: Row) => {
+            openDetail();
+            onRowSelect(row);
+          }
+        : onRowSelect,
+    [onRowSelect, openDetail],
+  );
   return (
     <SectionCard
       title={title}
@@ -75,8 +90,8 @@ export function GroupedListSection<Row>({
         rows={rows}
         columns={columns}
         getRowId={getRowId}
-        onRowSelect={onRowSelect}
-        selectedRowId={selectedRowId}
+        onRowSelect={handleRowSelect}
+        selectedRowId={selectedRowId ?? page?.selectedRowId}
         rowActions={rowActions}
         emptyStateMessage={emptyStateMessage}
         filteredEmpty={filteredEmpty}
