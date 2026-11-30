@@ -17,7 +17,7 @@
  *     pruned when the filter changes so it does not outlive the filter
  *   - Per-row checkbox accessible name names the row ("Select row: {name}")
  *   - Result-count line (`rowLabel`, singular/plural function form)
- *   - Narrow-viewport column subset (`hideBelow` on the context columns)
+ *   - Narrow-column subset (`hideBelow` on the context columns)
  *   - Row-derived action gate (`disabled` as a function of the row)
  *   - Layer 10 delete confirmation — every destructive action (row or bulk)
  *     waits for the shared ConfirmationDialog
@@ -27,7 +27,7 @@
  */
 
 import * as React from "react";
-import { SettingsTableShell, useEditPaneNarrow } from "@/components/archetypes/settings-table";
+import { SettingsTableShell } from "@/components/archetypes/settings-table";
 import type { SettingsColumn, RowAction } from "@/components/archetypes/settings-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,7 +105,7 @@ const COLUMNS: SettingsColumn<Recipe>[] = [
   {
     key: "cuisine",
     header: "Cuisine",
-    // Layer 6 role rule: descriptive context → drops out below `md`.
+    // Layer 6 role rule: descriptive context → drops out of a narrow column.
     hideBelow: "md",
     cell: (r) => CUISINE_LABELS[r.cuisine],
   },
@@ -119,11 +119,172 @@ const COLUMNS: SettingsColumn<Recipe>[] = [
     key: "servings",
     header: "Servings",
     align: "right",
-    // Record metadata → drops out below `md`; prep time is the ranked figure.
+    // Record metadata → drops out of a narrow column; prep time is the ranked figure.
     hideBelow: "md",
     cell: (r) => r.servings,
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Split-pane variant
+// ---------------------------------------------------------------------------
+
+function NumberingSeries({ title }: { title: string }) {
+  // --- Split-pane variant (Layer 5, ADR-0008 §3) --------------------------
+  // The variant exists for rapid successive editing: the edit form stays
+  // open beside the table, so there is no dialog open/close cycle. It is the
+  // shell's ONE page frame split into two panes — hairline divider, no
+  // second raised surface. The row-click contract (Layer 6) drives the
+  // pane's selection (onRowEdit). Both surfaces bind to that one selection; the
+  // shell shows the pane or renders `editDialog` by its own container width
+  // (Layer 11), so this page holds no width logic.
+  const [series, setSeries] = React.useState<Series[]>(SEED_SERIES);
+  const [editingSeriesId, setEditingSeriesId] = React.useState<string | null>(null);
+  const [panePrefix, setPanePrefix] = React.useState("");
+  const [paneSaveFlash, setPaneSaveFlash] = React.useState("");
+  const editingSeries = series.find((s) => s.id === editingSeriesId) ?? null;
+
+  // Row click (the D2 click contract) selects the row the pane edits —
+  // no dialog open/close cycle between successive saves.
+  function selectSeries(s: Series) {
+    setEditingSeriesId(s.id);
+    setPanePrefix(s.prefix);
+    setPaneSaveFlash("");
+  }
+
+  function saveSeriesEdit() {
+    if (!editingSeries) return;
+    const prefix = panePrefix.trim() || editingSeries.prefix;
+    setSeries((prev) =>
+      prev.map((s) => (s.id === editingSeries.id ? { ...s, prefix } : s)),
+    );
+    setPaneSaveFlash(`Saved: ${editingSeries.name} (${prefix})`);
+  }
+
+  const SERIES_COLUMNS: SettingsColumn<Series>[] = [
+    { key: "name", header: "Series", isIdentifier: true, cell: (s) => s.name },
+    {
+      key: "prefix",
+      header: "Prefix",
+      align: "center",
+      cell: (s) => (
+        <span className="text-muted-foreground">{s.prefix}-</span>
+      ),
+    },
+    {
+      key: "next",
+      header: "Next no.",
+      align: "right",
+      // A dense table input: explicit size="sm" lifts to the 44pt step under
+      // touch density (STYLE.md "App touch density"), so check:viewports runs
+      // tapTargets on it at the phone device.
+      cell: (s) => (
+        <Input
+          size="sm"
+          type="number"
+          min={1}
+          aria-label={`Next number for ${s.name}`}
+          className="ml-auto w-24 text-right tabular-nums"
+          value={s.next}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            if (next > 0) setSeries((prev) => prev.map((x) => (x.id === s.id ? { ...x, next } : x)));
+          }}
+        />
+      ),
+    },
+  ];
+
+  const editPane = editingSeries ? (
+    <form
+      className="flex h-full flex-col gap-3 p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        saveSeriesEdit();
+      }}
+    >
+      <div className="text-sm font-medium text-foreground">
+        Edit {editingSeries.name}
+      </div>
+      <label className="flex flex-col gap-1 text-sm text-muted-foreground">
+        Numeric prefix
+        <Input
+          value={panePrefix}
+          onChange={(e) => setPanePrefix(e.target.value)}
+          className="h-9 bg-muted/50 text-sm"
+          aria-label="Numeric prefix"
+        />
+      </label>
+      <Button type="submit">
+        Save
+      </Button>
+      {paneSaveFlash && (
+        <div
+          role="status"
+          className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
+        >
+          {paneSaveFlash}
+        </div>
+      )}
+    </form>
+  ) : (
+    <div className="flex h-full items-center justify-center p-4 text-sm text-muted-foreground">
+      Select a series to edit
+    </div>
+  );
+
+  // Layer 11: composes the J `crud-dialog` sub-primitives and binds to the SAME
+  // selection + prefix state as the pane, so whichever surface is live edits the
+  // same row.
+  const editDialog = (
+    <CrudDialogSheet
+      open={editingSeries !== null}
+      onOpenChange={(open) => {
+        if (!open) setEditingSeriesId(null);
+      }}
+      width="sm"
+    >
+      {editingSeries && (
+        <>
+          <CrudDialogHeader title={`Edit ${editingSeries.name}`} subtitle="Numbering series" />
+          <CrudDialogBody>
+            <label className="flex flex-col gap-1 text-sm text-muted-foreground">
+              Numeric prefix
+              <Input
+                key={editingSeries.id}
+                aria-label="Numeric prefix"
+                value={panePrefix}
+                onChange={(e) => setPanePrefix(e.target.value)}
+                className="h-9 bg-muted/50 text-sm"
+              />
+            </label>
+          </CrudDialogBody>
+          <CrudDialogFooter
+            primaryLabel="Save"
+            onPrimary={saveSeriesEdit}
+            secondaryLabel="Close"
+            onSecondary={() => setEditingSeriesId(null)}
+          />
+        </>
+      )}
+    </CrudDialogSheet>
+  );
+
+  return (
+    <SettingsTableShell
+      title={title}
+      rows={series}
+      columns={SERIES_COLUMNS}
+      getRowId={(s) => s.id}
+      onRowEdit={selectSeries}
+      editPane={editPane}
+      editDialog={editDialog}
+      emptyMessage="No numbering series yet."
+    />
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Demo component
@@ -219,120 +380,6 @@ export function SettingsTableDemo() {
     </Button>
   );
 
-  // --- Split-pane variant (Layer 5, ADR-0008 §3) --------------------------
-  // The variant exists for rapid successive editing: the edit form stays
-  // open beside the table, so there is no dialog open/close cycle. It is the
-  // shell's ONE page frame split into two panes — hairline divider, no
-  // second raised surface. The row-click contract (Layer 6) drives the
-  // pane's selection (onRowEdit), and below `md` the pane drops out of the
-  // frame so the mobile edit dialog takes over (Layer 11).
-  const [series, setSeries] = React.useState<Series[]>(SEED_SERIES);
-  const [editingSeriesId, setEditingSeriesId] = React.useState<string | null>(null);
-  const [panePrefix, setPanePrefix] = React.useState("");
-  const [paneSaveFlash, setPaneSaveFlash] = React.useState("");
-  const editingSeries = series.find((s) => s.id === editingSeriesId) ?? null;
-  // Layer 11: below `md` the shell drops the pane out of the frame and the
-  // click-contract edit dialog is the editing surface. The measured container width
-  // (below 896px, the shell's own `@4xl` breakpoint) decides which surface is live; both
-  // bind to the same selection state, so pane and dialog always edit the
-  // same row.
-  // The pane keys on the shell's CONTAINER, so the dialog fallback follows the
-  // same width via the shipped hook, never a viewport check (`useIsMobile`).
-  const seriesRef = React.useRef<HTMLDivElement>(null);
-  const narrow = useEditPaneNarrow(seriesRef);
-  const mobileDialogOpen = narrow && editingSeries !== null;
-
-  // Row click (the D2 click contract) selects the row the pane edits —
-  // no dialog open/close cycle between successive saves.
-  function selectSeries(s: Series) {
-    setEditingSeriesId(s.id);
-    setPanePrefix(s.prefix);
-    setPaneSaveFlash("");
-  }
-
-  function saveSeriesEdit() {
-    if (!editingSeries) return;
-    const prefix = panePrefix.trim() || editingSeries.prefix;
-    setSeries((prev) =>
-      prev.map((s) => (s.id === editingSeries.id ? { ...s, prefix } : s)),
-    );
-    setPaneSaveFlash(`Saved: ${editingSeries.name} (${prefix})`);
-  }
-
-  const SERIES_COLUMNS: SettingsColumn<Series>[] = [
-    { key: "name", header: "Series", isIdentifier: true, cell: (s) => s.name },
-    {
-      key: "prefix",
-      header: "Prefix",
-      align: "center",
-      cell: (s) => (
-        <span className="text-muted-foreground">{s.prefix}-</span>
-      ),
-    },
-    {
-      key: "next",
-      header: "Next no.",
-      align: "right",
-      // A dense table input: explicit size="sm" lifts to the 44pt step under
-      // touch density (STYLE.md "App touch density"), so check:viewports runs
-      // tapTargets on it at the phone device.
-      cell: (s) => (
-        <Input
-          size="sm"
-          type="number"
-          min={1}
-          aria-label={`Next number for ${s.name}`}
-          className="ml-auto w-24 text-right tabular-nums"
-          value={s.next}
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-          onChange={(e) => {
-            const next = Number(e.target.value);
-            if (next > 0) setSeries((prev) => prev.map((x) => (x.id === s.id ? { ...x, next } : x)));
-          }}
-        />
-      ),
-    },
-  ];
-
-  const editPane = editingSeries ? (
-    <form
-      className="flex h-full flex-col gap-3 p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        saveSeriesEdit();
-      }}
-    >
-      <div className="text-sm font-medium text-foreground">
-        Edit {editingSeries.name}
-      </div>
-      <label className="flex flex-col gap-1 text-sm text-muted-foreground">
-        Numeric prefix
-        <Input
-          value={panePrefix}
-          onChange={(e) => setPanePrefix(e.target.value)}
-          className="h-9 bg-muted/50 text-sm"
-          aria-label="Numeric prefix"
-        />
-      </label>
-      <Button type="submit">
-        Save
-      </Button>
-      {paneSaveFlash && (
-        <div
-          role="status"
-          className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
-        >
-          {paneSaveFlash}
-        </div>
-      )}
-    </form>
-  ) : (
-    <div className="flex h-full items-center justify-center p-4 text-sm text-muted-foreground">
-      Select a series to edit
-    </div>
-  );
-
   return (
     <div className="space-y-5">
       {lastAction && (
@@ -374,18 +421,13 @@ export function SettingsTableDemo() {
 
       {/* Split-pane variant (Layer 5): the same shell, one page frame split
           into table + persistent edit form, hairline-divided. Click a series
-          to select it for the right pane; below `@4xl` (container) the pane drops out of
-          the frame and the edit dialog (the click contract) takes over. */}
-      <div ref={seriesRef}>
-        <SettingsTableShell
-          title="Numbering series"
-          rows={series}
-          columns={SERIES_COLUMNS}
-          getRowId={(s) => s.id}
-          onRowEdit={selectSeries}
-          editPane={editPane}
-          emptyMessage="No numbering series yet."
-        />
+          to select it for the right pane. */}
+      <NumberingSeries title="Numbering series" />
+
+      {/* The same page in a ~780px column, at any viewport width: the pane is
+          absent and a row click opens the edit dialog (Layer 11). */}
+      <div data-demo="settings-narrow-column" className="max-w-[780px]">
+        <NumberingSeries title="Numbering series (narrow column)" />
       </div>
 
       {/* Alternate states */}
@@ -423,43 +465,6 @@ export function SettingsTableDemo() {
         confirmText="Delete"
         variant="destructive"
       />
-
-      {/* Layer 11 (split-pane variant, mobile): when the shell has dropped
-          the pane out of the frame (container < `@4xl`), the click-contract edit dialog
-          is the editing surface. It composes the J `crud-dialog` sub-
-          primitives and binds to the SAME selection + prefix state as the
-          pane, so whichever surface is live edits the same row. */}
-      <CrudDialogSheet
-        open={mobileDialogOpen}
-        onOpenChange={(open) => {
-          if (!open) setEditingSeriesId(null);
-        }}
-        width="sm"
-      >
-        {editingSeries && (
-          <>
-            <CrudDialogHeader title={`Edit ${editingSeries.name}`} subtitle="Numbering series" />
-            <CrudDialogBody>
-              <label className="flex flex-col gap-1 text-sm text-muted-foreground">
-                Numeric prefix
-                <Input
-                  key={editingSeries.id}
-                  aria-label="Numeric prefix"
-                  value={panePrefix}
-                  onChange={(e) => setPanePrefix(e.target.value)}
-                  className="h-9 bg-muted/50 text-sm"
-                />
-              </label>
-            </CrudDialogBody>
-            <CrudDialogFooter
-              primaryLabel="Save"
-              onPrimary={saveSeriesEdit}
-              secondaryLabel="Close"
-              onSecondary={() => setEditingSeriesId(null)}
-            />
-          </>
-        )}
-      </CrudDialogSheet>
     </div>
   );
 }

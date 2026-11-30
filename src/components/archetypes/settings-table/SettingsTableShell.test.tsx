@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import * as React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SettingsTableBody, SettingsTableShell, type SettingsColumn } from "./SettingsTableShell";
 import { PageFrame } from "../../layout/PageFrame";
 
@@ -619,7 +620,7 @@ describe("SettingsTableShell body prop pass-through", () => {
 });
 
 describe("SettingsTableShell — container-keyed column tiers", () => {
-  it("hideBelow tiers key on the body's @container, not the viewport", () => {
+  it("hideBelow tiers key on the table region's @container, not the viewport", () => {
     const cols: SettingsColumn<Row>[] = [
       ...columns,
       { key: "a", header: "A", cell: (r) => r.id, hideBelow: "md" },
@@ -631,16 +632,86 @@ describe("SettingsTableShell — container-keyed column tiers", () => {
     expect(screen.getByText("A").className).toContain("@4xl:table-cell");
     expect(screen.getByText("B").className).toContain("@6xl:table-cell");
     expect(container.innerHTML).not.toMatch(/(^|[ "])(md|2xl):table-cell/);
-    expect(container.querySelector('[data-slot="settings-table-body"]')!.className).toContain("@container");
+    expect(container.querySelector('[data-slot="settings-table-region"]')!.className).toContain("@container");
   });
 });
 
-describe("useEditPaneNarrow", () => {
-  it("is false without a ResizeObserver or a shell body (no flash of the dialog)", async () => {
-    const { renderHook } = await import("@testing-library/react");
-    const { useEditPaneNarrow, SETTINGS_TABLE_EDIT_PANE_MIN_WIDTH } = await import("./useEditPaneNarrow");
-    const { result } = renderHook(() => useEditPaneNarrow({ current: document.createElement("div") }));
-    expect(result.current).toBe(false);
-    expect(SETTINGS_TABLE_EDIT_PANE_MIN_WIDTH).toBe(896);
+describe("SettingsTableShell — editDialog follows the pane's visibility", () => {
+  // jsdom lays nothing out: stub the body's box and the observer, and stand in for the pane's
+  // container query with an inline display.
+  const pane = () => document.querySelector('[data-slot="settings-table-pane"]') as HTMLElement;
+  const observers = new Set<() => void>(); // every live one: ScrollCue observes too
+  let bodyWidth: number;
+  beforeEach(() => {
+    bodyWidth = 780;
+    observers.clear();
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private cb: () => void) {}
+      observe() { observers.add(this.cb); }
+      disconnect() { observers.delete(this.cb); }
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => bodyWidth);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+  function resize(width: number, display: "none" | "block") {
+    bodyWidth = width;
+    pane().style.display = display;
+    act(() => observers.forEach((cb) => cb()));
+  }
+  function Page({ withPane = true }: { withPane?: boolean }) {
+    const [row, setRow] = React.useState<Row | null>(null);
+    return (
+      <SettingsTableShell
+        title="T"
+        rows={[{ id: "1", name: "Acme" }]}
+        columns={columns}
+        getRowId={(r) => r.id}
+        onRowEdit={setRow}
+        editPane={withPane ? <form>pane form</form> : undefined}
+        editDialog={row && <div role="dialog">Edit {row.name}</div>}
+      />
+    );
+  }
+
+  it("narrow container: the pane is absent and a row click opens the dialog", () => {
+    render(<Page />);
+    resize(780, "none");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByText("Acme"));
+    expect(screen.getByRole("dialog").textContent).toBe("Edit Acme");
+  });
+
+  it("wide container: the pane shows and a row click opens no dialog; resizing swaps the surface", () => {
+    render(<Page />);
+    resize(1200, "block");
+    fireEvent.click(screen.getByText("Acme"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    resize(780, "none");
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    resize(1200, "block");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a body with no box (hidden tab) does not pop the dialog", () => {
+    render(<Page />);
+    resize(1200, "block");
+    fireEvent.click(screen.getByText("Acme"));
+    resize(0, "none");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("without an editPane the dialog always renders", () => {
+    render(<Page withPane={false} />);
+    fireEvent.click(screen.getByText("Acme"));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("the pane keys on the body's container, never the viewport", () => {
+    render(<Page />);
+    expect(pane().className).toContain("hidden w-1/2 @4xl:block @4xl:border-l");
+    expect(pane().closest('[data-slot="settings-table-body"]')!.className).toContain("@container");
   });
 });

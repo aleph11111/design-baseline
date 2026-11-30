@@ -2,7 +2,7 @@
 key: D2
 slug: settings-table
 kind: page
-version: 3.5
+version: 3.6
 promoted_from: brickshop-manager
 promoted_at: 2026-05-22
 source_spec_version: 1.4
@@ -11,6 +11,17 @@ status: locked
 
 # Archetype D2 — Settings table
 
+> **v3.6 (2026-11-30) — one width signal for the edit surface and the column
+> subset.** The split-pane variant's edit dialog is a shell-owned slot: the
+> consumer passes the dialog beside the pane, and the shell shows exactly one
+> of the two — the pane while its container is wide enough, otherwise the
+> dialog — off the same container width that hides the pane, so no width
+> between them leaves the page without an editing surface. The consumer holds
+> no width logic (the previously exported narrow-pane hook is removed). The
+> `hideBelow` tiers key on the table's own container width, not the viewport
+> (Layer 6). Breaking for a consumer that opened its dialog from the removed
+> hook: pass the dialog to the shell instead.
+>
 > **v3.5 (2026-11-26) — create is the typed `primary` of the header
 > `actions`; the free-form bulk node rides the band.** `PageFrame` `actions`
 > is typed-only as of v0.79.0 (the rendered-node form is removed), and this
@@ -286,7 +297,7 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
   - The split-pane variation below also applies to the frameless body.
 
 **Allowed variation — split-pane editing:**
-- When users edit rows in rapid succession and a dialog's open/close cycle creates friction, the table and the edit form share the shell's one page frame: the edit form is the frame's right pane, divided from the table by the frame's hairline — never a second raised surface (ADR-0008 §3). The row click contract (Layer 6) drives the selection the pane edits. On viewports below the `md` breakpoint the pane is out of the frame and the click-contract edit dialog (Layer 11) is the editing surface. This is an uncommon variation; use only when the UX case is clear.
+- When users edit rows in rapid succession and a dialog's open/close cycle creates friction, the table and the edit form share the shell's one page frame: the edit form is the frame's right pane, divided from the table by the frame's hairline — never a second raised surface (ADR-0008 §3). The row click contract (Layer 6) drives the selection the pane edits. While the shell's own container is too narrow for two panes, the pane is out of the frame and the click-contract edit dialog (Layer 11) is the editing surface. The consumer hands the dialog to the shell, which renders it exactly while the pane is absent, so there is never both or neither. This is an uncommon variation; use only when the UX case is clear.
 
 **Forbidden:**
 - Hand-rolled card wrappers. Always use the settings-table shell — the split-pane variation above is the shell's `editPane` slot, never a second surface beside it.
@@ -311,14 +322,14 @@ D2 is a sibling of A (list-with-detail) — it inherits the same outer shell, to
   | **Everything else** (names, descriptions, free text) | **`align="left"`** (default). |
 
   Two engineers holding the same `columns` config derive the same alignment. It is a per-column *data* prop (it describes the value the column holds), not a choice of the shell's own appearance.
-- **Responsive column subset** — `hideBelow` on a column hides it below a breakpoint, `md` or `2xl` (table presentation only). **Choose by the column's role** (what the row's reader needs to pick a row at that width):
+- **Responsive column subset** — `hideBelow` on a column hides it while the table's own container (never the viewport) is narrower than a tier, `md` (896px) or `2xl` (1152px) (table presentation only). **Choose by the column's role** (what the row's reader needs to pick a row at that width):
 
   | Column role | `hideBelow` |
   |---|---|
   | **Identifier** | never — the shell ignores the tier on the identifier column; it carries the click contract. |
   | **Row-state token** (status / priority / stage — what the reader triages by) | never. |
   | **The one figure the list is ranked or scanned by** (due date, amount, score — at most one per table) | never. |
-  | **Record provenance** — when and how the record came to be (created / updated / recorded timestamps, the pipeline or model that produced it) | **`2xl`**: it drops out below 1536px so the identifier keeps its width on a 1440px desktop. |
+  | **Record provenance** — when and how the record came to be (created / updated / recorded timestamps, the pipeline or model that produced it) | **`2xl`**: it drops out of a table narrower than 1152px so the identifier keeps its width beside the app sidebar. |
   | **Other context** — relational (company, project, owner), descriptive (comment, topics, email), or measures (size, duration) | **`md`**. |
 
   Two engineers holding the same `columns` config derive the same subset. Like `align`, it is a per-column *data* prop (it describes the column's role), not a choice of the shell's own appearance.
@@ -423,9 +434,9 @@ Mutations are out of the primitive's scope. Callbacks surface the intent; the co
 
 **Required:**
 - No dedicated `/mobile/...` route. The same route serves all viewports.
-- **Table body** — stays the base table primitive on all viewports. The content wrapper provides horizontal scroll on overflow so the table scrolls on narrow viewports. Context columns drop out below `md` per the Layer 6 narrow-viewport column subset rule.
+- **Table body** — stays the base table primitive on all viewports. The content wrapper provides horizontal scroll on overflow so the table scrolls on narrow viewports. Context columns drop out of a narrow table per the Layer 6 column subset rule.
 - **Edit dialog** — opens as a full-screen **overlay surface** on mobile (the same overlay surface Archetype A's detail opens in). D2's edit dialog composes the J (`crud-dialog`) archetype's dialog-shell family — the header/body/footer sub-primitives plus a mode hook — which handles the desktop-width / mobile-full-viewport swap automatically.
-- **Split-pane variant** — the edit-form pane is part of the frame from `md` up and out of it below; on mobile the edit dialog above is the editing surface. Both bind to the same consumer selection state, so the pane (desktop) and the dialog (mobile) always edit the same row.
+- **Split-pane variant** — the edit-form pane is part of the frame while the shell's container is wide enough for two panes and out of it below; then the edit dialog above, rendered by the shell, is the editing surface. Both bind to the same consumer selection state, so the pane (desktop) and the dialog (mobile) always edit the same row.
 
 **Extension points (not in baseline v1.0 — consumer may add):**
 - Card-collapse layout — replacing the table with stacked row cards on narrow viewports.

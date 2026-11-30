@@ -529,7 +529,7 @@ describe("ListWithDetailShell", () => {
     expect(screen.getByRole("button", { name: "Add person" })).toBeTruthy();
   });
 
-  it('hideBelow="2xl" hides a record-provenance column below 2xl, but never the identifier', () => {
+  it('hideBelow="2xl" hides a record-provenance column in a narrow container, but never the identifier', () => {
     type Wide = Row & { created: string };
     const wideColumns: ListColumn<Wide>[] = [
       { key: "name", header: "Name", cell: (r) => r.name, isIdentifier: true, hideBelow: "2xl" },
@@ -542,8 +542,9 @@ describe("ListWithDetailShell", () => {
         getRowId={(r) => r.id}
       />,
     );
-    expect(screen.getByText("Created").className).toContain("hidden 2xl:table-cell");
-    expect(screen.getByText("2026-01-01").className).toContain("hidden 2xl:table-cell");
+    expect(screen.getByText("Created").className).toContain("hidden @6xl:table-cell");
+    expect(screen.getByText("2026-01-01").className).toContain("hidden @6xl:table-cell");
+    expect(screen.getByText("Created").closest("table")!.closest(".\\@container")).not.toBeNull();
     expect(screen.getByText("Name").className).not.toContain("hidden");
   });
 });

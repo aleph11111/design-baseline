@@ -258,7 +258,7 @@ const CQ_CASES = [
 ];
 for (const c of CQ_CASES) {
   const label = `container-query layout @ ${c.name}`;
-  let ctx, st;
+  let ctx, st, lwd;
   try {
     let page;
     ({ ctx, page } = await open("analytics-dashboard", c.device));
@@ -298,17 +298,48 @@ for (const c of CQ_CASES) {
     await page.waitForSelector('[class*="@4xl:grid-cols-3"]', { timeout: 10000 });
     const build = await cols('[class*="@4xl:grid-cols-3"]');
     if (build !== c.build) bad.push(`structure-builder split has ${build} column(s), want ${c.build}`);
-    // settings-table: the edit pane is a container query too (no editing surface gap: the demo's dialog follows the same width).
+    // settings-table: the edit pane is a container query and the shell renders `editDialog` exactly
+    // while the pane is absent: a row click never finds both surfaces, or neither.
     st = await open("settings-table", c.device);
-    const paneSel = '[class*="w-1/2"][class*="@4xl:border-l"]';
-    await st.page.waitForSelector(paneSel, { state: "attached", timeout: 10000 });
-    const { pane, w } = await st.page.$eval(paneSel, (el) => ({ pane: getComputedStyle(el).display, w: Math.round(el.closest('[class*="@container"]').getBoundingClientRect().width) }));
-    if (pane !== c.pane) bad.push(`settings-table edit pane display is "${pane}" in a ${w}px container, want ${c.pane}`);
+    const surfaces = async (root, want, where) => {
+      await root.locator('[data-slot="settings-table-pane"]').waitFor({ state: "attached", timeout: 10000 });
+      const pane = await root.locator('[data-slot="settings-table-pane"]').evaluate((el) => getComputedStyle(el).display);
+      if (pane !== want) bad.push(`settings-table edit pane (${where}) display is "${pane}", want "${want}"`);
+      await root.getByText("Delivery note", { exact: true }).click();
+      const dialog = st.page.getByRole("dialog");
+      if (want === "none") {
+        await dialog.waitFor({ timeout: 3000 }).catch(() => bad.push(`settings-table (${where}): pane absent but a row click opened no dialog`));
+        await st.page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 3000 });
+      } else {
+        await st.page.waitForTimeout(300);
+        if (await dialog.count()) bad.push(`settings-table (${where}): pane shows but a row click opened the dialog`);
+      }
+    };
+    const bodies = st.page.locator('[data-slot="settings-table-body"]');
+    const split = bodies.filter({ has: st.page.locator('[data-slot="settings-table-pane"]') });
+    await surfaces(split.first(), c.pane, "full column");
+    // the ~780px column on the same viewport: always the dialog
+    await surfaces(st.page.locator('[data-demo="settings-narrow-column"]'), "none", "780px column");
+    // `hideBelow: "md"` follows the table's width (>= 896px shows the column), on both table shells
+    const tier = async (root, where) => {
+      // the first table that is laid out (a demo may keep others in a closed tab / overlay)
+      const { w, display } = await root.locator('th[class*="@4xl:table-cell"]').evaluateAll((els) => els
+        .map((el) => ({ w: el.closest('[class*="@container"]').getBoundingClientRect().width, display: getComputedStyle(el).display }))
+        .find((m) => m.w > 0) ?? { w: 0, display: "missing" });
+      if ((w >= 896) !== (display !== "none")) bad.push(`${where}: hideBelow md column is "${display}" in a ${Math.round(w)}px table`);
+      if ((w >= 896) !== (c.pane === "block")) bad.push(`${where}: expected a ${c.pane === "block" ? "wide" : "narrow"} table, got ${Math.round(w)}px`);
+    };
+    await tier(st.page, "settings-table");
+    lwd = await open("list-with-detail", c.device);
+    await lwd.page.waitForSelector('th[class*="@4xl:table-cell"]', { state: "attached", timeout: 10000 });
+    await tier(lwd.page, "list-with-detail");
     report(label, { failures: bad, knownGaps: [] });
   } catch (e) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await st?.ctx.close();
+    await lwd?.ctx.close();
     await ctx?.close();
   }
 }

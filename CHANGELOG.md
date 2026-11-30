@@ -2,6 +2,16 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.82.0
+
+- **Changed (`settings-table`):** the split-pane edit dialog is a shell-owned slot. `SettingsTableShell` / `SettingsTableBody` take `editDialog` and render it exactly while no `editPane` is visible (always when there is no pane; with a pane, only while the body's container is under `@4xl`, 896px). The shell reads the pane's own container-query state back on resize, so pane and dialog cannot disagree; a body with no box (a hidden tab) keeps its last answer. In a ~780px column on a wide viewport the pane is absent and a row click opens the dialog; in a wide column the pane shows and no dialog opens.
+- **Removed (`settings-table`):** `useEditPaneNarrow` and `SETTINGS_TABLE_EDIT_PANE_MIN_WIDTH` (v0.52.0). No consumer imports them.
+- **Changed (shared `hideBelowClass`):** `hideBelow` tiers key on the table's own container, not the viewport: `md` → `hidden @4xl:table-cell` (896px), `2xl` → `hidden @6xl:table-cell` (1152px), the tiers `SettingsTableShell` already used. `list-with-detail`'s table body gains a `@container` wrapper; settings-table's table region is now its own container (beside an open pane the table is half the body). Those two table bodies are the only callers of `hideBelowClass` in `src/` — matrix-grid never called it (the v0.52.0 entry naming it was wrong) and has no `hideBelow` columns. Inside `AppShell` a `2xl` provenance column now hides on a 1440–1536px viewport whose table is under 1152px, and an `md` column hides in tables under 896px.
+- **Evidence:** `SettingsTableShell.test.tsx` pins the dialog/pane switch (narrow, wide, resize, hidden tab, no pane) and the classes; `check:viewports` clicks a row in the full and ~780px columns and asserts the `hideBelow: "md"` column against the measured table width on both table shells.
+- **Version bumps:** `settings-table` contract 3.5 → 3.6, MANIFEST 3.10 → 3.11; `list-with-detail` contract 4.9 → 4.10, MANIFEST 4.13 → 4.14.
+- **Consumer:** a split-pane page that opened its dialog from `useEditPaneNarrow` (or `useIsMobile`) passes the dialog as `editDialog`, `open` driven by the same selection as the pane, and drops its own width check. Re-baseline pixel snapshots of list pages whose `hideBelow` columns change visibility. A direct caller of the exported `hideBelowClass` needs a `@container` ancestor around its table (the archetype table bodies bring their own); without one the column resolves against the nearest outer container (`AppShell`'s `main`) or never shows.
+- **Breaking:** yes for importers of the removed hook (none known); otherwise visual threshold change only.
+
 ## v0.81.0
 
 - **Added (`transaction-document`):** optional `LedgerRow.media?: ReactNode` — a small image identifying the line, rendered in a 40px box before the row's label and `detail`; an `img` inside is fitted to the box. A row without it renders as before.
