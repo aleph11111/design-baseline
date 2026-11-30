@@ -363,8 +363,9 @@ function RequestLinesPanel() {
   );
 }
 
-// Many detail actions beside a long title: the actions wrap onto a row beneath
-// the title instead of squeezing it to zero width.
+// Many detail actions beside a long title: the actions move onto a row beneath
+// the title instead of squeezing it to zero width. From `sm` up that typed row
+// holds one line and widens the overlay (ADR-0010); on a phone it may wrap.
 function ManyActionsPanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = PODCASTS.find((p) => p.id === selectedId) ?? null;
