@@ -46,18 +46,7 @@ const SWEEP_GAPS = {};
 // Page-scoped findings with a ticket, keyed slug → { code: ticket slug }, at
 // every width of that page only (triad, sweep, variants) — never donor-wide,
 // so the same code still fails on every other page.
-const PAGE_GAPS = {
-  // duplicateFact (v0.72.0) fires on the two money-dense reference demos BY
-  // DESIGN: detail-overview restates the order's headline figures (gross
-  // profit, margin) in the rail summary, the financial breakdown AND the
-  // nested stat strip, and print-statement's deterministic seasonal model
-  // renders the same line's off-season value across several month cells. The
-  // check is a loose heuristic and cannot tell "intended restatement" from
-  // "accidental duplication" yet — the ticket settles it per demo; neither
-  // downgrades the code at the triad for any OTHER page.
-  "detail-overview": { duplicateFact: "duplicatefact-reference-demo-duplicates" },
-  "print-statement": { duplicateFact: "duplicatefact-reference-demo-duplicates" },
-};
+const PAGE_GAPS = {};
 const pageGaps = (slug) => PAGE_GAPS[slug] ?? {};
 const sweepGaps = (slug, w) => {
   const prefix = `${slug}@${w}:`;

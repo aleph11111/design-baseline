@@ -58,7 +58,9 @@ const money = (v: number) => formatFigure(v, "currency", { decimals: 0 });
 
 function CashStatementTable() {
   return (
-    <table className="w-full text-xs">
+    // data-fact-exempt: the deterministic seasonal fixture repeats a line's
+    // off-season value across month cells by construction (duplicateFact opt-out)
+    <table data-fact-exempt className="w-full text-xs">
       <thead>
         <tr className="border-b border-foreground">
           <th className={cn(COL_HEADER_CLASS, "sticky left-0 min-w-48 bg-background px-2 py-1.5 text-left")}>Position</th>

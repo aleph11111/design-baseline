@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.84.4
+
+- **Added (`checkPageInvariants`, `duplicateFact`):** a `data-fact-exempt` marker on an element or an ancestor leaves its figures out of the `duplicateFact` tally — a per-call-site opt-out for an intended restatement, mirroring `nestedOverflow`'s `data-scroll-region`. Unmarked figures are counted as before; the check is not loosened.
+- **Changed (`check:viewports`):** the `detail-overview` demo marks its nested `PageFrame` copy and the `print-statement` demo marks its seasonal fixture table; both `duplicateFact` page gaps are removed.
+- **Consumer:** none.
+- **Breaking:** no.
+
 ## v0.84.3
 
 - **Changed (`transaction-document`):** the document title is capped at two lines. `TransactionDocumentShell` wraps it in a `line-clamp-2` span (`data-slot="td-title"`) carrying the full string as its `title` tooltip; the full text stays in the DOM. The contract's "never cut (it wraps)" promise is replaced with the 2-line rule `headingLines` enforces. `check:viewports` drops the `transaction-document` `headingLines` page gap.
