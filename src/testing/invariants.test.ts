@@ -258,6 +258,7 @@ describe("page invariants", () => {
       span.textContent = "a very long label";
       btn.appendChild(span);
       box(btn, 0, 0, 100, 44);
+      box(span, 10, 12, wide ? 230 : 80, 20); // the painted label straddles the button's right edge, or fits
       Object.defineProperty(btn, "scrollWidth", { configurable: true, value: wide ? 240 : 100 });
       Object.defineProperty(btn, "clientWidth", { configurable: true, value: 100 });
       return btn;
@@ -273,6 +274,68 @@ describe("page invariants", () => {
     expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^textClip/)]));
   });
 
+  // One clipping box (0..100 x 0..40, scrollWidth 240) around `html`; the text
+  // holder is `[data-t]`, its painted line `line` (Range geometry stubbed).
+  const inClipBox = async (html: string, line: [number, number, number, number], prep?: (holder: HTMLElement) => void): Promise<string[]> => {
+    document.body.innerHTML = `<div data-box style="overflow:hidden">${html}</div>`;
+    const clip = document.querySelector("[data-box]")!;
+    const holder = document.querySelector<HTMLElement>("[data-t]")!;
+    box(clip, 0, 0, 100, 40);
+    box(holder, ...line);
+    (holder as unknown as { __rangeLines: unknown }).__rangeLines = [line];
+    Object.defineProperty(clip, "scrollWidth", { configurable: true, value: 240 });
+    Object.defineProperty(clip, "clientWidth", { configurable: true, value: 100 });
+    prep?.(holder);
+    const restore = stubRangeRects();
+    try {
+      return (await runCheck()).filter((s) => s.startsWith("textClip"));
+    } finally {
+      restore();
+    }
+  };
+  const CUT: [number, number, number, number] = [10, 10, 200, 20]; // straddles the right edge
+
+  it("textClip: nested text the box cuts at its right edge fails", async () => {
+    expect(await inClipBox("<div><span data-t>label</span></div>", CUT)).toHaveLength(1);
+    // the painted line decides, not the holder's box: a block holder wider than its text
+    expect(await inClipBox("<p data-t>label</p>", [10, 10, 60, 20], (h) => box(h, 0, 0, 240, 40))).toEqual([]);
+  });
+
+  it("textClip: a translated carousel slide — text wholly past the edge — is not cut-off text", async () => {
+    expect(await inClipBox("<div style='transform:translateX(100%)'><p data-t>Slide 2</p></div>", [100, 10, 100, 20])).toEqual([]);
+    // sub-pixel rounding of the translated slide is not a straddle either
+    expect(await inClipBox("<div><p data-t>Slide 2</p></div>", [99.6, 10, 100, 20])).toEqual([]);
+    // a slide peeking half-way in IS partly cut
+    expect(await inClipBox("<div><p data-t>Slide 2</p></div>", [60, 10, 100, 20])).toHaveLength(1);
+  });
+
+  it("textClip: an off-canvas drawer is not cut-off text; an absolute one the box cuts mid-text is", async () => {
+    const drawer = "<aside data-a style='position:absolute'><span data-t>Menu</span></aside>";
+    const anchor = (to: string | null) => () =>
+      Object.defineProperty(document.querySelector("[data-a]")!, "offsetParent", { configurable: true, value: to && document.querySelector(to) });
+    expect(await inClipBox(drawer, [140, 10, 80, 20], anchor("[data-box]"))).toEqual([]);
+    expect(await inClipBox(drawer, CUT, anchor("[data-box]"))).toHaveLength(1);
+    // anchored outside the box (static box, or position:fixed): the box clips nothing of it
+    expect(await inClipBox(drawer, CUT, anchor("body"))).toEqual([]);
+    expect(await inClipBox(drawer.replace("absolute", "fixed"), CUT, anchor(null))).toEqual([]);
+  });
+
+  it("textClip: a collapsed panel's text — clipped away before it reaches the box, or below the box — is not cut-off text", async () => {
+    const panel = "<div data-p style='overflow:hidden'><p data-t>Details</p></div>";
+    const size = (w: number, h: number) => () => box(document.querySelector("[data-p]")!, 0, 0, w, h);
+    expect(await inClipBox(panel, CUT, size(240, 0))).toEqual([]); // collapsed height
+    expect(await inClipBox(panel, CUT, size(0, 40))).toEqual([]); // collapsed width
+    expect(await inClipBox("<p data-t>Details</p>", [10, 60, 200, 20])).toEqual([]); // below the box's own clip
+    expect(await inClipBox(panel, CUT, size(240, 40))).toHaveLength(1); // expanded: the box cuts it
+    // text an inner box already truncates is not cut by the outer one
+    expect(await inClipBox("<span data-t style='overflow:hidden;text-overflow:ellipsis'>Details</span>", CUT, (h) => box(h, 10, 10, 80, 20))).toEqual([]);
+  });
+
+  it("textClip: hidden, aria-hidden, inert and zero-clipped descendants never count", async () => {
+    for (const open of ["<div aria-hidden='true'>", "<div inert>", "<div style='visibility:hidden'>", "<div style='clip-path:inset(50%)'>"])
+      expect(await inClipBox(`${open}<span data-t>label</span></div>`, CUT), open).toEqual([]);
+  });
+
   it("textClip: a nested textClip offender inside an already-reported clipped container is not listed separately (outermost only)", async () => {
     // the container clips; the nested button clips its own span — both trip
     // the new nested-ownText gate, and the contains-dedupe keeps one line
@@ -285,7 +348,8 @@ describe("page invariants", () => {
     btn.appendChild(span);
     outer.appendChild(btn);
     box(outer, 0, 0, 100, 60);
-    box(btn, 10, 10, 80, 40);
+    box(btn, 10, 10, 120, 40); // the button itself runs past the container, so both cut the label
+    box(span, 20, 20, 180, 20);
     for (const el of [outer, btn]) {
       Object.defineProperty(el, "scrollWidth", { configurable: true, value: 200 });
       Object.defineProperty(el, "clientWidth", { configurable: true, value: 100 });
@@ -316,6 +380,8 @@ describe("page invariants", () => {
     sc.appendChild(label);
     card.appendChild(sc);
     box(card, 0, 0, 356, 120);
+    box(sc, 0, 0, 340, 40);
+    box(label, 0, 10, 487, 20); // unscrolled, the strip's text runs past the card's edge
     Object.defineProperty(card, "scrollWidth", { configurable: true, value: 487 });
     Object.defineProperty(card, "clientWidth", { configurable: true, value: 356 });
     const f = await runCheck();
