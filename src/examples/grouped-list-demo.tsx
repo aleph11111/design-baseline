@@ -315,7 +315,6 @@ function WorkQueueDemo() {
   // Page-level detail: one selection across every step group; the shell opens
   // one detail overlay from whichever group holds the row.
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = ORDERS.find((o) => o.id === selectedId);
 
   const { groups, counts } = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -346,6 +345,9 @@ function WorkQueueDemo() {
     });
     return { groups, counts };
   }, [view, search]);
+  // Detail only for a row the page shows: a search or view switch that hides
+  // the selected order closes its overlay (the shell does not check).
+  const selected = groups.flatMap((g) => g.rows).find((o) => o.id === selectedId);
 
   return (
     <GroupedListShell
