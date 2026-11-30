@@ -40,7 +40,8 @@ export interface NavGroup {
 export interface AppSidebarProps {
   /** Brand mark shown in the header — usually a small colored tile with an icon. */
   brand: React.ReactNode;
-  /** App name shown next to the brand mark. */
+  /** App name shown next to the brand mark. Screen-reader text only while a switcher
+   *  fills `aboveNav`, and in the collapsed icon rail. */
   appName: string;
   /**
    * The workspace/tenant/asset switcher — rendered in the top row beside the brand
@@ -178,7 +179,7 @@ export function AppSidebar({
             <div className="min-w-0 flex-1 overflow-hidden group-data-[collapsible=icon]:flex-none">{aboveNav}</div>
           </>
         ) : (
-          <span className="truncate font-semibold group-data-[collapsible=icon]:hidden">{appName}</span>
+          <span className="truncate font-semibold group-data-[collapsible=icon]:sr-only">{appName}</span>
         )}
       </SidebarHeader>
 

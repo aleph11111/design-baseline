@@ -85,7 +85,15 @@ describe("AppSidebar aboveNav", () => {
 
   it("shows the app name when omitted", () => {
     const { getByText } = renderSidebar();
-    expect(getByText("App").className).not.toContain("sr-only");
+    // bare `sr-only` token absent; the icon-rail variant is fine
+    expect(getByText("App").classList.contains("sr-only")).toBe(false);
+  });
+
+  it("keeps the app name as screen-reader text in the collapsed icon rail", () => {
+    const { getByText } = renderSidebar({ collapsible: "icon" }, false);
+    const name = getByText("App");
+    expect(name.className).toContain("group-data-[collapsible=icon]:sr-only");
+    expect(name.className).not.toContain("group-data-[collapsible=icon]:hidden");
   });
 });
 
