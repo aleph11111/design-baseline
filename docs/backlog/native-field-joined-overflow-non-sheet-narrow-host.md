@@ -1,14 +1,18 @@
 ---
 area: layout
-opened: 2026-11-17
-status: needs-enrichment
-value: low
+opened: '2026-11-17'
+status: ready
 gate:
-  score: 4
-  passed: [title, context, what_to_do, acceptance, related]
-  failed:
-    - open_question: "unresolved fork auto-resolved to Recommended; operator confirms before /feat"
-  graded_at: 2026-11-17T00:00:00Z
+  score: 5
+  passed:
+    - title
+    - context
+    - what_to_do
+    - acceptance
+    - related
+  failed: []
+  graded_at: '2026-11-30T13:18:44.147Z'
+value: low
 ---
 
 # Joined NativeField overflows narrow hosts other than FilterSheet
@@ -35,6 +39,7 @@ The v0.50.6 fix (PR #796, [[native-field-joined-input-overflows-sheet]]) scoped 
 - [[joined-label-shrinks-before-value]]
 - [[joined-label-floor-too-small]]
 
-## Open question
+## Decision
 
+Operator confirmed the recommended default on 2026-11-30. The alternatives below are rejected; original question kept for context.
 Where does the fix live? Recommended (asserted above): default the component to `minmax(0,1fr)` and re-scope `max-content` in `ToolbarBand`. Alternative: leave the component as is and document that every narrow host must carry its own re-scope like FilterSheet (cheaper, but a new host silently regresses). Alternative 2: close as won't-fix until a real narrow host exists (the exposure is latent).
