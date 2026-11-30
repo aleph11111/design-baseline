@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-11-30
-status: ready
+status: done
 value: normal
 model: opus
 model_reason: "cause not yet established — header max-content vs stale check expectation is a diagnosis plus a sizing-rule call on a locked archetype"
