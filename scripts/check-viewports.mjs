@@ -47,14 +47,6 @@ const SWEEP_GAPS = {};
 // every width of that page only (triad, sweep, variants) — never donor-wide,
 // so the same code still fails on every other page.
 const PAGE_GAPS = {
-  // transaction-document's contract wraps the long document title in full at
-  // every width; headingLines (v0.71.0) caps any h1 at 2 lines. The demo's
-  // long title is 3-4 lines everywhere. Which rule wins is decided in the ticket.
-  // (The phone next-step panel's cut-off side-effect line — textClip's widened
-  // nested-holder scope, v0.76.0 — was settled in v0.77.0: the card's side-effect
-  // line now wraps within the panel, so the panel's textClip gap closed and the
-  // code re-asserts. Only the headingLines gap remains here.)
-  "transaction-document": { headingLines: "transaction-document-title-vs-heading-lines" },
   // duplicateFact (v0.72.0) fires on the two money-dense reference demos BY
   // DESIGN: detail-overview restates the order's headline figures (gross
   // profit, margin) in the rail summary, the financial breakdown AND the
@@ -419,7 +411,7 @@ for (const [name, device] of Object.entries(devices)) {
 
 // transaction-document (contract "Acceptance gate"): each of the three demo
 // documents at the triad and the sweep widths — the ledger never scrolls
-// sideways, the long title shows in full, and on phone the nextStep primary
+// sideways, the long title is clamped to two lines with its full text in the tooltip, and on phone the nextStep primary
 // stays in the viewport while the page scrolls.
 // The 1133×739 (laptop14Window) Total-row fold assertion must actually run; the
 // post-loop guard after this block fails the check if no device with that exact
@@ -514,11 +506,16 @@ for (const [radio, shot, query] of TD_VARIANTS) {
           await page.getByRole("switch", { name: "Compact locks" }).click();
         }
       }
+      // contract 1.9: at most two lines, clamped beyond; full text in the DOM and the tooltip (headingLines covers the height)
       const title = await page.$eval(".db-content-column h1", (h) => {
-        const s = getComputedStyle(h);
-        return { cut: h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1, ellipsis: s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" };
+        const t = h.querySelector('[data-slot="td-title"]');
+        return { found: !!t, clamp: t && getComputedStyle(t).webkitLineClamp, tip: t?.getAttribute("title"), text: t?.textContent };
       });
-      if (title.cut || title.ellipsis) bad.push("title: the long title is cut instead of shown in full");
+      if (!title.found) bad.push("title: no td-title span inside the h1");
+      else {
+        if (title.clamp !== "2") bad.push(`title: line clamp is ${title.clamp}, want 2`);
+        if (!title.tip || title.tip !== title.text) bad.push("title: the tooltip does not carry the full title");
+      }
       // <main> top inset is 16px on document-column pages at every width (AppShell has-[.db-document-column]:pt-4)
       const pt = await page.$eval("main", (m) => getComputedStyle(m).paddingTop);
       if (pt !== "16px") bad.push(`document column: <main> top inset ${pt}, want 16px`);

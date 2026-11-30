@@ -105,6 +105,15 @@ describe("TransactionDocumentShell — rules", () => {
     expect(slot("td-id").textContent).toContain("X-1");
   });
 
+  it("clamps the title to two lines and keeps the full text in the DOM and the tooltip", () => {
+    render(<TransactionDocumentShell {...base} />);
+    const t = slot("td-title");
+    expect(t.closest("h1")).toBeTruthy();
+    expect(t.classList.contains("line-clamp-2")).toBe(true);
+    expect(t.getAttribute("title")).toBe("Doc");
+    expect(t.textContent).toBe("Doc");
+  });
+
   it("marks only the current chain entry as current", () => {
     render(<TransactionDocumentDemo />);
     variant("Offer");

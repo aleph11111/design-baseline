@@ -261,7 +261,12 @@ export function TransactionDocumentShell({
   return (
     <RenderLinkContext.Provider value={renderLink ?? link}>
       <PageFrame
-        title={title}
+        title={
+          // Capped at two lines (headingLines); the full title stays in the DOM and in the tooltip.
+          <span data-slot="td-title" className="line-clamp-2 break-words" title={typeof title === "string" ? title : undefined}>
+            {title}
+          </span>
+        }
         backHref={backHref}
         backLabel={backLabel}
         renderBackLink={renderBackLink}

@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.84.3
+
+- **Changed (`transaction-document`):** the document title is capped at two lines. `TransactionDocumentShell` wraps it in a `line-clamp-2` span (`data-slot="td-title"`) carrying the full string as its `title` tooltip; the full text stays in the DOM. The contract's "never cut (it wraps)" promise is replaced with the 2-line rule `headingLines` enforces. `check:viewports` drops the `transaction-document` `headingLines` page gap.
+- **Version bumps:** `transaction-document` contract 1.8 → 1.9, MANIFEST 1.10 → 1.11.
+- **Consumer:** none.
+- **Breaking:** no (a title longer than two lines now shows clamped).
+
 ## v0.84.2
 
 - **Fixed (`NativeField`, `ToolbarBand`):** a joined `NativeField` now defaults its value track to `minmax(0,1fr)`, so a `type=number` input shrinks in any narrow auto-width host instead of overflowing at its 258px intrinsic width. `ToolbarBand` re-scopes the `minmax(max-content,1fr)` floor on its scroll row, so the band still keeps the value whole and scrolls; FilterSheet output is unchanged. New `check:joined-label` case (430px non-sheet host).
