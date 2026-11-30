@@ -3,6 +3,20 @@ import * as React from "react";
 import { ListStateView, resolveListState, type ListStateLabels } from "../shared";
 import { SectionCard } from "../../layout/SectionCard";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
+import type { ListWithDetailBodyProps } from "../list-with-detail";
+
+/**
+ * The page-level detail slot: one selected row shared by every section, one
+ * detail overlay for it. Same names as `list-with-detail`'s detail props.
+ */
+export type GroupedListDetailProps = Pick<
+  ListWithDetailBodyProps<unknown>,
+  "selectedRowId" | "detail" | "detailTitle" | "detailActions" | "onDetailClose" | "onBeforeDetailClose"
+>;
+
+// Read by `GroupedListSection`: the section that holds `selectedRowId` renders
+// the overlay, so the page has exactly one, whichever section holds the row.
+export const GroupedListDetailContext = React.createContext<GroupedListDetailProps | null>(null);
 
 // The shared renderer's own labels type — one owner of the key set, so the
 // three list shells' `labels` props can't drift. Re-exported under the shell's
@@ -18,7 +32,7 @@ export type GroupedListShellLabels = ListStateLabels;
 export type GroupedListShellProps = Pick<
   PageFrameProps,
   "backHref" | "backLabel" | "renderBackLink"
-> & PageShellFrameProps & {
+> & PageShellFrameProps & GroupedListDetailProps & {
   /** True while the initial fetch is in flight. */
   isLoading?: boolean;
   /** Fetch error; null/undefined when healthy. */
@@ -41,6 +55,9 @@ export type GroupedListShellProps = Pick<
  * card per `<GroupedListSection>`, the toolbar band on the first. Handles the
  * page-level loading, empty, and error planes inside one card.
  *
+ * With `detail`, the page has one detail overlay for `selectedRowId`, opened
+ * from whichever section holds that row (row ids are unique across sections).
+ *
  * The inner table chrome is delegated to the list-with-detail body inside each
  * `<GroupedListSection>`; this component does not render any table itself.
  */
@@ -52,29 +69,46 @@ export function GroupedListShell({
   emptyMessage,
   labels,
   children,
+  selectedRowId,
+  detail,
+  detailTitle,
+  detailActions,
+  onDetailClose,
+  onBeforeDetailClose,
   ...frame
 }: GroupedListShellProps): React.ReactElement {
+  const detailContext = React.useMemo(
+    () =>
+      detail === undefined
+        ? null
+        : { selectedRowId, detail, detailTitle, detailActions, onDetailClose, onBeforeDetailClose },
+    [selectedRowId, detail, detailTitle, detailActions, onDetailClose, onBeforeDetailClose],
+  );
   const listState = resolveListState({ isLoading, error, isEmpty: isEmpty === true });
   const showSections = listState === "content";
 
   return (
-    <PageFrame {...frame} body="stack">
-      {/* Each group is its own raised card; the stack gap separates them (ADR-0015). */}
-      {showSections ? (
-        children
-      ) : (
-        // Loading / empty / error: one bounded card, so the page never has a bare body.
-        <SectionCard data-slot="grouped-list-state">
-          <ListStateView
-            phase={listState}
-            error={error}
-            onRetry={onRetry}
-            labels={labels}
-            emptyMessage={emptyMessage}
-          />
-        </SectionCard>
-      )}
-    </PageFrame>
+    // The provider sits outside the frame: the stack hands the toolbar band to
+    // its first child, so the cards must stay its direct children.
+    <GroupedListDetailContext.Provider value={detailContext}>
+      <PageFrame {...frame} body="stack">
+        {/* Each group is its own raised card; the stack gap separates them (ADR-0015). */}
+        {showSections ? (
+          children
+        ) : (
+          // Loading / empty / error: one bounded card, so the page never has a bare body.
+          <SectionCard data-slot="grouped-list-state">
+            <ListStateView
+              phase={listState}
+              error={error}
+              onRetry={onRetry}
+              labels={labels}
+              emptyMessage={emptyMessage}
+            />
+          </SectionCard>
+        )}
+      </PageFrame>
+    </GroupedListDetailContext.Provider>
   );
 }
 
