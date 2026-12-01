@@ -60,3 +60,10 @@ Rejected alternatives:
 
 - (b) keep the check as is and sanction `data-fact-exempt` for data grids in `docs/STYLE.md`: the smallest donor change, but every financial consumer would have to mark every grid and label column, and a consumer-side marker is the local silencing the consumer cannot do.
 - (c) whole-text rule plus zero exemption only, grid cells still counted: fixes census 1 and the zero cases, but leaves non-zero repeats in census 2 grids failing.
+
+## Resolution
+
+Shipped in v0.85.0 (`src/testing/invariants.mjs`, rules as in `## Decision`).
+
+- Donor: `npm test` 1233/1233 passed; `npm run check:viewports` 155/155 passed, no `duplicateFact` finding; the three new unit cases fail against the v0.84.4 check and pass against the new one.
+- Consumer: controlling-app branch `feat/adopt-baseline-typed-page-header-actions` (PR #2770, head `1bdca37b`) with design-baseline pinned to `8bccdc7` — `make check-visual` full compare-mode run 2026-12-01 17:53: PASSED, 124 passed / 2 skipped / 0 failed, 0 `duplicateFact` breaches, 0 screenshot diffs. The same run at v0.84.4 had exactly 21 failed cells, all `duplicateFact` (workspace-overview, -balance-sheet, -liquidity, -mappings, -cashflow-builder, consolidation-liquiditaet, consolidation-planset x desk27/laptop14/phone).
