@@ -546,6 +546,69 @@ describe("page invariants", () => {
     expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact: "47,3 %" rendered 3 times in main/)]));
   });
 
+  it("duplicateFact: a figure embedded in label prose is not counted; a signed whole-text figure still is", async () => {
+    const fixture = (texts: string[]) => {
+      document.body.innerHTML = `<main>${texts.map((t) => `<p>${t}</p>`).join("")}</main>`;
+      document.querySelectorAll("main p").forEach((p, i) => box(p, 0, i * 24, 120, 20));
+    };
+    // a tax rate inside account names, thirty times over (SKR seed names): passes
+    fixture([
+      ...Array(10).fill("Erlöse 19 % USt"),
+      ...Array(10).fill("Wareneingang 19% Vorsteuer"),
+      ...Array(10).fill("Abziehbare Vorsteuer 19 %"),
+    ]);
+    let f = await runCheck();
+    expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    // a trailing qualifier in the same text node is label prose too
+    fixture(["7,3 % v. GL", "7,3 % v. GL", "7,3 % v. GL"]);
+    f = await runCheck();
+    expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    // a leading sign is part of a whole-text figure: +7,3 % counts as 7,3 %
+    fixture(["+7,3 %", "7,3 %", "\u00B1 7,3 %"]);
+    f = await runCheck();
+    expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact: "7,3 %" rendered 3 times in main/)]));
+  });
+
+  it("duplicateFact: zero values are never counted, in either locale; a small non-zero still is", async () => {
+    const fixture = (texts: string[]) => {
+      document.body.innerHTML = `<main>${texts.map((t) => `<p>${t}</p>`).join("")}</main>`;
+      document.querySelectorAll("main p").forEach((p, i) => box(p, 0, i * 24, 120, 20));
+    };
+    for (const zero of ["0 €", "0,00 €", "0.00 €", "0 %", "0,0 %", "\u22120 €", "-0,0 %", "0\u00A0€"]) {
+      fixture(Array(5).fill(zero));
+      const f = await runCheck();
+      expect(f, zero).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    }
+    fixture(Array(20).fill("0 €"));
+    expect(await runCheck()).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    fixture(["0,5 %", "0,5 %", "0,5 %"]);
+    const f = await runCheck();
+    expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact: "0,5 %" rendered 3 times in main/)]));
+  });
+
+  it("duplicateFact: equal figures across data-grid cells pass; the same figure three times outside a grid fails", async () => {
+    const fixture = (html: string) => {
+      document.body.innerHTML = `<main>${html}</main>`;
+      document.querySelectorAll("main *").forEach((el, i) => box(el, 0, i * 24, 120, 20));
+    };
+    // equal non-zero values across the cells of one table (and an ARIA grid): passes
+    const cells = Array(6).fill("<td>1.234,56 €</td>").join("");
+    fixture(
+      `<table><tbody><tr>${cells}</tr></tbody><tfoot><tr><td>1.234,56 €</td></tr></tfoot></table>` +
+        `<div role="grid"><div role="row"><div role="gridcell">1.234,56 €</div><div role="gridcell"><span>1.234,56 €</span></div><div role="cell">1.234,56 €</div></div></div>`,
+    );
+    let f = await runCheck();
+    expect(f).not.toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact/)]));
+    // a rail, a stat strip and a summary total line (no grid cell) restating one fact: fails.
+    // A table's own total row is a grid cell and is not counted; its restatement elsewhere is.
+    fixture(
+      '<aside><dd>1.234,56 €</dd></aside><div class="stats"><span>1.234,56 €</span></div><p>Summe <strong>1.234,56 €</strong></p>' +
+        "<table><tbody><tr><td>1.234,56 €</td></tr></tbody></table>",
+    );
+    f = await runCheck();
+    expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^duplicateFact: "1\.234,56 €" rendered 3 times in main/)]));
+  });
+
   it("duplicateFact: without a <main> the body is scanned; without a repeated token it passes", async () => {
     document.body.innerHTML = '<p>1.234,56 €</p><p>1.234,56 €</p><p>1.234,56 €</p>';
     document.querySelectorAll("p").forEach((p, i) => box(p, 0, i * 24, 120, 20));

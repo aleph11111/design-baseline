@@ -447,6 +447,17 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   //     normalised to one space, so the two spellings of the same fact agree.
   //   - a label/value repeat (a column label and its total row share one token)
   //     renders twice and passes — only the > 2× case is a finding.
+  //   - a figure is counted only when it is the element's WHOLE own text (an
+  //     optional leading `+`/`±` sign allowed): a rate inside label prose
+  //     (`Erlöse 19 % USt`) is never tallied, and neither is a figure with a
+  //     trailing qualifier in the same text node (`7,3 % v. GL`) — no text-level
+  //     test separates that from `Vorsteuer 19 %`. A value the page means as a
+  //     fact sits in its own element (the house value span) and stays counted.
+  //   - zero values are never counted (`0 €`, `0,00 €`, `0,0 %`, `−0 %`): they
+  //     repeat by nature and restate nothing.
+  //   - figures inside data-grid cells (`td`, `[role=gridcell]`, `[role=cell]`,
+  //     a table's total row included) are never counted: each cell is its own
+  //     fact, equal values across cells are data, not restatement.
   const FACT_MONEY =
     /(?<![\d.,\u2212-])([\u2212-]?\d{1,3}(?:\.\d{3})*(?:[.,]\d{1,2})?|[\u2212-]?\d{1,3}(?:,\d{3})*\.\d{1,2}|[\u2212-]?\d+(?:[.,]\d{1,2})?)[ ]*(?:[\u20AC\u00A3$\u00A5]|\b[A-Z]{3}\b)/gu;
   const FACT_PCT = /(?<![\d.,\u2212-])([\u2212-]?\d+(?:[.,]\d+)?)[ ]*%/gu;
@@ -463,10 +474,11 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
     // an intended restatement surface opts out with `data-fact-exempt` on the
     // element or an ancestor (the `data-scroll-region` pattern): its figures
     // are left out of the tally, so the same figure elsewhere still fails > 2×
-    if (el.closest("[data-fact-exempt]")) continue;
-    const t = normWs(ownTextOf(el));
+    if (el.closest("[data-fact-exempt], td, [role=gridcell], [role=cell]")) continue;
+    const t = normWs(ownTextOf(el)).replace(/^[+\u00B1] ?/, "");
     for (const re of [FACT_MONEY, FACT_PCT]) {
       for (const m of t.matchAll(re)) {
+        if (m[0].trim() !== t || !/[1-9]/.test(m[1])) continue; // label prose / zero
         const tok = normWs(m[0]);
         factCounts.set(tok, (factCounts.get(tok) ?? 0) + 1);
       }
