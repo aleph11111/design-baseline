@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: '2026-12-01'
-status: active
+status: done
 value: high
 model: opus
 model_reason: "check-semantics tradeoff — which repeats are restatement vs data; reverses part of a recorded operator decision"
