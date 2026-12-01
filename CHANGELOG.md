@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.85.0
+
+- **Changed (`checkPageInvariants`, `duplicateFact`):** the tally is narrowed to figures used as values. A figure counts only when it is the element's whole own text (an optional leading `+`/`±` allowed), so a rate inside label prose (`Erlöse 19 % USt`) or a figure with a trailing qualifier in the same node (`7,3 % v. GL`) is no longer tallied. Zero values (`0 €`, `0,00 €`, `0,0 %`, `−0`, either locale) are never counted. Figures inside data-grid cells (`td`, `[role=gridcell]`, `[role=cell]`, a table's total row included) are never counted. Outside grids the check is unchanged: one non-zero figure rendered as a value three times still fails, and `data-fact-exempt` remains the opt-out for intended restatement surfaces outside grids. `docs/STYLE.md` rubric rewritten.
+- **Evidence:** `invariants.test.ts` adds cases for 30 label-embedded rates passing, zero x5/x20 in every spelling passing with `0,5 %` x3 still failing, equal cells across a `table` and an ARIA grid passing, and a rail + stat strip + summary line still failing. Every earlier `duplicateFact` case is unchanged.
+- **Consumer:** none required. `duplicateFact` known-gap or known-failing entries that covered grids, label columns or zero values may stop reproducing; remove them.
+- **Breaking:** no (the check only gets looser, inside grids, in labels and for zeros).
+
 ## v0.84.4
 
 - **Added (`checkPageInvariants`, `duplicateFact`):** a `data-fact-exempt` marker on an element or an ancestor leaves its figures out of the `duplicateFact` tally — a per-call-site opt-out for an intended restatement, mirroring `nestedOverflow`'s `data-scroll-region`. Unmarked figures are counted as before; the check is not loosened.
