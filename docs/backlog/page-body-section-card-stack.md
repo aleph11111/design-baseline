@@ -2,7 +2,7 @@
 area: archetypes
 kind: roadmap
 opened: '2026-11-11'
-status: active
+status: in-review
 spec: docs/superpowers/plans/2026-11-12-page-body-section-card-stack-design.md
 scope:
   - page-body-section-card-*
@@ -45,7 +45,7 @@ phases:
   - name: p5
     title: Consumer migration tickets
     tickets: []
-    open: true
+    open: false
     spec_anchor: '### Phase 5 — Consumer migration'
 ---
 
@@ -72,7 +72,7 @@ This is a fleet-wide visual change: every page shell, all screenshot baselines (
 - [x] Order the slices: `transaction-document` first (the mockup consumer), then the archetypes ADR-0008 flagged as separating too weakly (analytics-dashboard widgets, kanban-board lanes).
 - [x] Reconsider the `transaction-document` local column bound against `AppShell`'s 1180px column and its wide-desk steps (ADR-0007 §1) as part of the `transaction-document` slice, ending in one bound, not two.
 - [x] Update `docs/STYLE.md`, `docs/PLACEMENT.md` and `docs/audit-signals.json` where they restate the one-raised-surface rule (done in [[page-body-section-card-stack-adr-0015]]).
-- [ ] File one consumer migration ticket per consumer through the dashboard capture API (phase p5 — the only open phase; p1–p4 slice tickets are all archived as of 2026-11-16).
+- [x] File one consumer migration ticket per consumer through the dashboard capture API (phase p5 — the only open phase; p1–p4 slice tickets are all archived as of 2026-11-16).
 
 ## Acceptance
 
@@ -81,6 +81,14 @@ This is a fleet-wide visual change: every page shell, all screenshot baselines (
 - After the transaction-document slice ships, the demo shows one bordered rounded card per section on the canvas with a gap between cards, and the toolbar band sits on the first card.
 - Every `kind: page` archetype has a slice ticket or an explicit recorded decision to keep the single frame; none is left unaccounted.
 - Screenshot baselines and `check:viewports` pass at the device triad (desk27, laptop14, phone) for every archetype that changed.
+
+## Resolution
+
+Phase p5 closed 2026-12-08. The consumer migrations were filed and done in the consumer repos (cross-repo, so plain text, not wiki-links); each pinned a design-baseline version carrying the stack slices and re-checked page baselines:
+
+- hk-crm: `docs/backlog/archive/design-baseline-section-card-stack-adoption.md` (status done; pin now v0.46.0, includes the stack slices v0.39 to v0.46.0)
+- brickshop-manager: `docs/backlog/archive/design-baseline-section-card-stack-adoption.md` (status done; pin v0.85.1)
+- controlling-app: `docs/backlog/archive/visual-baselines-rebaseline-design-baseline-v0-63.md` (status done; pin v0.85.0); follow-up open ticket `start-tables-section-card` in that repo covers the v0.86.0 bareCanvas check
 
 ## Related
 
