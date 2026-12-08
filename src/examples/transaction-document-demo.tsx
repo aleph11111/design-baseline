@@ -32,7 +32,7 @@ import {
   type WorkflowStep,
 } from "@/components/archetypes/transaction-document";
 
-type Variant = "order" | "offer" | "purchase" | "shipped" | "compact";
+type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title";
 const noop = () => {};
 
 function HistoryList({ items }: { items: [string, string][] }) {
@@ -384,12 +384,31 @@ function compactLocks(compact: boolean): TransactionDocumentShellProps {
   };
 }
 
+/** The header worst case (`?variant=worst-title`, a hash variant like "shipped"): a 40-character unbreakable order number beside three header actions and the overflow menu. At a laptop window the cluster must wrap beneath the title instead of squeezing it below its longest word (invariants `titleSqueeze`). */
+function worstTitle(): TransactionDocumentShellProps {
+  const base = salesOrder();
+  return {
+    ...base,
+    title: "SO-VISUAL-WORST-CASE-2026-10-00001234567",
+    actions: {
+      secondary: [
+        { label: "Send email", icon: Mail, onSelect: noop },
+        { label: "Sync with BrickLink", icon: RotateCcw, onSelect: noop },
+        { label: "Print packing slip", icon: Printer, onSelect: noop },
+      ],
+      menu: [{ label: "Cancel order", destructive: true, onSelect: noop }],
+    },
+  };
+}
+
 // The "shipped, no scan" case arrives through the page hash (the gallery's
 // HashRouter keeps it there: `#/a/transaction-document?variant=shipped`), never
 // through the strip: the default view is the strip's four options, and its
 // pixel baseline must not move.
 const initialVariant: Variant =
-  typeof window !== "undefined" && window.location.hash.includes("variant=shipped") ? "shipped" : "order";
+  typeof window === "undefined" ? "order"
+    : window.location.hash.includes("variant=shipped") ? "shipped"
+      : window.location.hash.includes("variant=worst-title") ? "worst-title" : "order";
 
 export function TransactionDocumentDemo() {
   const [variant, setVariant] = React.useState<Variant>(initialVariant);
@@ -400,7 +419,8 @@ export function TransactionDocumentDemo() {
     variant === "order" ? salesOrder()
       : variant === "offer" ? offer
         : variant === "shipped" ? shippedOrder()
-          : variant === "compact" ? compactLocks(compact) : purchase;
+          : variant === "worst-title" ? worstTitle()
+            : variant === "compact" ? compactLocks(compact) : purchase;
   return (
     <div className="space-y-5">
       {/* Demo control, not page chrome: switches between the three consumers and the compact-locks case. */}
