@@ -53,6 +53,7 @@ export function StatTileRow({
   return (
     <div className={cn("@container", className)}>
       <div
+        data-surface="raised"
         className={cn(
           "h-full overflow-hidden rounded-lg text-card-foreground",
           chrome,

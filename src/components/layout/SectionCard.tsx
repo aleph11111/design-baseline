@@ -136,6 +136,7 @@ export function SectionCard({
   // surface it drops border and fill (no card-in-card, ADR-0015).
   return (
     <section
+      data-surface="raised"
       {...rest}
       className={cn(
         // relative: contain absolute descendants (sr-only) so the clip holds.

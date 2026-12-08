@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.0
+
+- **Added (`checkPageInvariants`, `bareCanvas`):** on a card-stack page body (`data-page-body="stack"`) a table, list (`ul`/`ol`/`dl`) or text block (`p`) outside every raised surface fails. Raised cards now carry `data-surface="raised"` (`SectionCard`, `SurfaceFrame`, `StatTileRow`, the `detail-overview` rail and summary card). `data-bare-exempt` on the block or an ancestor opts out; toolbars, tab strips, navs and dialogs are never flagged. Outermost offender, capped at five. `InvariantCode` gains `"bareCanvas"`.
+- **Changed:** `transaction-document` marks its progress strip `data-bare-exempt` (header status line, bare by design).
+- **Consumer:** run `checkPageInvariants` on your pages; wrap flagged content in `SectionCard`, or record a `knownGaps: { bareCanvas: "<ticket>" }` entry.
+- **Breaking:** no (a new check; pages that sat bare now report a failure in consumer audits).
+
 ## v0.85.1
 
 - **Fixed (`SettingsPageShell`):** the tab strip is wrapped in `ScrollCue` (`w-max` list on the page canvas), so a strip wider than its column scrolls sideways with the edge fade instead of clipping; `checkPageInvariants` `scrollCue`/`textClip` no longer fire on it. No other archetype shell renders a bare `TabsList`.

@@ -401,8 +401,9 @@ const PROGRESS_TONE = { done: "text-success", current: "text-primary", pending: 
 function Progress({ steps, locale }: { steps: TransactionProgressStep[]; locale: string }) {
   const L = useLabels();
   const stateLabel = { done: L.sideEffectDone, pending: L.sideEffectPending };
+  // header status strip: bare on the canvas by design (`data-bare-exempt`)
   return (
-    <ol aria-label={L.documentProgress} data-slot="td-progress" className="-mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground md:-mt-3.5">
+    <ol aria-label={L.documentProgress} data-slot="td-progress" data-bare-exempt="" className="-mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground md:-mt-3.5">
       {steps.map((s, i) => (
         <li
           key={i} // positional: two steps may share a label (a re-pack)
