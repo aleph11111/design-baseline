@@ -37,6 +37,17 @@ describe("PageHeader", () => {
     expect(container.querySelectorAll("button")).toHaveLength(9);
   });
 
+  it("wraps the actions beneath the title instead of squeezing it below its longest word", () => {
+    // jsdom has no layout, so pin the classes the rule is made of: the row
+    // wraps, the title block's basis is the title's own max-content (the
+    // subtitle is size-contained so it cannot widen it). Browser proof:
+    // invariants `titleSqueeze`.
+    expect(HEADING_ROW_CLASSES.row).toContain("@xl:flex-wrap");
+    expect(HEADING_ROW_CLASSES.titleBlock).toContain("@xl:flex-auto");
+    expect(HEADING_ROW_CLASSES.titleBlock).not.toContain("basis-0");
+    expect(HEADING_ROW_CLASSES.subtitle).toContain("@xl:[contain:inline-size]");
+  });
+
   it("renders no back link when backHref is omitted", () => {
     const { container, queryByText } = render(<PageHeader title="Orders" />);
 

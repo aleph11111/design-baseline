@@ -17,16 +17,16 @@ import { cn } from "../../lib/utils";
 export const HEADING_ROW_CLASSES = {
   /** Outer wrapper. Unnamed `@container`: the nearest container for any unnamed `@<size>:` variant in the header slots, so slot content must name its own container. */
   outer: "@container space-y-1.5",
-  /** Title block left, actions right once the row itself is `@xl` wide; stacked (actions beneath) below it. Keyed on the row's container, not the viewport: the sidebar makes the content column far narrower than the viewport. */
-  row: "flex flex-col gap-4 @xl:flex-row @xl:items-start @xl:justify-between",
-  /** Title block. */
-  titleBlock: "min-w-0 space-y-1",
+  /** Title block left, actions right once the row itself is `@xl` wide; stacked (actions beneath) below it. Keyed on the row's container, not the viewport: the sidebar makes the content column far narrower than the viewport. From `@xl` the row wraps: when the title (on one line) and the actions cluster no longer fit side by side, the cluster drops beneath the title as its own line instead of squeezing the title. */
+  row: "flex flex-col gap-4 @xl:flex-row @xl:flex-wrap @xl:items-start @xl:justify-between",
+  /** Title block. From `@xl` its flex basis is the title row's max-content (`flex-auto`; the subtitle is size-contained, see `subtitle`), so the row wraps the actions beneath before it shrinks the title, and the block still grows into the space a short cluster leaves. */
+  titleBlock: "min-w-0 space-y-1 @xl:flex-auto",
   /** Title/badges row. Carries `data-slot="heading-row-title"` as a stable slot marker for tooling (the invariants' `titleSqueeze` check). */
   titleBadges: "flex flex-wrap items-center gap-x-3 gap-y-2",
   /** Badges wrapper (read-only state, after the heading). */
   badges: "flex flex-wrap items-center gap-1.5",
-  /** Subtitle scale. */
-  subtitle: "text-xs text-muted-foreground",
+  /** Subtitle scale. From `@xl` it is size-contained on the inline axis, so a long subtitle fills the title block's width but never widens the block (its max-content would otherwise push the actions beneath for every long subtitle). */
+  subtitle: "text-xs text-muted-foreground @xl:[contain:inline-size]",
   /** Actions wrapper: wraps onto further lines and claims at most 60% of a side-by-side row, so the title keeps a usable width. From `@3xl` (768px row) the cap rises to 80%, and the cluster stops shrinking (`@3xl:shrink-0`, so the title block absorbs the squeeze, not the actions), so a cluster up to 80% of the row stays on one row. A wider one still wraps instead of overflowing, and the title keeps at least 20%. No `min-w-0`: the wrapper never shrinks below its widest single action (min-width beats the % cap), else a `whitespace-nowrap` button overflows left under `justify-end` and paints over the title. */
   actions: "flex flex-wrap items-center gap-3 @xl:max-w-[60%] @xl:justify-end @3xl:max-w-[80%] @3xl:shrink-0",
 } as const;
