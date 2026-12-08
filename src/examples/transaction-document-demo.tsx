@@ -386,6 +386,9 @@ function compactLocks(compact: boolean): TransactionDocumentShellProps {
 
 /** The header worst case (`?variant=worst-title`, a hash variant like "shipped"): a 40-character unbreakable order number beside three header actions and the overflow menu. At a laptop window the cluster must wrap beneath the title instead of squeezing it below its longest word (invariants `titleSqueeze`). */
 function worstTitle(): TransactionDocumentShellProps {
+  // The consumer's "primary action" is the next-step bar's button (`nextStep.primary`, kept from `salesOrder()` via
+  // the spread), not a header action: `actions` omits `primary` by type. So this header cluster (three secondary +
+  // the overflow menu) is the same width as the reported page's.
   const base = salesOrder();
   return {
     ...base,

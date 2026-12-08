@@ -39,3 +39,14 @@ gate:
 - [[page-header-actions-squeeze-title-on-phones]] — archived: the viewport-keyed predecessor fix
 - [[list-with-detail-sheet-title-squeezed-by-actions]] — archived: sibling squeeze in the sheet surface
 - [ADR-0008](/docs/adr/0008-one-page-frame-slot-owned-placement.md) — one page frame, slot-owned placement
+
+## Outcome
+
+Shipped with one deliberate deviation from the second What-to-do item; the Acceptance text above is unchanged and is met.
+
+- **Deviation:** `titleBlock` is `min-w-0 space-y-1 @xl:flex-auto`, not `min-w-min @xl:flex-1 @xl:basis-0`. The row wraps (`@xl:flex-wrap`), the title block's flex basis is the title's own max-content, and the subtitle is `@xl:[contain:inline-size]` so it cannot widen the block. The wrapped cluster right-aligns (`@xl:ml-auto`).
+- **Why (measured, not assumed):** the ticket's `min-w-min` design was built first and run against the consumer's worst-case page (brickshop-manager `/orders/:id`, this `HeadingRow` overlaid, `npm run test:visual`). Result: laptop14Window `titleSqueeze` unchanged (h1 499px) and width1024 worse (390px; it had passed before). `min-w-min` is the browser's min-content, which breaks at hyphens, so it floors the title at one hyphen segment, while `checkPageInvariants` counts the whole space-free token (531-564px) as the longest word. The row only wraps before squeezing when the title block starts at its max-content.
+- **With `flex-auto`:** the same overlay run removes laptop14Window `titleSqueeze` (the consumer's shrink-only check reports its known-failing entry now passes) and width1024/width1280 are clean. The gallery's new `?variant=worst-title` transaction-document (40-char unbreakable token, three header actions + overflow menu; the primary action is `nextStep.primary`, not a header action) fails `titleSqueeze` 5 times against the old `HeadingRow` (499px/465px vs a 564px word) and passes at every device and width with the fix.
+- **Trade-off accepted:** a long multi-word title whose single-line width does not fit beside the cluster now drops the cluster beneath it instead of wrapping beside it. `npm run screenshots` shows no baseline change (no existing demo is that shape), `npm test` is 1237 green.
+- **80% cap:** kept; with the wrap it only bounds the side-by-side cluster, and no run showed it squeezing the title.
+
