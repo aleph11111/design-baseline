@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.85.1
+
+- **Fixed (`SettingsPageShell`):** the tab strip is wrapped in `ScrollCue` (`w-max` list on the page canvas), so a strip wider than its column scrolls sideways with the edge fade instead of clipping; `checkPageInvariants` `scrollCue`/`textClip` no longer fire on it. No other archetype shell renders a bare `TabsList`.
+- **Consumer:** none required. Remove `known-failing` entries for the tab strip of a `SettingsPageShell` page.
+- **Breaking:** no.
+
 ## v0.85.0
 
 - **Changed (`checkPageInvariants`, `duplicateFact`):** the tally is narrowed to figures used as values. A figure counts only when it is the element's whole own text (an optional leading `+`/`±` allowed), so a rate inside label prose (`Erlöse 19 % USt`) or a figure with a trailing qualifier in the same node (`7,3 % v. GL`) is no longer tallied. Zero values (`0 €`, `0,00 €`, `0,0 %`, `−0`, either locale) are never counted. Figures inside data-grid cells (`td`, `[role=gridcell]`, `[role=cell]`, a table's total row included) are never counted. Outside grids the check is unchanged: one non-zero figure rendered as a value three times still fails, and `data-fact-exempt` remains the opt-out for intended restatement surfaces outside grids. `docs/STYLE.md` rubric rewritten.
