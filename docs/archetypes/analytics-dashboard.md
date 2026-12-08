@@ -69,7 +69,7 @@ The archetype's **widget-grid** primitive containing the **widget** primitive
 for each widget. The dashboard body is a **stack of cards** on the canvas
 (ADR-0015): when filters are set they sit on a band-only first card, then the
 KPI row is one card and each widget is its own card, with a gap between. Cards
-never nest (a raised surface inside a card drops border and fill). Each widget: a short title, optional in-bar control (a range
+never nest (a raised surface inside a card drops border and fill). A table, list or text block sitting bare on the canvas, outside every card, is enforced by `checkPageInvariants` (`bareCanvas`). Each widget: a short title, optional in-bar control (a range
 toggle), and a body that is a chart, a number, or a small ranked list/table. The
 grid's own column count is **fixed by the archetype**, not chosen per page: it
 collapses to one column on narrow viewports, two at the mid breakpoint, and three

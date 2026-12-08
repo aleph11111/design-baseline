@@ -634,6 +634,21 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   }
   for (const { el, gap } of uncuedScrollers.slice(0, 5))
     problems.push(`scrollCue: ${describe(el)} clips ${gap}px sideways with no scroll cue (shared ScrollCue)`);
+  // A card-stack page body (`data-page-body="stack"`, every `PageFrame body="stack"` shell) is raised
+  // cards on the canvas. A table, list or text block outside every raised
+  // surface (`data-surface="raised"`: SectionCard / SurfaceFrame / StatTileRow, which
+  // DashboardWidget composes) sits bare on the canvas. Toolbars, tab strips and
+  // navs are not content; `data-bare-exempt` opts out an intended bare block.
+  // Outermost offender only, capped at five.
+  const bare = [];
+  for (const body of document.querySelectorAll('[data-page-body="stack"]'))
+    for (const el of body.querySelectorAll("table, ul, ol, dl, p")) {
+      if (!el.textContent.trim() || !visible(el)) continue;
+      if (el.closest('[data-surface="raised"], [data-bare-exempt], [role=tablist], [role=toolbar], [role=dialog], nav')) continue;
+      if (!bare.some((b) => b.contains(el))) bare.push(el);
+    }
+  for (const el of bare.slice(0, 5))
+    problems.push(`bareCanvas: ${describe(el)} sits on the page canvas, outside a raised card (wrap it in SectionCard)`);
   return [...new Set(problems)];
 }
 

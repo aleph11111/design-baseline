@@ -71,6 +71,7 @@ export function SurfaceFrame({
   return (
     <div
       ref={ref}
+      data-surface="raised"
       className={cn(
         // relative: the frame is the containing block of absolute descendants
         // (sr-only labels), so its overflow clips them instead of them

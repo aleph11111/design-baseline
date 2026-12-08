@@ -1084,4 +1084,18 @@ describe("page invariants", () => {
       );
     }
   });
+
+  it("bareCanvas: table/list/text directly in a stack body fails; inside a raised card, toolbar, tab strip or opt-out it does not", async () => {
+    const lines = async (html: string) => {
+      document.body.innerHTML = `<div class='db-content-column'><div data-page-body="stack">${html}</div></div>`;
+      for (const e of document.querySelectorAll("table, ul, p, [role=tablist]")) box(e as HTMLElement, 0, 0, 300, 40);
+      return (await runCheck()).filter((s) => s.startsWith("bareCanvas"));
+    };
+    expect(await lines("<table><tbody><tr><td>Zeile</td></tr></tbody></table>")).toHaveLength(1);
+    expect(await lines("<ul><li>Eintrag</li></ul>")).toHaveLength(1);
+    expect(await lines("<p>Text</p>")).toHaveLength(1);
+    expect(await lines('<section data-surface="raised"><table><tbody><tr><td>Zeile</td></tr></tbody></table><ul><li>x</li></ul><p>t</p></section>')).toEqual([]);
+    expect(await lines('<div role="tablist"><p>Tab</p></div>')).toEqual([]);
+    expect(await lines('<p data-bare-exempt>Hinweis</p>')).toEqual([]);
+  });
 });

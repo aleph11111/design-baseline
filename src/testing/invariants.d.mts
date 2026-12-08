@@ -19,7 +19,8 @@ export type InvariantCode =
   | "tapOverlap"
   | "figureTable"
   | "tableColumn"
-  | "scrollCue";
+  | "scrollCue"
+  | "bareCanvas";
 
 export interface InvariantOptions {
   /** code → ticket slug that will fix it */

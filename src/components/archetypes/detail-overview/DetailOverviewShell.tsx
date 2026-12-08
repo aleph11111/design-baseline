@@ -203,6 +203,7 @@ function DetailOverviewBody({
           <div
             ref={railRef}
             data-slot="detail-rail"
+            data-surface="raised"
             className={cn(
               "@max-4xl:contents @4xl:sticky @4xl:self-start",
               "@4xl:top-[min(var(--db-sticky-top,0px),calc(100dvh_-_var(--db-rail-h,0px)))]",
@@ -212,9 +213,9 @@ function DetailOverviewBody({
               railDividers,
             )}
           >
-            {summary && <div className={cn(slotCard, railDividers)}>{summary}</div>}
+            {summary && <div data-surface="raised" className={cn(slotCard, railDividers)}>{summary}</div>}
             {references && (
-              <div className={cn("@max-4xl:order-last", slotCard, railDividers)}>{references}</div>
+              <div data-surface="raised" className={cn("@max-4xl:order-last", slotCard, railDividers)}>{references}</div>
             )}
           </div>
         </RaisedSurfaceContext.Provider>
@@ -255,6 +256,7 @@ function DetailOverviewBody({
       <RaisedSurfaceContext.Provider value={true}>
         <div
           data-slot="detail-summary"
+          data-surface="raised"
           className={cn(
             flat ? "bg-muted/20" : "overflow-clip rounded-lg border bg-surface-raised",
             railDividers,
