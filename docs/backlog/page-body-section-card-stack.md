@@ -2,7 +2,7 @@
 area: archetypes
 kind: roadmap
 opened: '2026-11-11'
-status: in-review
+status: delivered
 spec: docs/superpowers/plans/2026-11-12-page-body-section-card-stack-design.md
 scope:
   - page-body-section-card-*
@@ -89,6 +89,8 @@ Phase p5 closed 2026-12-08. The consumer migrations were filed and done in the c
 - hk-crm: `docs/backlog/archive/design-baseline-section-card-stack-adoption.md` (status done; pin now v0.46.0, includes the stack slices v0.39 to v0.46.0)
 - brickshop-manager: `docs/backlog/archive/design-baseline-section-card-stack-adoption.md` (status done; pin v0.85.1)
 - controlling-app: `docs/backlog/archive/visual-baselines-rebaseline-design-baseline-v0-63.md` (status done; pin v0.85.0); follow-up open ticket `start-tables-section-card` in that repo covers the v0.86.0 bareCanvas check
+
+**Completion review (2026-12-08).** All roadmap and spec criteria are shipped on origin/main (v0.86.0). ADR-0015 is Accepted, with ADR-0008 §3 and ADR-0007 §3 superseded. The lint rule `pageframe-body-call-site` (`_adherence.json`, tests in `scripts/lint-design.test.mjs`) blocks call-site opt-in. The ADR-0015 body-shape table accounts for all 18 `kind: page` archetypes (7 stack, 11 frame), and device-triad screenshot baselines are present for all 18. Consumers are migrated (see above). The hk-crm pin drift (v0.46.0) is captured as a separate hk-crm ticket.
 
 ## Related
 
