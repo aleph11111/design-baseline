@@ -2,6 +2,7 @@
 import * as React from "react";
 import { ErrorBoundary } from "../../ui/error-boundary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
+import { ScrollCue } from "../shared/ScrollCue";
 import { PageFrame, type PageFrameProps } from "../../layout/PageFrame";
 
 // ---------------------------------------------------------------------------
@@ -65,13 +66,15 @@ export function SettingsPageShell({
         <PageFrame
           {...header}
           viewSwitch={
-            <TabsList>
-              {tabs.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>
-                  {t.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <ScrollCue className="max-w-full" cueClassName="from-surface-canvas">
+              <TabsList className="w-max justify-start">
+                {tabs.map((t) => (
+                  <TabsTrigger key={t.value} value={t.value}>
+                    {t.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </ScrollCue>
           }
         >
           {/* Pad the panel; an edge-to-edge tab body bleeds out of it itself:
