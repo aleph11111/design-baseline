@@ -19,7 +19,7 @@ export const HEADING_ROW_CLASSES = {
   outer: "@container space-y-1.5",
   /** Title block left, actions right once the row itself is `@xl` wide; stacked (actions beneath) below it. Keyed on the row's container, not the viewport: the sidebar makes the content column far narrower than the viewport. From `@xl` the row wraps: when the title's longest word and the actions cluster no longer fit side by side, the cluster drops beneath the title as its own line instead of squeezing the title. */
   row: "flex flex-col gap-4 @xl:flex-row @xl:flex-wrap @xl:items-start @xl:justify-between",
-  /** Title block. From `@xl` it never narrows below its min-content (`min-w-min`: the title row's widest item, i.e. the h1's longest word; a title that must not break inside a hyphenated word makes its words unbreakable, see `TransactionDocumentShell`) and takes the space the actions leave (`flex-1 basis-0`), so the row wraps the actions beneath the title when even that longest word no longer fits beside them, and a long multi-word title still wraps at its spaces beside the actions. */
+  /** Title block. From `@xl` it never narrows below its min-content (`min-w-min`: the title row's widest item, i.e. the h1's longest word; the rungs make a string title's words unbreakable with `unbreakableWords`) and takes the space the actions leave (`flex-1 basis-0`), so the row wraps the actions beneath the title when even that longest word no longer fits beside them, and a long multi-word title still wraps at its spaces beside the actions. */
   titleBlock: "min-w-0 space-y-1 @xl:min-w-min @xl:flex-1 @xl:basis-0",
   /** Title/badges row. Carries `data-slot="heading-row-title"` as a stable slot marker for tooling (the invariants' `titleSqueeze` check). */
   titleBadges: "flex flex-wrap items-center gap-x-3 gap-y-2",
@@ -30,6 +30,33 @@ export const HEADING_ROW_CLASSES = {
   /** Actions wrapper: wraps onto further lines and claims at most 60% of a side-by-side row. From `@3xl` (768px row) the cap rises to 80% and the cluster stops shrinking (`@3xl:shrink-0`): the title block never narrows below its longest word (see `titleBlock`), so when that word and the cluster do not fit side by side the row wraps and the cluster drops beneath the title, right-aligned (`@xl:ml-auto`; a lone item on a wrapped line would otherwise sit at the start under `justify-between`). The title is never squeezed to make room. No `min-w-0`: the wrapper never shrinks below its widest single action (min-width beats the % cap), else a `whitespace-nowrap` button overflows left under `justify-end` and paints over the title. */
   actions: "flex flex-wrap items-center gap-3 @xl:ml-auto @xl:max-w-[60%] @xl:justify-end @3xl:max-w-[80%] @3xl:shrink-0",
 } as const;
+
+// ---------------------------------------------------------------------------
+// Title words
+// ---------------------------------------------------------------------------
+
+// A word the browser can break inside (at a hyphen or slash). Any other word is already one unit in min-content,
+// so it stays a plain text node: titles without such a word render unchanged, and `getByText(title)` still matches.
+const BREAKS_INSIDE = /[-\u2010-\u2015/]/;
+
+/**
+ * Makes each space-delimited word of a string heading that can break inside
+ * itself (a hyphen or slash) one unbreakable unit from `@xl` (`@xl:whitespace-nowrap`), so the browser's min-content for the heading
+ * is its longest whole word, not the longest hyphen segment of it. That is what
+ * lets `HEADING_ROW_CLASSES.titleBlock` wrap the actions beneath the title
+ * before it squeezes a word like `PO-SUPPLIER-2026-10-000123456` mid-token,
+ * while a long multi-word title still wraps at its spaces. Below `@xl` the row
+ * is stacked and a long word may still break. A non-string title passes through
+ * unchanged. `PageHeader` (h1) and `NestedPageHeading` (h2) apply it to their
+ * title; a shell that wraps its title in its own element calls it inside that
+ * element.
+ */
+export function unbreakableWords(title: React.ReactNode): React.ReactNode {
+  if (typeof title !== "string" || !BREAKS_INSIDE.test(title)) return title;
+  return title
+    .split(/( +)/)
+    .map((part, i) => (BREAKS_INSIDE.test(part) ? <span key={i} className="@xl:whitespace-nowrap">{part}</span> : part));
+}
 
 // ---------------------------------------------------------------------------
 // Public types

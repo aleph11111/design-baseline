@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { HeadingRow } from "./HeadingRow";
+import { HeadingRow, unbreakableWords } from "./HeadingRow";
 
 // ---------------------------------------------------------------------------
 // Fixed scale
@@ -92,7 +92,7 @@ export function NestedPageHeading({
 }: NestedPageHeadingProps): React.ReactElement {
   return (
     <HeadingRow
-      heading={<h2 className={NESTED_HEADING_CLASS}>{title}</h2>}
+      heading={<h2 className={NESTED_HEADING_CLASS}>{unbreakableWords(title)}</h2>}
       subtitle={subtitle}
       badges={badges}
       actions={actions}

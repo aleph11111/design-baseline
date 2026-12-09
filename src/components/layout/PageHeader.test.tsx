@@ -240,3 +240,18 @@ describe("PageHeader", () => {
     expect(getByTestId("action").parentElement!.className).toContain("flex-wrap");
   });
 });
+
+describe("unbreakableWords", () => {
+  it("wraps only hyphen/slash-breakable words and leaves other titles alone", async () => {
+    const { unbreakableWords } = await import("./HeadingRow");
+    const { container } = render(<h1>{unbreakableWords("Order PO-2026-1 today")}</h1>);
+    const spans = container.querySelectorAll("h1 > span");
+    expect(spans).toHaveLength(1);
+    expect(spans[0]!.textContent).toBe("PO-2026-1");
+    expect(spans[0]!.className).toContain("@xl:whitespace-nowrap");
+    expect(container.textContent).toBe("Order PO-2026-1 today");
+    expect(unbreakableWords("Plain title")).toBe("Plain title");
+    const node = <b>x</b>;
+    expect(unbreakableWords(node)).toBe(node);
+  });
+});

@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.4
+
+- **Fixed (`PageHeader`, `NestedPageHeading`, via a shared `unbreakableWords` helper in `HeadingRow.tsx`):** a long hyphenated string title (`PO-SUPPLIER-2026-10-000123456`) beside a wide actions cluster is no longer squeezed mid-token on any `HeadingRow` page, not only `TransactionDocumentShell`. From `@xl` each space-delimited word that can break inside itself (a hyphen or slash) is one unbreakable unit (`@xl:whitespace-nowrap`), so the title block's min-content is the whole word and the row wraps the cluster beneath the title. Words with no break point, and non-string titles, render unchanged (no extra element, so `getByText(title)` still matches a title without a hyphenated word). `TransactionDocumentShell` drops its own copy and calls the helper inside its `line-clamp-2` wrapper. Gallery: `detail-overview` gains a `?variant=worst-title` document (h1 and a `NestedPageHeading` h2, both with a long hyphenated title beside a wide cluster), swept by `check:viewports`.
+- **Consumer:** correction to the v0.86.1 line: remove `titleSqueeze` known-failing entries for any `PageHeader`/`NestedPageHeading` page from this version on, not only transaction-document pages. A test that matches a hyphenated title by `getByText` should match the heading's `textContent` instead (the title is now split into spans).
+- **Breaking:** no (layout only).
+
 ## v0.86.3
 
 - **Fixed (`LedgerTable`, so `TransactionDocumentShell`):** an inline figure column is now as wide as its widest figure (never narrower than the standard 112px), measured in the ledger's own font, and the column fit (`fitColumns`, new optional `widthOf`) budgets that width. A 7-digit amount (`1.234.567,89 €`) no longer overflows its cell, which made the ledger scroll sideways at phone. In such a widened column a compact row lock drops above the figure instead of pushing it out, and the "more" line of a row's overflow columns wraps its label above a figure that does not fit beside it. Columns of small amounts are unchanged. Gallery: `transaction-document` gains a `?variant=large-amounts` document (locked Cost `1.234.567,89`, Market `1.500.000`), swept by `check:viewports`.

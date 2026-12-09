@@ -5,6 +5,7 @@ import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../ui/collapsible";
 import { PageFrame, type PageFrameProps } from "../../layout/PageFrame";
+import { unbreakableWords } from "../../layout/HeadingRow";
 import { SectionCard } from "../../layout/SectionCard";
 import { useDocumentColumnClass } from "../../layout/surface";
 import type { HeaderAction, HeaderActions } from "../../layout/HeaderActions";
@@ -263,14 +264,9 @@ export function TransactionDocumentShell({
       <PageFrame
         title={
           // Capped at two lines (headingLines); the full title stays in the DOM and in the tooltip.
-          // From `@xl` each space-delimited word is one unbreakable unit, so the browser's min-content is the longest
-          // whole word (not a hyphen segment of it): the header row then wraps the actions beneath the title before it
-          // would squeeze that word (`HEADING_ROW_CLASSES.titleBlock`), while a long multi-word title still wraps at its
-          // spaces beside the actions. Below `@xl` the row is stacked and a long word may still break.
+          // The span hides the string from PageHeader's own word split, so it calls `unbreakableWords` itself (see there).
           <span data-slot="td-title" className="line-clamp-2 break-words" title={typeof title === "string" ? title : undefined}>
-            {typeof title === "string"
-              ? title.split(/( +)/).map((part, i) => (part.trim() ? <span key={i} className="@xl:whitespace-nowrap">{part}</span> : part))
-              : title}
+            {unbreakableWords(title)}
           </span>
         }
         backHref={backHref}
