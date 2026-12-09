@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.5
+
+- **Fixed (`LedgerTable`, so `TransactionDocumentShell`):** the inline figure columns re-measure once a web font has loaded (on `document.fonts.ready` and each `loadingdone`). Their widths come from a canvas `measureText` in the ledger's own font, which on a cold load of an `@font-face` font measured the fallback font and left a 7-digit column a few px too narrow, so the ledger scrolled sideways at phone until a resize or data change. The listener is removed on unmount and nothing runs where `document.fonts` is absent (jsdom).
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.86.4
 
 - **Fixed (`PageHeader`, `NestedPageHeading`, via a shared `unbreakableWords` helper in `HeadingRow.tsx`):** a long hyphenated string title (`PO-SUPPLIER-2026-10-000123456`) beside a wide actions cluster is no longer squeezed mid-token on any `HeadingRow` page, not only `TransactionDocumentShell`. From `@xl` each space-delimited word that can break inside itself (a hyphen or slash) is one unbreakable unit (`@xl:whitespace-nowrap`), so the title block's min-content is the whole word and the row wraps the cluster beneath the title. Words with no break point, and non-string titles, render unchanged (no extra element, so `getByText(title)` still matches a title without a hyphenated word). `TransactionDocumentShell` drops its own copy and calls the helper inside its `line-clamp-2` wrapper. Gallery: `detail-overview` gains a `?variant=worst-title` document (h1 and a `NestedPageHeading` h2, both with a long hyphenated title beside a wide cluster), swept by `check:viewports`.

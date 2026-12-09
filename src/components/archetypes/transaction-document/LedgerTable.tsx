@@ -59,6 +59,28 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   return width;
 }
 
+/**
+ * A counter that ticks when a web font finishes loading (`document.fonts.ready`, and each `loadingdone`), so the
+ * render-time `textWidth` reads re-run in the loaded font. Without it a cold load measures the fallback font and
+ * the columns stay that width until a resize or a data change. Stays 0 where `document.fonts` is absent (jsdom).
+ */
+function useFontLoad(): number {
+  const [tick, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    if (!fonts) return;
+    let live = true;
+    const bump = () => live && setTick((n) => n + 1);
+    fonts.ready?.then(bump);
+    fonts.addEventListener?.("loadingdone", bump);
+    return () => {
+      live = false;
+      fonts.removeEventListener?.("loadingdone", bump);
+    };
+  }, []);
+  return tick;
+}
+
 let measureCtx: CanvasRenderingContext2D | null | undefined;
 /** Width in px of a figure in the ledger's own font (digits at their widest, as tabular numerals set them); 0 where nothing can measure (jsdom). */
 function textWidth(host: HTMLElement | null, text: string): number {
@@ -92,15 +114,23 @@ export function LedgerTable({
 }: LedgerTableProps): React.ReactElement {
   const L = useLabels();
   const ref = React.useRef<HTMLDivElement>(null);
+  const fontTick = useFontLoad();
+  const boxWidth = useWidth(ref);
   const removing = !locked && !!onRemoveRow;
   // A column is editable unless the ledger or the column is locked; a row lock then closes one cell.
   const columnEditable = (c: LedgerColumn) => !locked && !!onCellChange && !!c.editable && !c.lock;
   // An inline column is as wide as its widest figure, at least the standard width.
-  const widths = new Map(
-    columns.map((c) => [c.key, figureColumnWidth(Math.max(0, ...[...rows, ...totals].map((r) => textWidth(ref.current, formatFigure(r.values[c.key], c.kind, { locale })))))] as const),
+  // Measured once per data change, font event or box change (the host is attached after the first render, hence `boxWidth`), not per render.
+  const widths = React.useMemo(
+    () =>
+      new Map(
+        columns.map((c) => [c.key, figureColumnWidth(Math.max(0, ...[...rows, ...totals].map((r) => textWidth(ref.current, formatFigure(r.values[c.key], c.kind, { locale })))))] as const),
+      ),
+    // fontTick and boxWidth are the re-measure triggers; ref.current is read inside
+    [columns, rows, totals, locale, fontTick, boxWidth],
   );
   const columnWidth = (c: LedgerColumn) => widths.get(c.key)!;
-  const { inline, overflow } = fitColumns(columns, useWidth(ref) - (removing ? REMOVE_COL : 0), columnWidth);
+  const { inline, overflow } = fitColumns(columns, boxWidth - (removing ? REMOVE_COL : 0), columnWidth);
   const canEdit = (c: LedgerColumn, row: LedgerRow) => columnEditable(c) && !row.locks?.[c.key];
 
   const value = (row: LedgerRow, c: LedgerColumn, editable: boolean, total: boolean) => {
