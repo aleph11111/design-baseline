@@ -59,12 +59,12 @@ const base = `${gallery.url}/#/a/`;
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await launchChrome();
-// transaction-document's five demo documents (demo selector option → contact-sheet slug). "Shipped, no scan"
+// transaction-document's six demo documents (demo selector option → contact-sheet slug). "Shipped, no scan"
 // is the realistic 2-line warning-state order the Total-row fold is measured at the 1133px laptop window.
 // It is not a strip option — the default view (and its pixel baseline) is the strip's four options — so it
 // loads from the page hash (`#/a/transaction-document?variant=shipped`; the gallery's HashRouter keeps it
 // there) and the loop navigates by URL instead of clicking the strip.
-const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"]];
+const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"]];
 const failures = [];
 const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2; // + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;

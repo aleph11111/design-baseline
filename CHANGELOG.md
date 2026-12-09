@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.1
+
+- **Fixed (`HeadingRow`, so `PageHeader` and `NestedPageHeading`; `TransactionDocumentShell`):** a long unbreakable title is no longer squeezed below its longest word by a wide actions cluster. From `@xl` the row wraps and the title block floors at its min-content and takes the space the actions leave (`@xl:min-w-min @xl:flex-1 @xl:basis-0`), so the cluster drops beneath the title, right-aligned (`@xl:ml-auto`), when even the longest word no longer fits beside it; a long multi-word title still wraps at its spaces beside the cluster, and a short title with a wide cluster still renders side by side. `TransactionDocumentShell` makes each space-delimited word of a string title unbreakable from `@xl` (`@xl:whitespace-nowrap`), so its min-content is the whole word and not a hyphen segment of it (a word wider than the row overflows instead of breaking). `checkPageInvariants` `titleSqueeze` no longer fires on `TransactionDocumentShell` headers at `width1024`/`laptop14Window`/`width1280`. Gallery: `transaction-document` gains a `?variant=worst-title` document (40-character unbreakable title, three header actions) swept by `check:viewports`.
+- **Consumer:** none required. Remove `known-failing` entries for `titleSqueeze` on `HeadingRow` pages.
+- **Breaking:** no (class change only; a header whose title and cluster do not fit side by side now wraps the cluster instead of squeezing the title).
+
 ## v0.86.0
 
 - **Added (`checkPageInvariants`, `bareCanvas`):** on a card-stack page body (`data-page-body="stack"`) a table, list (`ul`/`ol`/`dl`) or text block (`p`) outside every raised surface fails. Raised cards now carry `data-surface="raised"` (`SectionCard`, `SurfaceFrame`, `StatTileRow`, the `detail-overview` rail and summary card). `data-bare-exempt` on the block or an ancestor opts out; toolbars, tab strips, navs and dialogs are never flagged. Outermost offender, capped at five. `InvariantCode` gains `"bareCanvas"`.

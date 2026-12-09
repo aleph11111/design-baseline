@@ -1,7 +1,7 @@
 ---
 area: layout
 opened: 2026-12-08
-status: ready
+status: done
 value: high
 conventional_hours: 3
 conventional_hours_by: agent
@@ -39,3 +39,13 @@ gate:
 - [[page-header-actions-squeeze-title-on-phones]] — archived: the viewport-keyed predecessor fix
 - [[list-with-detail-sheet-title-squeezed-by-actions]] — archived: sibling squeeze in the sheet surface
 - [ADR-0008](/docs/adr/0008-one-page-frame-slot-owned-placement.md) — one page frame, slot-owned placement
+
+## Outcome
+
+Shipped as the ticket specified for `HeadingRow`, plus one addition the ticket did not foresee; the Acceptance text above is unchanged and is met.
+
+- **As specified:** `titleBlock` is `min-w-0 space-y-1 @xl:min-w-min @xl:flex-1 @xl:basis-0`, `row` wraps from `@xl`, `actions` gets `@xl:ml-auto` (a wrapped cluster right-aligns), doc comments updated, 80% cap kept (with the wrap it only bounds the side-by-side cluster; no run showed it squeezing the title).
+- **Addition, measured:** `min-w-min` alone does not work for a hyphenated worst-case title. The browser's min-content breaks at hyphens, so it floors the h1 at one hyphen segment, while `checkPageInvariants` counts the whole space-free token (531-564px) as the longest word. Run against the consumer's worst-case page (brickshop-manager `/orders/:id`, this `HeadingRow` overlaid): laptop14Window `titleSqueeze` unchanged (499px) and width1024 worse (390px). Fix: `TransactionDocumentShell` renders each space-delimited word of a string title as `@xl:whitespace-nowrap`, so min-content is the whole word, and the ticket's design then behaves as intended.
+- **Rejected alternative:** `@xl:flex-auto` (title block basis = its max-content) also cleared `titleSqueeze`, but a long multi-word title then took the full row and pushed its actions beneath it (CI `screenshots` failed on `transaction-document` at laptop14 and desk27: the default demo's "Millennium Falcon UCS 75192, Hogwarts Castle ..." title). Not shipped.
+- **Verification:** `npm test` 1237 green, `npm run screenshots` 57 passed with no baseline change, `npm run check:viewports` 161/161. The new `?variant=worst-title` gallery document (40-char unbreakable title, three header actions; the primary action is `nextStep.primary`, not a header action) failed `titleSqueeze` 5 times against the old `HeadingRow`.
+- **Known edge:** from `@xl`, a single word wider than the row overflows instead of breaking.
