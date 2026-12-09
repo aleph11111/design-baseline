@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-08
-status: ready
+status: done
 value: high
 conventional_hours: 3
 conventional_hours_by: agent
