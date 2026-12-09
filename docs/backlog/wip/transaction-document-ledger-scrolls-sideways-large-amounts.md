@@ -49,3 +49,12 @@ The `?variant=locked-start` demo (from the open [[transaction-document-next-step
 - [[phone-column-allocation-across-list-shapes]]
 - [[transaction-document-ledger-row-media]]
 - [ADR-0014](/docs/adr/0014-transaction-document-page-archetype.md) — Transaction documents are their own `kind: page` archetype
+
+## Resolution
+
+Fixed in v0.86.3. Root cause: the inline figure column was a fixed 112px (`w-28`, `COLUMN_MIN`) regardless of content, so a 7-digit amount (`1.234.567,89 €`, 106px against 80px of content room) spilled out of its cell and widened the table. `LedgerTable` now sizes each inline column to its widest figure (measured in the ledger's font, never under 112px) and `fitColumns` budgets those widths (new optional `widthOf`). In a widened column the compact row lock wraps above the figure; the "more" line wraps its label above a figure that does not fit beside it. Applies to every figure column (Cost, Market, Total row), data shown in full.
+
+Evidence:
+- `npm test`: 119 files, 1239 tests pass (new `fitColumns` widthOf / `figureColumnWidth` tests).
+- `npm run screenshots`: 57 passed, no baseline changed (small amounts, laptop and desktop unchanged).
+- `npm run check:viewports`: every `transaction-document` case passes incl. new `?variant=large-amounts` ("Large amounts") at desk27, laptop14, phone and sweep 1024/1133/1280; probed at phone 360/390/430, no `[data-slot=td-ledger]` descendant with overflow-x auto/scroll exceeds `clientWidth`. Two runs each had one unrelated `page.goto`/`waitForSelector` timeout on a different page (settings-table @ sweep 1133, statement-with-filters @ phone); all other cases ok.

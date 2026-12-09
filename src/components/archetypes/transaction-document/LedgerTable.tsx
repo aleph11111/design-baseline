@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { cn } from "../../../lib/utils";
 import { formatFigure } from "../../../lib/format";
 import { useLabels } from "../../../lib/labels";
-import { fitColumns, parseFigure, type LedgerColumn, type LedgerResult, type LedgerRow, type Lock } from "./ledger";
+import { COLUMN_MIN, figureColumnWidth, fitColumns, parseFigure, type LedgerColumn, type LedgerResult, type LedgerRow, type Lock } from "./ledger";
 import { ActionLink, LockNote, LockPopover } from "./parts";
 
 export type LedgerTableProps = {
@@ -59,6 +59,17 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   return width;
 }
 
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+/** Width in px of a figure in the ledger's own font (digits at their widest, as tabular numerals set them); 0 where nothing can measure (jsdom). */
+function textWidth(host: HTMLElement | null, text: string): number {
+  if (!host) return 0;
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return 0;
+  const cs = getComputedStyle(host.querySelector("td") ?? host);
+  measureCtx.font = `500 ${cs.fontSize} ${cs.fontFamily}`; // medium: the Total row's weight, the widest
+  return measureCtx.measureText(text.replace(/\d/g, "0")).width;
+}
+
 /**
  * LedgerTable — the one money table of a transaction document. Columns that
  * don't fit inline (by `priority`) render as a second line inside each row,
@@ -82,14 +93,19 @@ export function LedgerTable({
   const L = useLabels();
   const ref = React.useRef<HTMLDivElement>(null);
   const removing = !locked && !!onRemoveRow;
-  const { inline, overflow } = fitColumns(columns, useWidth(ref) - (removing ? REMOVE_COL : 0));
   // A column is editable unless the ledger or the column is locked; a row lock then closes one cell.
   const columnEditable = (c: LedgerColumn) => !locked && !!onCellChange && !!c.editable && !c.lock;
+  // An inline column is as wide as its widest figure, at least the standard width.
+  const widths = new Map(
+    columns.map((c) => [c.key, figureColumnWidth(Math.max(0, ...[...rows, ...totals].map((r) => textWidth(ref.current, formatFigure(r.values[c.key], c.kind, { locale })))))] as const),
+  );
+  const columnWidth = (c: LedgerColumn) => widths.get(c.key)!;
+  const { inline, overflow } = fitColumns(columns, useWidth(ref) - (removing ? REMOVE_COL : 0), columnWidth);
   const canEdit = (c: LedgerColumn, row: LedgerRow) => columnEditable(c) && !row.locks?.[c.key];
 
   const value = (row: LedgerRow, c: LedgerColumn, editable: boolean, total: boolean) => {
     const lock = compactRowLocks && !total && columnEditable(c) ? row.locks?.[c.key] : undefined;
-    if (lock) return <CompactLock lock={lock} field={`${c.label} ${row.label}`} figure={formatFigure(row.values[c.key], c.kind, { locale })} />;
+    if (lock) return <CompactLock lock={lock} field={`${c.label} ${row.label}`} figure={formatFigure(row.values[c.key], c.kind, { locale })} wrap={columnWidth(c) > COLUMN_MIN} />;
     return editable ? (
       <FigureInput
         value={row.values[c.key] ?? null}
@@ -141,7 +157,7 @@ export function LedgerTable({
         {overflow.length > 0 ? (
           <dl data-slot="td-ledger-more" className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {overflow.map((c) => (
-              <div key={c.key} className="flex items-center gap-1">
+              <div key={c.key} className="flex flex-wrap items-center gap-x-1">
                 <dt>{c.label}</dt>
                 <dd className="tabular-nums text-foreground">{value(row, c, !total && canEdit(c, row), total)}</dd>
               </div>
@@ -184,7 +200,7 @@ export function LedgerTable({
           <TableRow>
             <TableHead className={headCls}>{L.ledgerItem}</TableHead>
             {inline.map((c) => (
-              <TableHead key={c.key} className={cn("w-28 text-right", headCls)}>
+              <TableHead key={c.key} style={{ width: columnWidth(c) }} className={cn("text-right", headCls)}>
                 {c.label}
               </TableHead>
             ))}
@@ -218,10 +234,10 @@ export function lockedColumns(columns: LedgerColumn[], editing: boolean, locked:
   return columns.filter((c) => c.lock && editing && c.editable && !locked);
 }
 
-/** A locked figure with its lock inline to its left, on one right-aligned line. */
-function CompactLock({ lock, field, figure }: { lock: Lock; field: string; figure: string }): React.ReactElement {
+/** A locked figure with its lock inline to its left, on one right-aligned line. `wrap`: a column widened for a large amount, where the lock drops above the figure rather than push the figure out of its cell. */
+function CompactLock({ lock, field, figure, wrap }: { lock: Lock; field: string; figure: string; wrap?: boolean }): React.ReactElement {
   return (
-    <span data-slot="td-lock-compact" className="flex items-center justify-end gap-x-1 whitespace-nowrap">
+    <span data-slot="td-lock-compact" className={cn("flex items-center justify-end gap-x-1 whitespace-nowrap", wrap && "flex-wrap")}>
       <LockPopover lock={lock} field={field} />
       {figure}
     </span>

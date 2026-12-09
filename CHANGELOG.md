@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.3
+
+- **Fixed (`LedgerTable`, so `TransactionDocumentShell`):** an inline figure column is now as wide as its widest figure (never narrower than the standard 112px), measured in the ledger's own font, and the column fit (`fitColumns`, new optional `widthOf`) budgets that width. A 7-digit amount (`1.234.567,89 €`) no longer overflows its cell, which made the ledger scroll sideways at phone. In such a widened column a compact row lock drops above the figure instead of pushing it out, and the "more" line of a row's overflow columns wraps its label above a figure that does not fit beside it. Columns of small amounts are unchanged. Gallery: `transaction-document` gains a `?variant=large-amounts` document (locked Cost `1.234.567,89`, Market `1.500.000`), swept by `check:viewports`.
+- **Consumer:** none required.
+- **Breaking:** no (layout only; ledgers with large amounts now give the amount columns room at the label's expense).
+
 ## v0.86.2
 
 - **Fixed (`checkPageInvariants`, `tapOverlap`):** the exemption for a bottom-pinned bar over content that can scroll clear of it now measures the remaining scroll of the target's own scroll container, falling back to the document. An app shell that scrolls inside `main` (`h-svh` + `overflow-auto`, brickshop-manager's `MainLayout`) leaves the document no scroll room, so a bar such as `TransactionDocumentShell`'s `td-next-step-bar` was reported as stealing the tap of any control under it at scroll 0 (a locked Cost cell's 44px lock button on a short phone order). A bar over a target already scrolled to the end, or a top-pinned bar, still fails.

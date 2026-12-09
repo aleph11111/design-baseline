@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { TransactionDocumentDemo } from "../../../examples/transaction-document-demo";
 import { TransactionDocumentShell, type TransactionDocumentShellProps } from "./TransactionDocumentShell";
-import { fitColumns, parseFigure, type LedgerColumn } from "./ledger";
+import { figureColumnWidth, fitColumns, parseFigure, type LedgerColumn } from "./ledger";
 
 const mobile = vi.hoisted(() => ({ on: false }));
 vi.mock("../../../hooks/use-mobile", () => ({ useIsMobile: () => mobile.on }));
@@ -467,6 +467,25 @@ describe("fitColumns", () => {
     expect(fitColumns(cols, 400).inline.map((c) => c.key)).toEqual(["charged", "cost"]);
     expect(fitColumns(cols, 300).overflow.map((c) => c.key)).toEqual(["cost", "margin"]);
     expect(fitColumns(cols, 0).inline.map((c) => c.key)).toEqual(["charged"]);
+  });
+});
+
+describe("fitColumns with measured widths", () => {
+  const cols: LedgerColumn[] = [
+    { key: "cost", label: "K", kind: "currency", priority: 1 },
+    { key: "market", label: "M", kind: "currency", priority: 2 },
+  ];
+  it("budgets each column's own width, not the standard one", () => {
+    // 296px ledger: 136px beside the 160px label. Two standard columns do not fit either way; a 137px one still stays (never empty).
+    expect(fitColumns(cols, 296, () => 137).inline.map((c) => c.key)).toEqual(["cost"]);
+    expect(fitColumns(cols, 296).inline.map((c) => c.key)).toEqual(["cost"]);
+    // 400px: 240 beside the label fits two 112s but not two 137s.
+    expect(fitColumns(cols, 400).inline).toHaveLength(2);
+    expect(fitColumns(cols, 400, () => 137).inline).toHaveLength(1);
+  });
+  it("keeps the standard column for small figures and widens for large ones", () => {
+    expect(figureColumnWidth(40)).toBe(112);
+    expect(figureColumnWidth(106)).toBe(138);
   });
 });
 

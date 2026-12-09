@@ -32,7 +32,7 @@ import {
   type WorkflowStep,
 } from "@/components/archetypes/transaction-document";
 
-type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title" | "locked-start";
+type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title" | "locked-start" | "large-amounts";
 const noop = () => {};
 
 function HistoryList({ items }: { items: [string, string][] }) {
@@ -405,7 +405,7 @@ function worstTitle(): TransactionDocumentShellProps {
 }
 
 /** A short phone worst case (`?variant=locked-start`, a hash variant): one ledger line with a long name and a locked Cost cell (compact: the lock is a 44px icon button in the cell) above a "Start picking" link as the next-step primary. The sticky bar sits over the lock at scroll 0; the page must scroll it clear (`tapOverlap` exempts a bottom bar over scrollable content). */
-// Amounts stay small on purpose: a 7-digit locked Cost makes the ledger scroll sideways at phone (a separate, ticketed shell defect), and this variant guards the next-step bar over a lock, not amount width.
+// Amounts stay small on purpose: this variant guards the next-step bar over a lock; amount width has its own variant (`large-amounts`).
 function lockedStart(): TransactionDocumentShellProps {
   const base = compactLocks(true);
   const lock = { reason: "Price comes from BrickLink.", wayOut: { label: "Open in BrickLink", href: "#" } };
@@ -421,6 +421,17 @@ function lockedStart(): TransactionDocumentShellProps {
   };
 }
 
+/** A phone worst case for amount width (`?variant=large-amounts`, a hash variant): a locked Cost cell and a 7-digit Market on a short-labelled line, with a 7-digit Total row. The numeric columns must keep the full figures (`1,234,567.89`) without the ledger scrolling sideways. */
+function largeAmounts(): TransactionDocumentShellProps {
+  const base = compactLocks(true);
+  const lock = { reason: "Price comes from BrickLink.", wayOut: { label: "Open in BrickLink", href: "#" } };
+  const rows: LedgerRow[] = [{ ...poLine("a", "Bulk lot", "", 1234567.89, 1500000), locks: { cost: lock }, removable: false }];
+  return {
+    ...base,
+    ledger: { ...base.ledger, rows, totals: [poLine("total", "Total", "", sum(rows, "cost"), sum(rows, "market"))] },
+  };
+}
+
 // The "shipped, no scan" case arrives through the page hash (the gallery's
 // HashRouter keeps it there: `#/a/transaction-document?variant=shipped`), never
 // through the strip: the default view is the strip's four options, and its
@@ -429,7 +440,8 @@ const initialVariant: Variant =
   typeof window === "undefined" ? "order"
     : window.location.hash.includes("variant=shipped") ? "shipped"
       : window.location.hash.includes("variant=worst-title") ? "worst-title"
-        : window.location.hash.includes("variant=locked-start") ? "locked-start" : "order";
+        : window.location.hash.includes("variant=locked-start") ? "locked-start"
+          : window.location.hash.includes("variant=large-amounts") ? "large-amounts" : "order";
 
 export function TransactionDocumentDemo() {
   const [variant, setVariant] = React.useState<Variant>(initialVariant);
@@ -442,6 +454,7 @@ export function TransactionDocumentDemo() {
         : variant === "shipped" ? shippedOrder()
           : variant === "worst-title" ? worstTitle()
             : variant === "locked-start" ? lockedStart()
+              : variant === "large-amounts" ? largeAmounts()
             : variant === "compact" ? compactLocks(compact) : purchase;
   return (
     <div className="space-y-5">
