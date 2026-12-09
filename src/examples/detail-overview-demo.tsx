@@ -38,6 +38,7 @@ import { IconAvatar } from "@/components/ui/icon-avatar";
 import { formatFigure } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { COL_HEADER_CLASS, OVERLINE_CLASS } from "@/components/layout/overline";
+import { NestedPageHeading } from "@/components/layout/NestedPageHeading";
 import {
   DetailOverviewShell,
   DetailSection,
@@ -163,8 +164,14 @@ const ORDER: Order = {
 // Demo page
 // ---------------------------------------------------------------------------
 
+const WORST_TITLE = "PO-SUPPLIER-2026-10-000123456";
+
 export function DetailOverviewDemo(): React.ReactElement {
   const o = ORDER;
+  // `?variant=worst-title` (a hash variant, like transaction-document's): a long hyphenated title beside the wide
+  // actions cluster, on the h1 (the shell) and on an h2 (`NestedPageHeading`). From `@xl` the row must wrap the
+  // cluster beneath the title instead of squeezing a word mid-token (invariants `titleSqueeze`).
+  const worstTitle = typeof window !== "undefined" && window.location.hash.includes("variant=worst-title");
   const [layout, setLayout] = React.useState<"vertical" | "rail">("rail");
   const [width, setWidth] = React.useState<"none" | "md" | "lg" | "xl">("md");
   // A ~780px column: what AppShell leaves at a 1133px viewport. The rail must
@@ -251,7 +258,7 @@ export function DetailOverviewDemo(): React.ReactElement {
         <DetailOverviewShell
           layout={layout}
           width={width}
-          title={o.number}
+          title={worstTitle ? WORST_TITLE : o.number}
           backHref="#"
           backLabel="Orders"
           subtitle={
@@ -496,6 +503,21 @@ export function DetailOverviewDemo(): React.ReactElement {
         />
         </div>
       </div>
+
+      {worstTitle && (
+        <NestedPageHeading
+          title={WORST_TITLE}
+          subtitle="Nested heading worst case"
+          actions={
+            <>
+              <Button variant="outline" size="sm">Create invoice</Button>
+              <Button variant="outline" size="sm">Print packing slip</Button>
+              <Button variant="outline" size="sm">Email customer</Button>
+              <Button size="sm">Mark as shipped</Button>
+            </>
+          }
+        />
+      )}
 
       {/* Nested — the shell under a parent page frame (an entity tab under a
           layout that owns the page): it titles itself as the nested heading

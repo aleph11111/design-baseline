@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { ChevronLeft } from "lucide-react";
-import { HeadingRow } from "./HeadingRow";
+import { HeadingRow, unbreakableWords } from "./HeadingRow";
 import { useLabels } from "../../lib/labels";
 import { cn } from "../../lib/utils";
 import { useTouchTarget } from "../ui/toolbar-band";
@@ -130,7 +130,7 @@ export function PageHeader({
     <HeadingRow
       heading={
         <h1 className={`${titleStep === "document" ? "text-2xl" : "text-display-title"} font-semibold leading-tight tracking-tight text-foreground`}>
-          {title}
+          {unbreakableWords(title)}
         </h1>
       }
       beforeRow={backLink}

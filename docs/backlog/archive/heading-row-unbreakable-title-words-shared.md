@@ -1,7 +1,7 @@
 ---
 area: layout
 opened: 2026-12-09
-status: ready
+status: done
 value: normal
 conventional_hours: 3
 conventional_hours_by: agent
@@ -39,3 +39,11 @@ Follow-up to PR 928 (v0.86.1). The `titleSqueeze` fix only covers `TransactionDo
 - [[refactor-nested-page-heading-copies-page-header]]
 - [[transaction-document-title-vs-heading-lines]]
 - [[archetype-convergence-nested-heading-primitive]]
+
+## Resolution
+
+Shipped in v0.86.4. `unbreakableWords` in `HeadingRow.tsx` is the one helper; `PageHeader` (h1), `NestedPageHeading` (h2) and `TransactionDocumentShell` (inside its `line-clamp-2` wrapper, per-shell copy removed) call it.
+
+- Deviation: only space-delimited words containing a hyphen or slash are wrapped in `@xl:whitespace-nowrap`; other words already have their whole width as min-content, and wrapping every word split every multi-word title into spans, which broke 8 `getAllByText(title)` tests (and would break consumers'). Titles without such a word, and non-string titles, return unchanged.
+- `?variant=worst-title` added to `detail-overview` (h1 + `NestedPageHeading` h2), swept at the triad and sweep widths by `check:viewports`. Without the helper it failed (`headingLines`/`titleSqueeze` at sweep 1024/1133/1280); with it, `check:viewports` passes 179/179. `transaction-document` worst-title passes.
+- `npm test` 1240 passed; `npm run screenshots` 57 passed (no baseline change).

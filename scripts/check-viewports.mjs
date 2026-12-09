@@ -66,7 +66,7 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2; // + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length; // + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -589,6 +589,29 @@ for (const [name, device] of Object.entries(devices)) {
       await dialog.waitFor({ state: "detached", timeout: 3000 }).catch(() => bad.push(`detail: overlay for ${id} did not close`));
     }
     shots.push({ slug: "grouped-list-work-queue", name, file, problems: [...bad, ...result.knownGaps] });
+    report(label, { failures: bad, knownGaps: result.knownGaps });
+  } catch (e) {
+    report(label, fail(e.message.split("\n")[0]));
+  } finally {
+    await ctx?.close();
+  }
+}
+
+// detail-overview `?variant=worst-title`: a long hyphenated h1 title and a NestedPageHeading h2 beside wide actions
+// clusters. From `@xl` the heading row wraps the cluster beneath the title instead of squeezing a word (`titleSqueeze`).
+for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) => [`sweep ${d.viewport.width}`, d])]) {
+  const label = `detail-overview worst-title @ ${name}`;
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open("detail-overview", device, "?variant=worst-title"));
+    await page.waitForTimeout(300);
+    const triad = name in devices;
+    const knownGaps = { ...KNOWN_GAPS, ...pageGaps("detail-overview"), ...(triad ? {} : sweepGaps("detail-overview", device.viewport.width)) };
+    const result = await checkPageInvariants(page, device, { knownGaps, column: triad ? columnFor("detail-overview", name) : undefined, fullBleed: FULL_BLEED.includes("detail-overview") });
+    const bad = [...result.failures];
+    const titles = await page.$$eval('[data-slot="heading-row-title"] > h1, [data-slot="heading-row-title"] > h2', (hs) => hs.filter((h) => h.textContent.includes("PO-SUPPLIER-2026-10-000123456")).length);
+    if (titles < 2) bad.push(`worst-title: want the h1 and the nested h2 rendered, found ${titles}`);
     report(label, { failures: bad, knownGaps: result.knownGaps });
   } catch (e) {
     report(label, fail(e.message.split("\n")[0]));
