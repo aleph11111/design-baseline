@@ -39,14 +39,15 @@ describe("PageHeader", () => {
 
   it("wraps the actions beneath the title instead of squeezing it below its longest word", () => {
     // jsdom has no layout, so pin the classes the rule is made of: the row
-    // wraps, the title block's basis is the title's own max-content (the
-    // subtitle is size-contained so it cannot widen it), a wrapped cluster
+    // wraps, the title block's floor is its min-content (the longest word) and
+    // it takes only the space the actions leave, and a wrapped cluster
     // right-aligns. Browser proof: the gallery's `?variant=worst-title`
     // document under `npm run check:viewports` (invariants `titleSqueeze`).
     expect(HEADING_ROW_CLASSES.row).toContain("@xl:flex-wrap");
-    expect(HEADING_ROW_CLASSES.titleBlock).toContain("@xl:flex-auto");
+    expect(HEADING_ROW_CLASSES.titleBlock).toContain("@xl:min-w-min");
+    expect(HEADING_ROW_CLASSES.titleBlock).toContain("@xl:flex-1");
+    expect(HEADING_ROW_CLASSES.titleBlock).toContain("@xl:basis-0");
     expect(HEADING_ROW_CLASSES.actions).toContain("@xl:ml-auto");
-    expect(HEADING_ROW_CLASSES.subtitle).toContain("@xl:[contain:inline-size]");
   });
 
   it("renders no back link when backHref is omitted", () => {
