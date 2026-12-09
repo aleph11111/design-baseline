@@ -37,3 +37,11 @@ gate:
 - [[transaction-document-ledger-scrolls-sideways-large-amounts]] — shipped the canvas measurement this ticket completes
 - [[tokens-brand-font-seam-and-split-guard]]
 - [ADR-0014](/docs/adr/0014-transaction-document-page-archetype.md) — Transaction documents are their own `kind: page` archetype
+
+## Resolution
+
+Shipped in v0.86.5. `LedgerTable` gets a `useFontLoad` hook: a counter that ticks on `document.fonts.ready` and every `loadingdone`, re-rendering the ledger so its render-time `textWidth` reads run in the loaded font; the listener is removed on unmount and the hook is inert where `document.fonts` is undefined.
+
+- Grep: `LedgerTable.tsx` `textWidth` is the only `measureText` call site in `src/` (no other call site left without a font-load re-measure).
+- "Once per font event": one extra render per event (`ready` once, `loadingdone` per load); there is no per-render subscription.
+- Test: `LedgerTable.fontload.test.tsx` stubs `document.fonts` and a canvas, dispatches `loadingdone` and asserts the figure column goes 112px → 232px; a second case asserts unchanged output without `document.fonts`.

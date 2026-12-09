@@ -59,6 +59,28 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   return width;
 }
 
+/**
+ * A counter that ticks when a web font finishes loading (`document.fonts.ready`, and each `loadingdone`), so the
+ * render-time `textWidth` reads re-run in the loaded font. Without it a cold load measures the fallback font and
+ * the columns stay that width until a resize or a data change. Stays 0 where `document.fonts` is absent (jsdom).
+ */
+function useFontLoad(): number {
+  const [tick, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    if (!fonts) return;
+    let live = true;
+    const bump = () => live && setTick((n) => n + 1);
+    fonts.ready?.then(bump);
+    fonts.addEventListener?.("loadingdone", bump);
+    return () => {
+      live = false;
+      fonts.removeEventListener?.("loadingdone", bump);
+    };
+  }, []);
+  return tick;
+}
+
 let measureCtx: CanvasRenderingContext2D | null | undefined;
 /** Width in px of a figure in the ledger's own font (digits at their widest, as tabular numerals set them); 0 where nothing can measure (jsdom). */
 function textWidth(host: HTMLElement | null, text: string): number {
@@ -92,6 +114,7 @@ export function LedgerTable({
 }: LedgerTableProps): React.ReactElement {
   const L = useLabels();
   const ref = React.useRef<HTMLDivElement>(null);
+  useFontLoad(); // re-render (and so re-measure) once a web font has loaded
   const removing = !locked && !!onRemoveRow;
   // A column is editable unless the ledger or the column is locked; a row lock then closes one cell.
   const columnEditable = (c: LedgerColumn) => !locked && !!onCellChange && !!c.editable && !c.lock;
