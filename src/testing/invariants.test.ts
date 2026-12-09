@@ -63,9 +63,18 @@ describe("page invariants", () => {
     // jsdom has no layout: stub the geometry the probe reads. Wrappers say
     // overflow:visible so the probe is not clipped to their (zero) rects.
     const rect = (top: number, h: number) => ({ top, bottom: top + h, left: 0, right: 390, width: 390, height: h, x: 0, y: top, toJSON() {} }) as DOMRect;
-    const run = async (pin: string, barTop: number, room: number, targetTop = 700, barH = 60, targetH = 60) => {
+    // `scroller`: the target sits in an inner overflow-y scroller (an app shell that scrolls inside `main`) with this
+    // much overflow left to scroll; `room` is then the DOCUMENT's room, which such a shell leaves at 0.
+    const run = async (pin: string, barTop: number, room: number, targetTop = 700, barH = 60, targetH = 60, scroller?: { overflow: number; scrollTop?: number }) => {
       document.body.innerHTML =
-        `<div class="db-content-column" style="overflow:visible"><nav style="position:fixed"></nav><button id="t">Target</button><div id="pin" style="overflow:visible;${pin}"><button id="bar">Bar</button></div></div>`;
+        `<div class="db-content-column" style="overflow:visible"><nav style="position:fixed"></nav>${scroller ? '<div id="sc" style="overflow-y:auto">' : ""}<button id="t">Target</button><div id="pin" style="overflow:visible;${pin}"><button id="bar">Bar</button></div>${scroller ? "</div>" : ""}</div>`;
+      if (scroller) {
+        const sc = document.getElementById("sc")!;
+        sc.getBoundingClientRect = () => rect(0, 844);
+        Object.defineProperty(sc, "clientHeight", { configurable: true, value: 844 });
+        Object.defineProperty(sc, "scrollHeight", { configurable: true, value: 844 + scroller.overflow });
+        Object.defineProperty(sc, "scrollTop", { configurable: true, value: scroller.scrollTop ?? 0 });
+      }
       const t = document.getElementById("t")!, bar = document.getElementById("bar")!;
       t.getBoundingClientRect = () => rect(targetTop, targetH);
       bar.getBoundingClientRect = () => rect(barTop, 60);
@@ -85,6 +94,10 @@ describe("page invariants", () => {
     expect(await run(bottomBar, 775, 200, 789, 69, 44)).toEqual([]); // target wholly under the bar, scrollable clear
     expect(await run(bottomBar, 775, 0, 789, 69, 44)).toHaveLength(1); // ...but not on a page that cannot scroll
     expect(await run(bottomBar, 775, 200, 810, 69, 44)).toEqual([]); // visible part under the bar, rest below the viewport
+    // brickshop's shell: `h-svh` + `main overflow-auto`, so the document has no room and the target's own scroller does
+    expect(await run(bottomBar, 775, 0, 789, 69, 44, { overflow: 1500 })).toEqual([]); // the scroller lifts it clear
+    expect(await run(bottomBar, 775, 0, 789, 69, 44, { overflow: 1500, scrollTop: 1500 })).toHaveLength(1); // ...unless it is already scrolled to the end
+    expect(await run("position:sticky;top:0", 740, 0, 700, 60, 60, { overflow: 1500 })).toHaveLength(1); // a top-pinned bar still fails
   });
 
   // jsdom has no layout: run the real `measure` against a fixed DOM and stub the

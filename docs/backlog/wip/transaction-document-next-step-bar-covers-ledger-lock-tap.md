@@ -44,3 +44,11 @@ Consumer repro (brickshop-manager `/orders/:id`, phone, worst-case fixture, paid
 - [[ledgertable-compact-row-lock]]
 - [[phone-tap-targets-touch-density-default]]
 - [ADR-0014](/docs/adr/0014-transaction-document-page-archetype.md) — Transaction documents are their own `kind: page` archetype
+
+## Outcome
+
+Root cause was in the check, not the shell. `td-next-step-bar` is `sticky bottom-0` and the page can scroll it clear in a normal app shell, but brickshop-manager's `MainLayout` scrolls inside `main` (`h-svh` + `overflow-auto`), so `document.documentElement.scrollHeight` equals the viewport and `tapOverlap` computed `room = 0`, so the bottom-bar exemption never applied. Reserving padding in the shell could not change that: the document stays unscrollable.
+
+Fix (v0.86.2): `checkPageInvariants` measures the remaining scroll of the target's nearest scrolling ancestor, falling back to the document. A target already scrolled to the end under the bar, and a top-pinned bar, still fail (jsdom cases in `invariants.test.ts`). The gallery gains `?variant=locked-start` (long locked ledger line plus "Start picking") swept by `check:viewports`.
+
+Verified against the consumer: with the patched check, brickshop-manager's `/orders/:id` phone run reports the known-failing `tapOverlap` entry as now passing.

@@ -544,6 +544,16 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
         const ar = a.getBoundingClientRect();
         [x0, y0, x1, y1] = [Math.max(x0, ar.left), Math.max(y0, ar.top), Math.min(x1, ar.right), Math.min(y1, ar.bottom)];
       }
+      // Scroll left to lift the target clear of a bottom bar: the target's own scroll container when it has overflow
+      // to scroll (an app shell that scrolls inside `main`, `h-svh` + `overflow-auto`, leaves the document nothing),
+      // else the document.
+      const scrollRoom = (n) => {
+        for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
+          const oy = getComputedStyle(a).overflowY;
+          if ((oy === "auto" || oy === "scroll") && a.scrollHeight > a.clientHeight) return a.scrollHeight - a.clientHeight - a.scrollTop;
+        }
+        return document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      };
       // the nearest sticky/fixed ancestor-or-self, if any
       const pinned = (n) => {
         for (let a = n; a && a !== document.body; a = a.parentElement) if (["sticky", "fixed"].includes(getComputedStyle(a).position)) return a;
@@ -554,7 +564,7 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
         for (const [x, y] of [[x0 + 1, cy], [x1 - 1, cy], [cx, y0 + 1], [cx, y1 - 1]]) {
           const other = document.elementFromPoint(x, y)?.closest(TARGETS);
           // A BOTTOM-pinned bar (sticky/fixed, `bottom` set) over content the
-          // page can still scroll clear of it occludes, it does not steal:
+          // page (or the target's own scroller) can still scroll clear of it occludes, it does not steal:
           // exempt only when the remaining scroll lifts the target's bottom
           // above the bar's top. The bar must start below the target's top or
           // cover the target's visible part (clipped to the viewport) wholly; a bar whose lower edge leaves the target's
@@ -564,8 +574,7 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
           const pr = pin?.getBoundingClientRect();
           if (pin && getComputedStyle(pin).bottom !== "auto" && (pr.top > b.top || pr.bottom >= y1)) {
             const need = b.bottom - pr.top;
-            const room = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-            if (room >= need) continue;
+            if (scrollRoom(el) >= need) continue;
           }
           if (other && other !== el && !el.contains(other) && !other.contains(el)) {
             stolen.push(`${describe(el)} edge tap reaches ${describe(other)}`);
