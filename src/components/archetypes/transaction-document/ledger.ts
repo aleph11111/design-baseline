@@ -72,24 +72,38 @@ export const COLUMN_MIN = 112; // the inline column's fixed width
  * Splits the declared columns into those that fit inline at `width` and those
  * that move to each row's second line. Columns are taken by ascending
  * `priority` (ties: declaration order) while they fit; at least one column
- * always stays inline. Both lists keep the declaration order.
+ * always stays inline. Both lists keep the declaration order. `widthOf` is a
+ * column's own width in px (default `COLUMN_MIN`; a column of large amounts
+ * needs more, see `figureColumnWidth`).
  */
 export function fitColumns(
   columns: readonly LedgerColumn[],
   width: number,
+  widthOf: (c: LedgerColumn) => number = () => COLUMN_MIN,
 ): { inline: LedgerColumn[]; overflow: LedgerColumn[] } {
-  const room = Math.max(1, Math.floor((width - LABEL_MIN) / COLUMN_MIN));
-  const keep = new Set(
-    columns
-      .map((c, i) => ({ c, i }))
-      .sort((a, b) => a.c.priority - b.c.priority || a.i - b.i)
-      .slice(0, room)
-      .map(({ c }) => c.key),
-  );
+  const avail = width - LABEL_MIN;
+  const keep = new Set<string>();
+  let used = 0;
+  for (const { c } of columns.map((c, i) => ({ c, i })).sort((a, b) => a.c.priority - b.c.priority || a.i - b.i)) {
+    const w = widthOf(c);
+    if (keep.size > 0 && used + w > avail) break;
+    keep.add(c.key);
+    used += w;
+  }
   return {
     inline: columns.filter((c) => keep.has(c.key)),
     overflow: columns.filter((c) => !keep.has(c.key)),
   };
+}
+
+/**
+ * Width in px of an inline figure column whose widest figure measures
+ * `figureWidth`: never narrower than `COLUMN_MIN`, so small amounts keep the
+ * standard column, while a 7-digit amount gets the room it needs (the cell's
+ * 16px padding either side) instead of spilling out of its cell.
+ */
+export function figureColumnWidth(figureWidth: number): number {
+  return Math.max(COLUMN_MIN, Math.ceil(figureWidth + 32));
 }
 
 /**
