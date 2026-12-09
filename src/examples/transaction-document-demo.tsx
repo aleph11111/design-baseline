@@ -32,7 +32,7 @@ import {
   type WorkflowStep,
 } from "@/components/archetypes/transaction-document";
 
-type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title";
+type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title" | "locked-start";
 const noop = () => {};
 
 function HistoryList({ items }: { items: [string, string][] }) {
@@ -404,6 +404,23 @@ function worstTitle(): TransactionDocumentShellProps {
   };
 }
 
+/** A short phone worst case (`?variant=locked-start`, a hash variant): one ledger line with a long name and a locked Cost cell (compact: the lock is a 44px icon button in the cell) above a "Start picking" link as the next-step primary. The sticky bar sits over the lock at scroll 0; the page must scroll it clear (`tapOverlap` exempts a bottom bar over scrollable content). */
+// Amounts stay small on purpose: a 7-digit locked Cost makes the ledger scroll sideways at phone (a separate, ticketed shell defect), and this variant guards the next-step bar over a lock, not amount width.
+function lockedStart(): TransactionDocumentShellProps {
+  const base = compactLocks(true);
+  const lock = { reason: "Price comes from BrickLink.", wayOut: { label: "Open in BrickLink", href: "#" } };
+  const rows: LedgerRow[] = [
+    { ...poLine("a", "3× LEGO Icons Ultimate Collector Series Millennium Falcon Sealed Display Case Edition with Original Shipping Carton", "10001-1 · new", 195, 289), locks: { cost: lock }, removable: false },
+  ];
+  return {
+    ...base,
+    title: "SO-VISUAL-WORST-CASE-2026-10-00001234567",
+    identity: { id: "SO-2026-0053", status: "Pending" },
+    nextStep: { title: "To pick: pick the items", primary: { label: "Start picking", icon: PackageCheck, href: "#" } },
+    ledger: { ...base.ledger, rows, totals: [poLine("total", "Total", "", sum(rows, "cost"), sum(rows, "market"))] },
+  };
+}
+
 // The "shipped, no scan" case arrives through the page hash (the gallery's
 // HashRouter keeps it there: `#/a/transaction-document?variant=shipped`), never
 // through the strip: the default view is the strip's four options, and its
@@ -411,7 +428,8 @@ function worstTitle(): TransactionDocumentShellProps {
 const initialVariant: Variant =
   typeof window === "undefined" ? "order"
     : window.location.hash.includes("variant=shipped") ? "shipped"
-      : window.location.hash.includes("variant=worst-title") ? "worst-title" : "order";
+      : window.location.hash.includes("variant=worst-title") ? "worst-title"
+        : window.location.hash.includes("variant=locked-start") ? "locked-start" : "order";
 
 export function TransactionDocumentDemo() {
   const [variant, setVariant] = React.useState<Variant>(initialVariant);
@@ -423,6 +441,7 @@ export function TransactionDocumentDemo() {
       : variant === "offer" ? offer
         : variant === "shipped" ? shippedOrder()
           : variant === "worst-title" ? worstTitle()
+            : variant === "locked-start" ? lockedStart()
             : variant === "compact" ? compactLocks(compact) : purchase;
   return (
     <div className="space-y-5">

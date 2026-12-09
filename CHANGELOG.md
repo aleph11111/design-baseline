@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.86.2
+
+- **Fixed (`checkPageInvariants`, `tapOverlap`):** the exemption for a bottom-pinned bar over content that can scroll clear of it now measures the remaining scroll of the target's own scroll container, falling back to the document. An app shell that scrolls inside `main` (`h-svh` + `overflow-auto`, brickshop-manager's `MainLayout`) leaves the document no scroll room, so a bar such as `TransactionDocumentShell`'s `td-next-step-bar` was reported as stealing the tap of any control under it at scroll 0 (a locked Cost cell's 44px lock button on a short phone order). A bar over a target already scrolled to the end, or a top-pinned bar, still fails.
+- **Added (gallery):** `transaction-document` gains a `?variant=locked-start` document (one long, locked ledger line above a "Start picking" primary), swept by `check:viewports`.
+- **Consumer:** none required. Remove `known-failing` entries for `tapOverlap` that name a sticky bar over a control in a `main`-scrolling shell.
+- **Breaking:** no (a check that no longer false-fails; no shell markup changed).
+
 ## v0.86.1
 
 - **Fixed (`HeadingRow`, so `PageHeader` and `NestedPageHeading`; `TransactionDocumentShell`):** a long unbreakable title is no longer squeezed below its longest word by a wide actions cluster. From `@xl` the row wraps and the title block floors at its min-content and takes the space the actions leave (`@xl:min-w-min @xl:flex-1 @xl:basis-0`), so the cluster drops beneath the title, right-aligned (`@xl:ml-auto`), when even the longest word no longer fits beside it; a long multi-word title still wraps at its spaces beside the cluster, and a short title with a wide cluster still renders side by side. `TransactionDocumentShell` makes each space-delimited word of a string title unbreakable from `@xl` (`@xl:whitespace-nowrap`), so its min-content is the whole word and not a hyphen segment of it (a word wider than the row overflows instead of breaking). `checkPageInvariants` `titleSqueeze` no longer fires on `TransactionDocumentShell` headers at `width1024`/`laptop14Window`/`width1280`. Gallery: `transaction-document` gains a `?variant=worst-title` document (40-character unbreakable title, three header actions) swept by `check:viewports`.
