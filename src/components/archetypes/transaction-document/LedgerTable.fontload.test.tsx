@@ -22,8 +22,11 @@ describe("LedgerTable — re-measure when a web font loads", () => {
     fonts.ready = new Promise(() => {}); // never resolves here: only the event is under test
     Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
 
+    const add = vi.spyOn(fonts, "addEventListener");
+    const remove = vi.spyOn(fonts, "removeEventListener");
     render(<LedgerTable columns={columns} rows={rows} locale="en-US" />);
     expect(head().style.width).toBe("112px"); // the standard floor
+    const handler = add.mock.calls.find(([type]) => type === "loadingdone")![1];
 
     font.width = 200; // the web font is wider
     act(() => {
@@ -31,9 +34,9 @@ describe("LedgerTable — re-measure when a web font loads", () => {
     });
     expect(head().style.width).toBe("232px"); // 200 + 32
 
-    // unmount removes the listener: a later event changes nothing and does not throw
+    // unmount removes the very listener it added
     cleanup();
-    expect(() => fonts.dispatchEvent(new Event("loadingdone"))).not.toThrow();
+    expect(remove).toHaveBeenCalledWith("loadingdone", handler);
   });
 
   it("renders unchanged where document.fonts is undefined (jsdom)", () => {
