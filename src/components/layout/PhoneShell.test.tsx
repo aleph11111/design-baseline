@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Home } from "lucide-react";
 import { PhoneShell } from "./PhoneShell";
 import { PhoneFrame } from "./PhoneFrame";
+import { Button } from "../ui/button";
 
 afterEach(() => {
   cleanup();
@@ -24,6 +25,11 @@ describe("PhoneShell", () => {
     const navEl = screen.getByRole("navigation", { name: "Bottom navigation" });
     expect(root.contains(navEl)).toBe(true);
     expect(container.querySelector("[data-sidebar]")).toBeNull();
+  });
+
+  it("applies touch density: a default-size control in the body is a 44pt target", () => {
+    shell(<Button>Body action</Button>);
+    expect(screen.getByRole("button", { name: "Body action" }).className).toContain("h-11");
   });
 
   it("honours all four safe-area insets and pads the column by the nav height", () => {

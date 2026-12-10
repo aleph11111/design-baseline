@@ -2,6 +2,8 @@ import * as React from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { Home, Search, Settings } from "lucide-react";
 import { PhoneFrame, PhoneShell, type BottomNavItem } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { ArchetypeEntry } from "./registry";
 
 /**
@@ -40,6 +42,10 @@ function PhoneFrameScrollDemo(): React.ReactElement {
       back={{ onBack: noop }}
       actions={{ primary: { label: "Save", onClick: noop }, secondary: { label: "Cancel", onClick: noop } }}
     >
+      <div className="mb-4 flex gap-2">
+        <Input aria-label="Find a lot" placeholder="Find a lot…" />
+        <Button variant="outline">Scan</Button>
+      </div>
       <Rows n={14} />
     </PhoneFrame>
   );
