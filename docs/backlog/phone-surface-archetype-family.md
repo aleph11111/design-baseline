@@ -5,6 +5,55 @@ opened: '2026-12-10'
 status: active
 scope:
   - phone-surface-*
+spec: docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md
+stories:
+  - phone-route-renders-one-phone-archetype
+  - work-surface-readable-minimum-on-phone
+  - phone-surface-lint-one-shell
+  - controlling-reporting-on-phone
+tickets:
+  - phone-surface-phone-shell
+  - phone-surface-device-policy
+  - phone-surface-lint-design
+  - phone-surface-launcher
+  - phone-surface-lookup-list
+  - phone-surface-detail-stack
+  - phone-surface-task-form
+  - phone-surface-kpi-summary
+  - phone-surface-thread
+  - phone-surface-decision-queue
+  - phone-surface-document-view
+phases:
+  - name: a
+    title: design-baseline shell, phone archetype family, device policy, lint
+    tickets:
+      - phone-surface-phone-shell
+      - phone-surface-device-policy
+      - phone-surface-lint-design
+      - phone-surface-launcher
+      - phone-surface-lookup-list
+      - phone-surface-detail-stack
+      - phone-surface-task-form
+      - phone-surface-kpi-summary
+      - phone-surface-thread
+      - phone-surface-decision-queue
+      - phone-surface-document-view
+    spec_anchor: '### Phase A — design-baseline shell, family, device policy, lint'
+  - name: b
+    title: brickshop-manager pilot onto phone archetypes
+    tickets: []
+    open: true
+    spec_anchor: '### Phase B — brickshop-manager pilot'
+  - name: c
+    title: behandlungskompass patient portal onto phone archetypes
+    tickets: []
+    open: true
+    spec_anchor: '### Phase C — behandlungskompass patient portal'
+  - name: d
+    title: controlling-app reporting phone surface (read-only BI)
+    tickets: []
+    open: true
+    spec_anchor: '### Phase D — controlling-app reporting phone surface'
 ---
 
 # Phone surface archetype family for every design-baseline consumer
