@@ -1179,7 +1179,7 @@ function ControlDensityDemo(): React.ReactElement {
     <div className="flex flex-wrap items-center gap-3">
       <Button>Save</Button>
       <Input className="w-40" placeholder="Name" />
-      <SearchInput clearable defaultValue="abc" />
+      <SearchInput clearable value="abc" />
       <Tabs defaultValue="a">
         <TabsList>
           <TabsTrigger value="a">Open</TabsTrigger>

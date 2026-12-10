@@ -85,7 +85,7 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length; // + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1; // + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -724,6 +724,28 @@ for (const slug of PHONE_PAGES) {
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });
     shots.push({ slug, name: "phone", file, problems: [...bad, ...result.knownGaps] });
     report(label, { failures: bad, knownGaps: result.knownGaps });
+  } catch (e) {
+    report(label, fail(e.message.split("\n")[0]));
+  } finally {
+    await ctx?.close();
+  }
+}
+
+// SearchInput clear button at the touch step: the control-density layout demo's touch-density row
+// renders a clearable SearchInput holding a value (lg). The clear button must be its own cell
+// beside the input, so no tapOverlap finding may name it (search-input-clear-button-overlaps-input-at-touch).
+{
+  const label = "SearchInput clear button @ phone (touch density)";
+  let ctx;
+  try {
+    ctx = await browser.newContext(devices.phone);
+    const page = await ctx.newPage();
+    await page.goto(`${gallery.url}/#/l/control-density`);
+    await page.waitForSelector('button[aria-label="Clear search"]', { timeout: 10000 });
+    await page.waitForLoadState("networkidle");
+    const result = await checkPageInvariants(page, devices.phone);
+    const bad = result.failures.filter((f) => f.startsWith("tapOverlap") && /Clear search/.test(f));
+    report(label, { failures: bad, knownGaps: [] });
   } catch (e) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {

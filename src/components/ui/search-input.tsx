@@ -68,13 +68,39 @@ export function SearchInput({
   const size = SIZE[inputSize];
   const current = value ?? "";
   const showClear = clearable && current.length > 0;
-  const hasTrailing = showClear || count != null;
+  // Touch step: the clear button is its own 44px cell beside the input, never
+  // over its edge (the input keeps its full tap area). Count stays inside the box.
+  // `split` is value-independent, so the input is never remounted (focus lost) when
+  // the clear button appears or disappears while typing.
+  const split = clearable && inputSize === "lg";
+  const inside = (showClear && !split) || count != null;
+
+  // No extra DOM node outside the touch case — sm/default layout stays byte-identical.
+  const Field = split ? "div" : React.Fragment;
+
+  const clearButton = (
+    <button
+      type="button"
+      aria-label={clearLabel}
+      onClick={() => {
+        onChange?.("");
+        ref.current?.focus();
+      }}
+      className={cn(
+        "rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        split && "flex h-11 w-11 shrink-0 items-center justify-center"
+      )}
+    >
+      <X className="h-4 w-4" />
+    </button>
+  );
 
   return (
     <div
-      className={cn("relative max-w-sm flex-1", className)}
+      className={cn(split ? "flex items-center" : "relative", "max-w-sm flex-1", className)}
       style={inBand ? { minWidth } : undefined}
     >
+      <Field {...(split ? { className: "relative min-w-0 flex-1" } : {})}>
       <Search
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
@@ -89,7 +115,7 @@ export function SearchInput({
         className={cn(
           size.input,
           size.pl,
-          hasTrailing && "pr-16",
+          inside && "pr-16",
           "[&::-webkit-search-cancel-button]:hidden",
         )}
         placeholder={placeholder}
@@ -100,30 +126,16 @@ export function SearchInput({
         onChange={(e) => onChange?.(e.target.value)}
         {...rest}
       />
-      {hasTrailing && (
+      {inside && (
         <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
           {count != null && (
             <span className="tabular-nums text-xs text-muted-foreground">{count}</span>
           )}
-          {showClear && (
-            <button
-              type="button"
-              aria-label={clearLabel}
-              onClick={() => {
-                onChange?.("");
-                ref.current?.focus();
-              }}
-              className={cn(
-                "rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                // 44pt target on the touch step
-                inputSize === "lg" && "-mr-2.5 flex h-11 w-11 items-center justify-center"
-              )}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+          {showClear && !split && clearButton}
         </div>
       )}
+      </Field>
+      {split && showClear && clearButton}
     </div>
   );
 }
