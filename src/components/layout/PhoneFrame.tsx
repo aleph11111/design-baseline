@@ -21,6 +21,8 @@ export interface PhoneFrameActions {
   secondary?: PhoneAction;
   /** An action's error, shown inline above the bar (the bar never disappears). */
   error?: React.ReactNode;
+  /** Content pinned in the bar above the buttons (a thread's composer field). */
+  lead?: React.ReactNode;
 }
 
 export interface PhoneFrameProps {
@@ -114,6 +116,7 @@ export function PhoneFrame({ title, back, actions, viewport = "scroll", children
               {actions.error}
             </div>
           )}
+          {actions.lead && <div className="mb-2">{actions.lead}</div>}
           <div className="flex gap-3">
             {actions.secondary && <ActionButton action={actions.secondary} variant="outline" />}
             <ActionButton action={actions.primary} variant="default" />
