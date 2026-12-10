@@ -23,10 +23,15 @@ const PAGES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archetypes/MANIFE
 // Phone-surface pages (ADR-0019): `kind: "phone-page"` entries plus PhoneFrame's own
 // two viewport-mode demos, checked at the phone device only, strict (no gaps), on
 // the gallery's phone route (`#/phone/<slug>`, inside PhoneShell, outside AppShell).
+const PHONE_ARCHETYPES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archetypes/MANIFEST.json"), "utf8"))
+  .archetypes.filter((a) => a.kind === "phone-page")
+  .map((a) => a.slug);
+// The standard phone-demo state vocabulary (docs/archetypes/README.md): every phone-page archetype is swept at each.
+const PHONE_STD_STATES = ["loading", "empty", "error"];
 const PHONE_PAGES = [
-  ...JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archetypes/MANIFEST.json"), "utf8"))
-    .archetypes.filter((a) => a.kind === "phone-page")
-    .map((a) => a.slug),
+  ...PHONE_ARCHETYPES,
+  // Every phone archetype's standard states, through the same strict loop as the default route.
+  ...PHONE_ARCHETYPES.flatMap((slug) => PHONE_STD_STATES.map((state) => `${slug}?state=${state}`)),
   "phone-frame",
   "phone-frame-owned",
   // A phone archetype's non-default demo states (`?state=` on the demo route), checked like the page.

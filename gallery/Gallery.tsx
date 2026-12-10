@@ -49,7 +49,7 @@ import { useAppDensity } from "@/components/ui/toolbar-band";
 import { cn } from "@/lib/utils";
 import { ARCHETYPES, findArchetype, type ArchetypeEntry } from "./registry";
 import { LAYOUT_PRIMS, findLayoutPrim, type LayoutPrim } from "./layout-demos";
-import { PHONE_DEMO_STATES, PhoneDevice, PhoneRoute } from "./phone-demos";
+import { PHONE_EXTRA_STATES, PHONE_STANDARD_STATES, PhoneDevice, PhoneRoute } from "./phone-demos";
 
 // Safe lucide icons (all proven to resolve via the existing demos).
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
@@ -142,8 +142,8 @@ function ArchetypePage() {
   if (a.kind === "phone-page")
     return (
       <div className="flex flex-wrap gap-6">
-        <PhoneDevice slug={a.slug} label="live" />
-        {(PHONE_DEMO_STATES[a.slug] ?? []).map((v) => (
+        <PhoneDevice slug={a.slug} label="default" />
+        {[...PHONE_STANDARD_STATES, ...(PHONE_EXTRA_STATES[a.slug] ?? [])].map((v) => (
           <PhoneDevice key={v.state} slug={a.slug} state={v.state} label={v.label} />
         ))}
       </div>

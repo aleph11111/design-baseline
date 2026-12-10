@@ -96,14 +96,18 @@ export function PhoneRoute({ archetypes }: { archetypes: ArchetypeEntry[] }): Re
   );
 }
 
-/** Extra documented states a phone archetype's demo shows, via the route's `?state=` query. */
-export const PHONE_DEMO_STATES: Record<string, { state: string; label: string }[]> = {
+/** The standard phone-demo state vocabulary (docs/archetypes/README.md): every phone-page archetype's gallery page shows these. A demo that ignores `?state=` renders its default. */
+export const PHONE_STANDARD_STATES = [
+  { state: "loading", label: "loading" },
+  { state: "empty", label: "empty" },
+  { state: "error", label: "error" },
+];
+
+/** Archetype-specific extra states, additive to the standard ones, via the route's `?state=` query. */
+export const PHONE_EXTRA_STATES: Record<string, { state: string; label: string }[]> = {
   "phone-decision-queue": [
     { state: "last", label: "last card" },
     { state: "undo", label: "undo available" },
-    { state: "empty", label: "empty queue" },
-    { state: "loading", label: "loading" },
-    { state: "error", label: "load error" },
   ],
 };
 
