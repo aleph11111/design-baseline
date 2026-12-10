@@ -63,7 +63,18 @@ const baselineSiblings = existsSync(archetypesDir)
   ? readdirSync(archetypesDir).filter((f) => f.endsWith('.baseline.md'))
   : [];
 
-if (mismatches || methodologyVersions.length || refImplEntries.length || baselineSiblings.length) {
+// The archetype kinds, a closed set. `phone-page` is the phone surface's page
+// kind (ADR-0019): its slug starts with `phone-`, and only its slug does, so a
+// phone archetype can never pass as a work-surface page or vice versa.
+const KINDS = ['page', 'component', 'dialog', 'phone-page'];
+const kindErrors = [];
+for (const a of manifest.archetypes ?? []) {
+  if (!KINDS.includes(a.kind)) kindErrors.push(`archetype "${a.slug}" has kind ${JSON.stringify(a.kind)}; want one of ${KINDS.join(', ')}`);
+  else if ((a.kind === 'phone-page') !== a.slug.startsWith('phone-'))
+    kindErrors.push(`archetype "${a.slug}": a kind "phone-page" slug starts with "phone-", and only a phone-page slug does`);
+}
+
+if (mismatches || methodologyVersions.length || refImplEntries.length || baselineSiblings.length || kindErrors.length) {
   if (mismatches) {
     console.error(`\nverify:manifest — ${mismatches} source_spec_version mismatch(es)`);
   }
@@ -73,6 +84,7 @@ if (mismatches || methodologyVersions.length || refImplEntries.length || baselin
   for (const a of refImplEntries) {
     console.error(`verify:manifest — archetype "${a.slug}" carries a "reference_impl" key; delete it, the binding is the shipped typed export (RULES.md rule 2), not a doc`);
   }
+  for (const k of kindErrors) console.error(`verify:manifest — ${k}`);
   for (const f of baselineSiblings) {
     console.error(`verify:manifest — ${join('docs/archetypes', f).replace(/\\/g, '/')} exists; the baseline reference siblings are retired (G2) — delete the file`);
   }

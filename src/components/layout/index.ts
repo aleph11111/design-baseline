@@ -38,6 +38,13 @@ export {
   type SectionNavShellProps,
 } from "./SectionNav";
 export { BottomNav, type BottomNavItem } from "./BottomNav";
+export { PhoneShell, type PhoneShellProps } from "./PhoneShell";
+export {
+  PhoneFrame,
+  type PhoneFrameProps,
+  type PhoneFrameActions,
+  type PhoneAction,
+} from "./PhoneFrame";
 export { isNavPathActive } from "./navMatch";
 export { ThemeToggle, type ThemeToggleProps, type ThemeToggleLabels } from "./ThemeToggle";
 export { SurfaceHeaderBar, type SurfaceHeaderBarProps } from "./SurfaceHeaderBar";

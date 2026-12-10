@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useSidebar } from "@/components/ui/sidebar";
 import { ARCHETYPES, findArchetype, type ArchetypeEntry } from "./registry";
 import { LAYOUT_PRIMS, findLayoutPrim, type LayoutPrim } from "./layout-demos";
+import { PhoneDevice, PhoneRoute } from "./phone-demos";
 
 // Safe lucide icons (all proven to resolve via the existing demos).
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
@@ -80,14 +81,19 @@ function toNavItem(a: ArchetypeEntry): NavItem {
 const PAGES = ARCHETYPES.filter((a) => a.kind === "page");
 const DIALOGS = ARCHETYPES.filter((a) => a.kind === "dialog");
 const COMPONENTS = ARCHETYPES.filter((a) => a.kind === "component");
+// Phone-surface pages (ADR-0019): shown at phone width inside PhoneShell.
+const PHONE_PAGES = ARCHETYPES.filter((a) => a.kind === "phone-page");
 // Anything the MANIFEST labels with a kind the shell doesn't know about gets
 // its own group instead of vanishing from the navigation.
 const OTHER = ARCHETYPES.filter(
-  (a) => a.kind !== "page" && a.kind !== "dialog" && a.kind !== "component",
+  (a) => !["page", "dialog", "component", "phone-page"].includes(a.kind),
 );
 
 const NAV_GROUPS: NavGroup[] = [
   { label: "Page archetypes", items: PAGES.map(toNavItem) },
+  ...(PHONE_PAGES.length
+    ? [{ label: "Phone archetypes", items: PHONE_PAGES.map(toNavItem) }]
+    : []),
   ...(DIALOGS.length
     ? [{ label: "Dialog archetypes", items: DIALOGS.map(toNavItem) }]
     : []),
@@ -130,6 +136,8 @@ function ArchetypePage() {
   const { slug } = useParams();
   const a = findArchetype(slug);
   if (!a) return <Navigate to="/" replace />;
+  // A phone page renders inside PhoneShell, never AppShell: show its phone route at phone width.
+  if (a.kind === "phone-page") return <PhoneDevice slug={a.slug} />;
   const Demo = a.Demo;
   return (
     // The info bar lives in the header slot (full-bleed); AppShell's <main>
@@ -265,6 +273,15 @@ export function Gallery(): React.ReactElement {
   const active = ARCHETYPES.find((a) => pathname === `/a/${a.slug}`);
   const activePrim = LAYOUT_PRIMS.find((p) => pathname === `/l/${p.slug}`);
   const title = active?.displayName ?? activePrim?.displayName ?? "design-baseline";
+
+  // The phone surface's route group: outside AppShell, like a consumer's phone routes.
+  if (pathname.startsWith("/phone/")) {
+    return (
+      <Routes>
+        <Route path="/phone/:slug" element={<PhoneRoute archetypes={ARCHETYPES} />} />
+      </Routes>
+    );
+  }
 
   return (
     <AppShell

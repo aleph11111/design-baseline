@@ -38,6 +38,7 @@ Archetypes apply to different surface kinds. Each kind has its own layer set.
 | Kind | Layer set | Examples |
 |------|-----------|----------|
 | **Page** | 12 layers (route config, page shell, header, toolbar, content wrapper, table/grid, states, data, types, mutations, mobile, permissions) | list-with-detail, settings-table, detail-view, domain-hub |
+| **Phone page** (`phone-page`) | The page layer set, on the phone surface: the archetype renders through `PhoneFrame` inside `PhoneShell` (not `PageFrame` / `AppShell`); its slug starts with `phone-`; checked at the phone device only ([ADR-0019](../adr/0019-phone-surface-two-surface-model.md)) | the `phone-*` family (phone-launcher, phone-task-form, …) |
 | **Dialog** | 15 layers (12 adapted + mode contract + footer contract + cross-context invocation) | crud-dialog |
 | **Flow** | 13 layers (invocation contract, parameter normalization, response normalization, error taxonomy, retry/idempotency, rate limiting/concurrency, auth/credentials, side-effects, caching/invalidation, queue vs sync split, cross-consumer consistency, staleness contract, observability) — **deferred:** no baseline flow archetypes yet; layers documented per-archetype when promoted | API integration flows, batch ingestion flows |
 | **Component** | 11 layers (invocation contract, state shape, selection model, keyboard/ARIA, empty/loading states, mobile affordance, theming, render-prop surface, error surface, performance contract, accessibility contract) | skeleton-loader (Sk), raw-input (I) |
@@ -94,8 +95,10 @@ entry, and the archetype appears in the gallery. Deviating from the convention
 is surfaced, not silent — a MANIFEST entry whose demo file or export is missing
 logs a `console.error` and renders a visible broken-demo card on its route and
 in the overview grid instead of vanishing from the gallery. `kind` is a
-MANIFEST field (`"page" | "dialog" | "component"`); the gallery never assigns
-it locally. Demo files not claimed by a MANIFEST entry (e.g.
+MANIFEST field (`"page" | "dialog" | "component" | "phone-page"`, a closed set
+`verify:manifest` enforces); the gallery never assigns it locally. A
+`phone-page` renders on `#/phone/<slug>` inside `PhoneShell`, shown at phone
+width on its `#/a/<slug>` route. Demo files not claimed by a MANIFEST entry (e.g.
 `section-nav-demo.tsx`, a layout demo shown under *Layout & molecules*) stay
 out of the archetype list by the join itself — there is no name-based filter.
 

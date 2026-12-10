@@ -61,7 +61,7 @@ describe("healthy join (real MANIFEST)", () => {
   it("carries kind from the MANIFEST entry — no entry is broken or unknown", () => {
     for (const a of ARCHETYPES) {
       expect(a.broken, `${a.slug} is marked broken`).toBeUndefined();
-      expect(["page", "dialog", "component"], `${a.slug} kind`).toContain(a.kind);
+      expect(["page", "dialog", "component", "phone-page"], `${a.slug} kind`).toContain(a.kind);
     }
   });
 

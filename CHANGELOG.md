@@ -2,6 +2,14 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.87.0
+
+- **Added (`design-baseline/layout`): `PhoneShell` and `PhoneFrame`, the phone surface (ADR-0019).** `PhoneShell` is a phone route group's layout: one column, the shipped `BottomNav` (kept visible at every width), all four safe-area insets, no sidebar, root `data-slot="phone-shell"`. `PhoneFrame` is the per-page frame phone archetypes render through: a sticky header (back control, title), the body, and a sticky action bar above the nav with one primary and at most one secondary action (pending spinner, inline error), plus a closed `viewport="owned"` mode with no page scroll. A page never imports `PhoneFrame` (RULES.md rule 12, amended).
+- **Added (MANIFEST): `kind: "phone-page"`**, slug `phone-*` (enforced both ways by `verify:manifest`, which now also rejects an unknown kind). The gallery renders phone pages on `#/phone/<slug>` inside `PhoneShell`; `check:viewports` checks them at the phone device only, strict (shell marker, action bar above `BottomNav`, no scroll in owned mode).
+- **Added (`BottomNav`):** optional `className`, merged last.
+- **Consumer:** none required. Phone archetypes ship in later versions.
+- **Breaking:** no.
+
 ## v0.86.5
 
 - **Fixed (`LedgerTable`, so `TransactionDocumentShell`):** the inline figure columns re-measure once a web font has loaded (on `document.fonts.ready` and each `loadingdone`). Their widths come from a canvas `measureText` in the ledger's own font, which on a cold load of an `@font-face` font measured the fallback font and left a 7-digit column a few px too narrow, so the ledger scrolled sideways at phone until a resize or data change. The listener is removed on unmount and nothing runs where `document.fonts` is absent (jsdom).

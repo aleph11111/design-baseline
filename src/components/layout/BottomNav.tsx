@@ -38,6 +38,9 @@ interface BottomNavProps {
   navLabel?: string;
   /** Accessible name for the more-trigger button. Independent of `moreLabel`. */
   moreMenuLabel?: string;
+  /** Extra classes for the nav bar (merged last). `PhoneShell` uses it to keep the
+   *  bar visible at every width and to own its height and safe-area insets. */
+  className?: string;
 }
 
 function NavCell({ children }: { children: React.ReactNode }) {
@@ -61,6 +64,7 @@ export function BottomNav({
   moreLabel: moreLabelProp,
   navLabel: navLabelProp,
   moreMenuLabel: moreMenuLabelProp,
+  className,
 }: BottomNavProps) {
   const L = useLabels();
   const moreMenuLabel = moreMenuLabelProp ?? L.openMoreMenu;
@@ -71,7 +75,7 @@ export function BottomNav({
   return (
     <nav
       aria-label={navLabel}
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-border bg-background flex"
+      className={cn("fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-border bg-background flex", className)}
     >
       {items.map((item) => (
         <NavCell key={item.path}>
