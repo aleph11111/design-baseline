@@ -40,7 +40,7 @@ describe("PhoneLauncher", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("renders header actions above the grid", () => {
+  it("renders header actions in the frame header, beside the title", () => {
     const { container } = render(
       <PhoneLauncher
         title="Home"
@@ -49,10 +49,9 @@ describe("PhoneLauncher", () => {
         headerActions={<Button aria-label="Notifications"><Bell /></Button>}
       />,
     );
-    const band = container.querySelector('[data-slot="phone-launcher-header-actions"]')!;
-    const grid = container.querySelector('[data-slot="phone-launcher-grid"]')!;
-    expect(band.contains(screen.getByRole("button", { name: "Notifications" }))).toBe(true);
-    expect(band.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const header = container.querySelector('[data-slot="phone-frame-header"]')!;
+    expect(header.contains(screen.getByRole("button", { name: "Notifications" }))).toBe(true);
+    expect(container.querySelector('[data-slot="phone-frame-body"]')!.contains(screen.getByRole("button", { name: "Notifications" }))).toBe(false);
   });
 
   it("loading, error and empty render through the shared state view, not the grid", () => {
