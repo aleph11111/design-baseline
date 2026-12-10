@@ -918,6 +918,23 @@ function PageFrameDemo() {
           {rows}
         </PageFrame>
       </Variant>
+      <Variant label="four joined-label fields — inline from xl (1280px) up; below xl (tablet, narrow laptop) all four sit behind the Filter button; checked by `npm run check:viewports`">
+        <div data-testid="four-field-band">
+          <PageFrame
+            title="Audit-Log"
+            toolbar={
+              <>
+                {["Aktion", "Benutzer", "Modul", "Status"].map((l) => (
+                  <SelectField key={l} label={l} value="all" onChange={() => {}} options={[{ value: "all", label: "Alle" }]} />
+                ))}
+              </>
+            }
+            count="12 Einträge"
+          >
+            {rows}
+          </PageFrame>
+        </div>
+      </Variant>
       <Variant label="crowded band — joined labels give way (ellipsis) before the value truncates; checked by `npm run check:joined-label` at 1440px and 430px">
         <div data-testid="crowded-band">
           <PageFrame

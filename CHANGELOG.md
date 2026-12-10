@@ -5,7 +5,7 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 ## v0.104.0
 
 - **Changed (`PageFrame` / `SettingsTableBody` toolbar band):** below the `xl` breakpoint (1280px viewport) the band renders the filter-sheet band — Filter button, summary, count, View icon — instead of inline fields, so touch tablets (1180px) and narrow laptop windows no longer overflow with 4 joined-label fields. At `xl` and wider nothing changes (inline up to `MAX_INLINE_FIELDS`, the rest in the sheet). New `useIsBelowXl` next to `useIsMobile` in `hooks/use-mobile`.
-- **Donor:** `check:viewports` gains a toolbar-band collapse case at the sweep widths (1024/1133 sheet, 1280 inline).
+- **Donor:** `check:viewports` gains a toolbar-band collapse case on the new four-field `page-frame` demo band at the tablet device and the sweep widths (sheet below 1280, four inline at 1280).
 - **Consumer:** tests that stub `matchMedia` and render a desktop band must set `window.innerWidth >= 1280` (jsdom defaults to 1024); a consumer `vi.mock` of `hooks/use-mobile` must also provide `useIsBelowXl`. A route skipped for `toolbar-band-collapse-below-xl` can be un-skipped.
 - **Breaking:** no.
 
