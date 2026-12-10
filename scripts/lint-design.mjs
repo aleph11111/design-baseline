@@ -81,6 +81,13 @@
 //                              shrink-only ratchet: a listed file is not flagged while it
 //                              violates, and is an error once it no longer violates or is no
 //                              longer a scanned page file.
+//                              `phoneSurface: [<globs>]` (optional) marks the phone surface: such a
+//                              file must import exactly one `kind: "phone-page"` shell
+//                              (`loadPhoneShells`), no `kind: "page"` shell, and never `PhoneFrame`;
+//                              a file outside it importing a phone shell is an error ("phone
+//                              archetype on a work-surface page"). With no phone-page archetype in
+//                              the MANIFEST every phone file reports no-fit. Waiver and
+//                              `grandfathered` behave as above.
 //
 // A `pattern` rule with `wholeFile: true` matches against the whole file text instead of
 // line by line, so it can see a multi-line JSX opening tag (`<PageFrame` on one line,
@@ -391,14 +398,14 @@ function findHandRolledCombobox(text) {
   return hits;
 }
 
-// The slugs of every `kind: "page"` archetype in the design-baseline MANIFEST — the shells a
-// page may render. Resolution order: the rule's `manifest` path (repo-root-relative), then the
+// The slugs of every archetype of one `kind` in the design-baseline MANIFEST (`page`: the shells a
+// page may render; `phone-page`: the phone shells). Resolution order: the rule's `manifest` path (repo-root-relative), then the
 // installed package (`node_modules/design-baseline/…`, what a consumer's vendored copy of this
 // script reads), then the MANIFEST beside this script (the donor itself, or the script run
 // from the package). The installed package wins over the script-relative one because a
 // consumer's own `docs/archetypes/MANIFEST.json` (brickshop-manager keeps local rows there)
 // is not the donor's. Returns null when no MANIFEST is found.
-function loadPageShells(root, manifestPath) {
+function loadShellSlugs(root, manifestPath, kind) {
   const candidates = manifestPath
     ? [join(root, manifestPath)]
     : [
@@ -407,8 +414,12 @@ function loadPageShells(root, manifestPath) {
       ];
   const found = candidates.find((c) => existsSync(c));
   if (!found) return null;
-  return JSON.parse(readFileSync(found, 'utf8')).archetypes.filter((a) => a.kind === 'page').map((a) => a.slug);
+  return JSON.parse(readFileSync(found, 'utf8')).archetypes.filter((a) => a.kind === kind).map((a) => a.slug);
 }
+const loadPageShells = (root, manifestPath) => loadShellSlugs(root, manifestPath, 'page');
+// The `kind: "phone-page"` slugs — the shells a `phoneSurface` file renders. Same resolution
+// order as `loadPageShells`; `[]` (not null) when none ship yet, so every phone file reports no-fit.
+const loadPhoneShells = (root, manifestPath) => loadShellSlugs(root, manifestPath, 'phone-page') ?? [];
 
 // The page-shape check (`pageShell` rule). Returns hits `{ line, col, problem }` for one page
 // file: no `kind: "page"` shell import, a direct `PageFrame` import, or a malformed
@@ -421,7 +432,10 @@ function loadPageShells(root, manifestPath) {
 // Ceiling (no parser): imports are matched by text, so a commented-out import still counts,
 // and a namespace import (`import * as L from 'design-baseline/layout'` then `<L.PageFrame>`)
 // is not seen as a PageFrame import.
-function findPageShellIssues(text, pageShells) {
+// `phoneShells` (the `kind: "phone-page"` slugs) and `isPhone` (the file matches the rule's
+// `phoneSurface` globs) add the phone-surface check: a phone file renders exactly one phone
+// shell, no page shell, never `PhoneFrame`; any other file must not import a phone shell.
+function findPageShellIssues(text, pageShells, phoneShells = [], isPhone = false) {
   const lineOf = (index) => text.slice(0, index).split('\n').length;
   const gap = /archetype-gap:[ \t]*(\S*)/.exec(text);
   if (gap) {
@@ -439,6 +453,9 @@ function findPageShellIssues(text, pageShells) {
     if (/(?:^|[\s,])AppShell\b(?!\w)/.test(m[1])) appShell = true;
     if (/(?:^|,)\s*AuthCard\b(?!\w)/.test(m[1]) && /^(?:design-baseline\/layout|@\/components\/layout\/AuthCard)$/.test(m[2])) authCard = true;
   }
+  const phoneImports = phoneShells.length
+    ? new Set([...text.matchAll(new RegExp(`from\\s*['"](?:design-baseline|@/components)/archetypes/(${phoneShells.join('|')})(?:/[^'"]*)?['"]`, 'g'))].map((m) => m[1]))
+    : new Set();
   const shell = new RegExp(`from\\s*['"](?:design-baseline|@/components)/archetypes/(?:${pageShells.join('|')})(?:/[^'"]*)?['"]`);
   // An off-app centered-card page (sign-in, not-authorized, 404) takes `AuthCard` as its shell
   // (RULES hard rule 12). Only when the page has no in-app chrome: `AuthCard` is also an admin
@@ -447,6 +464,23 @@ function findPageShellIssues(text, pageShells) {
   // `import AppShell from …` is not seen, and "off-app" is read from this file's imports alone,
   // so a page in an AppShell layout route that renders only an AuthCard wall passes. Upgrade
   // path: resolve the route's layout file if such a page turns up.
+  if (isPhone) {
+    for (const m of text.matchAll(/\bimport\s+(?!type\b)[^;]*?\{([^}]*)\}\s*from/g)) {
+      if (/(?:^|[\s,])PhoneFrame\b(?!\w)/.test(m[1])) hits.push({ line: lineOf(m.index), col: 1, problem: 'direct `PhoneFrame` import — PhoneFrame is the frame the phone shells render through, never a page\'s choice' });
+    }
+    if (shell.test(text)) hits.push({ line: 1, col: 1, problem: 'on the phone surface imports a `kind: "page"` shell — a phone-surface page renders a phone archetype only' });
+    if (!phoneShells.length) {
+      hits.push({ line: 1, col: 1, problem: 'on the phone surface has no `kind: "phone-page"` archetype to render — none ships yet (no fit)' });
+    } else if (!phoneImports.size) {
+      hits.push({ line: 1, col: 1, problem: `on the phone surface imports no \`kind: "phone-page"\` archetype shell (one of: ${phoneShells.join(', ')})` });
+    } else if (phoneImports.size > 1) {
+      hits.push({ line: 1, col: 1, problem: `on the phone surface imports ${phoneImports.size} phone shells (${[...phoneImports].join(', ')}) — exactly one` });
+    }
+    return hits;
+  }
+  if (phoneImports.size) {
+    hits.push({ line: 1, col: 1, problem: `imports a phone archetype on a work-surface page (${[...phoneImports].join(', ')}) — phone shells belong only to \`phoneSurface\` files` });
+  }
   if (!shell.test(text) && !(authCard && !appShell)) {
     hits.unshift({ line: 1, col: 1, problem: `imports no \`kind: "page"\` archetype shell (one of: ${pageShells.join(', ')})` });
   }
@@ -463,7 +497,7 @@ const FILE_CHECKS = {
     findSwallowedSlots(text, rule.swallowedSlots).map(({ slot, line, col }) => ({ line, col, message: `\`${slot}\` is destructured but never forwarded to PageFrame. ${rule.message}` })),
   toolbarTabs: toolbarCheck(),
   pageShell: (text, rule, fileRel) => {
-    const issues = findPageShellIssues(text, rule.pageShells);
+    const issues = findPageShellIssues(text, rule.pageShells, rule.phoneShells, (rule.phoneSurface ?? []).some((g) => matchesGlob(fileRel, g)));
     if ((rule.grandfathered ?? []).includes(fileRel)) {
       return issues.length ? [] : [{ line: 1, col: 1, message: `grandfathered page now renders a page shell — remove it from \`grandfathered\` (the list only shrinks). ${rule.message}` }];
     }
@@ -518,7 +552,7 @@ function staleGrandfathered(compiled, fileRels) {
 // `pageShells` (the `kind: "page"` slugs, see `loadPageShells`) is required when any rule
 // carries `pageShell: true` — without it the rule could not tell a shell import from any
 // other, so it fails to compile rather than flagging every page.
-function compileRules(rules, targets, pageShells) {
+function compileRules(rules, targets, pageShells, phoneShells = []) {
   return rules.map((rule) => {
     if (rule.pageShell && !pageShells?.length) {
       throw new CompileError(
@@ -555,6 +589,14 @@ function compileRules(rules, targets, pageShells) {
           `configured target.`,
       );
     }
+    // `phoneSurface` files are in scope even when `include` (the work-surface glob) misses them.
+    const phoneGlobs = rule.pageShell ? compileGlobs(rule, 'phoneSurface') : [];
+    if (targets && phoneGlobs.length && !phoneGlobs.some((glob) => includeReachableUnder(glob, targets))) {
+      throw new CompileError(
+        `lint:design — rule ${rule.id}: unreachable phoneSurface glob(s) ${phoneGlobs.join(', ')} — ` +
+          `no path under targets ${JSON.stringify(targets)} can match; phone pages would go unscanned.`,
+      );
+    }
     return {
       re,
       aliasSource,
@@ -562,10 +604,10 @@ function compileRules(rules, targets, pageShells) {
       severity: rule.severity === 'error' ? 'error' : 'warn',
       message: rule.message,
       checkKey,
-      check: checkKey ? (text, fileRel) => FILE_CHECKS[checkKey](text, { ...rule, pageShells }, fileRel) : null,
+      check: checkKey ? (text, fileRel) => FILE_CHECKS[checkKey](text, { ...rule, pageShells, phoneShells, phoneSurface: phoneGlobs }, fileRel) : null,
       wholeFile: Boolean(rule.wholeFile),
       grandfathered: rule.grandfathered ?? [],
-      includes,
+      includes: includes.length ? [...includes, ...phoneGlobs] : includes,
       excludes: compileGlobs(rule, 'exclude'),
     };
   });
@@ -643,10 +685,13 @@ function main() {
   const pageShells = rules.some((r) => r.pageShell)
     ? loadPageShells(root, rules.find((r) => r.pageShell).manifest)
     : null;
+  const phoneShells = rules.some((r) => r.pageShell)
+    ? loadPhoneShells(root, rules.find((r) => r.pageShell).manifest)
+    : [];
 
   let compiled;
   try {
-    compiled = compileRules(rules, targets, pageShells);
+    compiled = compileRules(rules, targets, pageShells, phoneShells);
   } catch (err) {
     console.error(err.message);
     process.exit(2);
@@ -730,4 +775,4 @@ if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === imp
   main();
 }
 
-export { compileGlobs, compileRules, scanFile, findSwallowedSlots, findToolbarTabs, findHandRolledCombobox, findBandSelectWidth, findPageShellIssues, loadPageShells, staleGrandfathered, harvestUnionAliases, includeReachableUnder, CompileError };
+export { compileGlobs, compileRules, scanFile, findSwallowedSlots, findToolbarTabs, findHandRolledCombobox, findBandSelectWidth, findPageShellIssues, loadPageShells, loadPhoneShells, staleGrandfathered, harvestUnionAliases, includeReachableUnder, CompileError };

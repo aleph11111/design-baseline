@@ -521,3 +521,19 @@ describe("swallowed PageFrame slot (`findSwallowedSlots`)", () => {
     expect(scanFile("src/components/ui/x.tsx", text, compiled)).toEqual([]);
   });
 });
+
+describe("compileRules — phoneSurface scope", () => {
+  const rule = { id: "r", pageShell: true, include: "src/app/**/page.tsx", phoneSurface: ["src/pages/Mobile*.tsx"], severity: "error", message: "m" };
+  it("scans a phoneSurface file even though `include` misses it", () => {
+    const compiled = compileRules([rule], ["src"], ["page-a"], ["phone-a"]);
+    expect(scanFile("src/pages/MobileHome.tsx", "export {};\n", compiled)).toHaveLength(1);
+    expect(scanFile("src/pages/Other.tsx", "export {};\n", compiled)).toEqual([]);
+  });
+  it("passes a phoneSurface file importing exactly one phone shell", () => {
+    const compiled = compileRules([rule], ["src"], ["page-a"], ["phone-a"]);
+    expect(scanFile("src/pages/MobileHome.tsx", 'import { X } from "design-baseline/archetypes/phone-a";\n', compiled)).toEqual([]);
+  });
+  it("rejects an unreachable phoneSurface glob", () => {
+    expect(() => compileRules([{ ...rule, include: "frontend/src/app/**/page.tsx", phoneSurface: ["src/pages/*.tsx"] }], ["frontend/src"], ["page-a"], [])).toThrow(/unreachable phoneSurface/);
+  });
+});

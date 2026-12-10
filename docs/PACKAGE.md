@@ -471,6 +471,16 @@ gate by adding one rule to its own `_adherence.json`:
   `design-baseline/archetypes/<slug>` or `@/components/archetypes/<slug>`
   (sub-paths allowed). Any `{ PageFrame }` import in a page file is an error,
   even beside a shell import.
+- **`phoneSurface`** (optional) is a list of file globs, e.g.
+  `["src/pages/Mobile*.tsx"]`, declaring the phone surface. Such a file must
+  import exactly one `kind: "phone-page"` shell (slugs read from the same
+  MANIFEST), no `kind: "page"` shell, and never `PhoneFrame` directly; each
+  violation reports separately. Any other file importing a phone shell fails
+  with "phone archetype on a work-surface page". While the MANIFEST ships no
+  phone-page archetype every `phoneSurface` file fails with the no-fit message
+  (skill `choosing-a-page-archetype`). Files matching `phoneSurface` are scanned
+  even when `include` misses them; the waiver and `grandfathered` apply
+  unchanged.
 - **Off-app pages** (sign-in, not-authorized, 404) pass with `AuthCard` as their
   shell: an `{ AuthCard }` import from `design-baseline/layout` or
   `@/components/layout/AuthCard`, with no `AppShell` import in the same file.
