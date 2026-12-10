@@ -18,7 +18,7 @@ const THREAD: PhoneThreadMessage[] = [
 ];
 
 function variantFromHash(): Variant {
-  const m = /variant=([a-z-]+)/.exec(window.location.hash);
+  const m = /(?:variant|state)=([a-z-]+)/.exec(window.location.hash);
   const v = m?.[1] as Variant | undefined;
   return v && ["empty", "send-pending", "send-error", "loading", "error"].includes(v) ? v : "thread";
 }
