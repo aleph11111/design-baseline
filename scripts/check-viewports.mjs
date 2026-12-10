@@ -1,10 +1,10 @@
-// Real-browser check of every `kind: page` archetype at the device triad
-// (desk27 / laptop14 / phone, src/testing/devices.mjs; docs/STYLE.md "The
-// device triad"), plus every page at the real laptop-window widthSweep
+// Real-browser check of every `kind: page` archetype at the devices
+// (desk27 / laptop14 / tablet / phone, src/testing/devices.mjs; docs/STYLE.md
+// "The devices"), plus every page at the real laptop-window widthSweep
 // (invariants only). Asserts layout invariants that need no image baseline, keeps
 // AppShell's wide-desk column steps (ADR-0007 amendment 2026-09-29; this
 // absorbed check-desk-width.mjs), and writes a contact sheet of every page at
-// the three devices for operator review.
+// the devices for operator review.
 // Every `kind: phone-page` archetype runs at the phone device only (ADR-0019).
 // Run: npm run check:viewports  (builds gallery-dist first, uses local Chrome).
 import fs from "node:fs";
@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHROME, serveDir, launchChrome } from "./lib/serve-gallery.mjs";
 import { devices, widthSweep, laptop14Window } from "../src/testing/devices.mjs";
-import { checkPageInvariants } from "../src/testing/invariants.mjs";
+import { checkPageInvariants as checkInvariants } from "../src/testing/invariants.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "gallery-dist");
@@ -51,6 +51,12 @@ const STEPS = [
 // contact sheet, as a warning naming its ticket; delete the entry when the
 // ticket ships so the invariant fails again.
 const KNOWN_GAPS = {};
+// Tablet-only known gaps (code → ticket slug), applied wherever the device is `tablet`: AppShell resolves
+// touch density below `md` only, so the 1180px tablet keeps 32-36px chrome and controls. Delete when fixed.
+const TABLET_GAPS = { tapTargets: "tablet-touch-fails-44pt-tap-targets" };
+// identity match: callers pass the `devices` objects themselves (a spread copy would drop the gap)
+const checkPageInvariants = (page, device, opts = {}) =>
+  checkInvariants(page, device, { ...opts, knownGaps: { ...(device === devices.tablet ? TABLET_GAPS : {}), ...opts.knownGaps } });
 // Sweep findings with a ticket, keyed `<slug>@<width>:<code>` → ticket slug.
 // Per page and width, so a sweep gap never downgrades a code at the triad.
 const SWEEP_GAPS = {};

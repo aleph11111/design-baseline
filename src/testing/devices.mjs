@@ -1,5 +1,5 @@
-// The three devices every page is tested at (operator requirement 2026-10-29;
-// docs/STYLE.md "The device triad"). One copy: the donor's check:viewports and
+// The four devices every page is tested at (operator requirement 2026-10-29,
+// tablet 2026-12-10; docs/STYLE.md "The devices"). One copy: the donor's check:viewports and
 // every consumer's playwright.config import these — never retype the numbers.
 // Zero-dependency on purpose, so a consumer's Playwright config can load it.
 
@@ -19,6 +19,14 @@ export const laptop14 = Object.freeze({
   hasTouch: false,
 });
 
+/** iPad class tablet, landscape: the desktop set plus the 44pt tap rule. */
+export const tablet = Object.freeze({
+  viewport: Object.freeze({ width: 1180, height: 820 }),
+  deviceScaleFactor: 2,
+  isMobile: false,
+  hasTouch: true,
+});
+
 /** iPhone 15 class phone. */
 export const phone = Object.freeze({
   viewport: Object.freeze({ width: 390, height: 844 }),
@@ -27,7 +35,7 @@ export const phone = Object.freeze({
   hasTouch: true,
 });
 
-export const devices = Object.freeze({ desk27, laptop14, phone });
+export const devices = Object.freeze({ desk27, laptop14, tablet, phone });
 
 // Real-window widths, checked for layout invariants only — not delivery
 // devices, no pixel baselines, not in `devices` / `playwrightProjects`.

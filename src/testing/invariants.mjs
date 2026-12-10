@@ -1,5 +1,5 @@
-// The layout invariants every page meets at the device triad (STYLE.md "The
-// device triad"), as a Playwright helper. The donor's check:viewports and every
+// The layout invariants every page meets at the devices (STYLE.md "The
+// devices"), as a Playwright helper. The donor's check:viewports and every
 // consumer's Playwright suite call this one implementation; never port it.
 // Zero-dependency: it only calls `page.evaluate`.
 //
@@ -11,8 +11,14 @@
 export const TAP_TARGET_MIN = 44;
 
 // Runs in the page. Returns one "<code>: <message>" string per breach.
-function measure({ mobile, column, fullBleed, tap, vw }) {
+function measure({ mobile, touch, column, fullBleed, tap, vw }) {
   const problems = [];
+  // Surface policy (STYLE.md "The devices"): a phone-surface route renders under
+  // PhoneShell, whose root carries this marker — no consumer declaration at runtime.
+  // At phone width a work surface gets the readable minimum (overflow, phoneNav);
+  // a phone surface gets the strict set (tap targets, toolbar, scroll cue, action bar).
+  const phoneSurface = !!document.querySelector('[data-slot="phone-shell"]');
+  const strictPhone = mobile && phoneSurface;
   // The device width, not window.innerWidth: mobile emulation grows the layout
   // viewport to fit overflowing content, so innerWidth would hide the overflow.
   const W = vw;
@@ -514,7 +520,7 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
         .map((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
       if (tops.length && Math.min(...tops.map((t) => t.bottom)) <= Math.max(...tops.map((t) => t.top)))
         problems.push("toolbarRows: desktop toolbar wraps onto more than one row");
-    } else if ([...band.querySelectorAll("[data-joined-label]")].some(visible)) {
+    } else if (strictPhone && [...band.querySelectorAll("[data-joined-label]")].some(visible)) {
       problems.push("phoneToolbar: phone toolbar shows filter fields inline instead of in the filter sheet");
     }
   }
@@ -528,7 +534,10 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
     const authCard = !!document.querySelector("[data-slot=auth-card]") && !document.querySelector(".db-content-column");
     if (!bottomNav && !trigger && !authCard) problems.push("phoneNav: phone has no navigation, neither a BottomNav nor a sidebar trigger");
     if (desktopSidebar) problems.push("phoneNav: phone shows the desktop sidebar instead of the sidebar sheet");
+  }
 
+  // The 44pt rule: every touch device on a desktop-surface route (tablet), and the phone surface on a phone.
+  if (touch && (!mobile || phoneSurface)) {
     const TARGETS = "button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=combobox],[role=menuitem]";
     const small = [];
     const stolen = [];
@@ -599,6 +608,20 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
     if (small.length) problems.push(`tapTargets: ${small.length} tap target(s) under ${tap}px: ${small.slice(0, 6).join(", ")}${small.length > 6 ? ", ..." : ""}`);
     if (stolen.length) problems.push(`tapOverlap: ${stolen.length} target(s) whose edge tap reaches a neighbour: ${stolen.slice(0, 4).join(", ")}${stolen.length > 4 ? ", ..." : ""}`);
   }
+  // The phone surface's sticky action bar (PhoneFrame slot) sits inside the viewport and above BottomNav.
+  if (strictPhone) {
+    for (const bar of document.querySelectorAll('[data-slot="phone-action-bar"]')) {
+      if (!visible(bar)) continue;
+      const r = bar.getBoundingClientRect();
+      if (r.left < -0.5 || r.right > W + 0.5 || r.bottom > window.innerHeight + 0.5)
+        problems.push(`actionBar: action bar leaves the viewport (${Math.round(r.left)}..${Math.round(r.right)} x ..${Math.round(r.bottom)}, viewport ${W}x${window.innerHeight})`);
+      for (const nav of document.querySelectorAll("nav")) {
+        if (!visible(nav) || getComputedStyle(nav).position !== "fixed") continue;
+        const n = nav.getBoundingClientRect();
+        if (r.bottom > n.top + 0.5 && r.top < n.bottom) problems.push("actionBar: action bar overlaps the BottomNav instead of sitting above it");
+      }
+    }
+  }
   // A table's label (first text) column never squeezes below ~6ch — the
   // value columns yield by scroll, not by eating the label. A figure table's
   // label is its header's first cell; an HTML table's is the first cell with
@@ -633,7 +656,7 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
   // (the same contains-dedupe as `clipped` and `nestedOverflow`), past five
   // offenders a cap stands in.
   const uncuedScrollers = [];
-  for (const el of document.body.querySelectorAll("*")) {
+  if (!mobile || phoneSurface) for (const el of document.body.querySelectorAll("*")) {
     if (el.closest("[role=dialog],pre,textarea") || !visible(el)) continue;
     const ox = getComputedStyle(el).overflowX;
     if (ox !== "auto" && ox !== "scroll") continue;
@@ -662,13 +685,13 @@ function measure({ mobile, column, fullBleed, tap, vw }) {
 }
 
 /**
- * Measures the page as it is now. `device` is a triad device (its `isMobile`
- * picks the phone checks, its `viewport.width` is the width measured against). `options.knownGaps` maps a problem code to the
+ * Measures the page as it is now. `device` is one of `devices` (its `isMobile`
+ * picks the phone checks, its `hasTouch` the tap-target check, the page's PhoneShell marker the surface, its `viewport.width` is the width measured against). `options.knownGaps` maps a problem code to the
  * ticket slug that will fix it; those problems come back in `knownGaps`, not
  * `failures`. `column` / `fullBleed` are AppShell column checks, skipped when absent.
  */
 export async function checkPageInvariants(page, device, { knownGaps = {}, column, fullBleed } = {}) {
-  const problems = await page.evaluate(measure, { mobile: !!device.isMobile, column, fullBleed, tap: TAP_TARGET_MIN, vw: device.viewport.width });
+  const problems = await page.evaluate(measure, { mobile: !!device.isMobile, touch: !!device.hasTouch, column, fullBleed, tap: TAP_TARGET_MIN, vw: device.viewport.width });
   const result = { failures: [], knownGaps: [] };
   for (const p of problems) {
     const ticket = knownGaps[p.slice(0, p.indexOf(":"))];
