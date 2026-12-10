@@ -40,11 +40,11 @@ export interface EvaluatingPage {
 export declare const TAP_TARGET_MIN: number;
 export declare function checkPageInvariants(
   page: EvaluatingPage,
-  device: Pick<Device, "isMobile" | "hasTouch" | "viewport">,
+  device: Pick<Device, "isMobile" | "viewport"> & Partial<Pick<Device, "hasTouch">>,
   options?: InvariantOptions,
 ): Promise<{ failures: string[]; knownGaps: string[] }>;
 export declare function assertPageInvariants(
   page: EvaluatingPage,
-  device: Pick<Device, "isMobile" | "hasTouch" | "viewport">,
+  device: Pick<Device, "isMobile" | "viewport"> & Partial<Pick<Device, "hasTouch">>,
   options?: InvariantOptions,
 ): Promise<string[]>;

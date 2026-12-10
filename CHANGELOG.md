@@ -7,7 +7,7 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 - **Added (`design-baseline/testing/devices`):** a fourth device, `tablet` (1180x820 @2x, `hasTouch`, not `isMobile`). `devices` and `playwrightProjects` are now `desk27`, `laptop14`, `tablet`, `phone`; the donor's `check:viewports` runs every page at tablet.
 - **Changed (`checkPageInvariants`):** phone checks no longer key on `isMobile` alone. `tapTargets`/`tapOverlap` run for every `hasTouch` device (tablet, phone). A route is a *phone surface* when its DOM contains `[data-slot="phone-shell"]`; at phone width a work-surface route (no marker) is held only to page overflow and `phoneNav`, and `tapTargets`, `tapOverlap`, `phoneToolbar` and `scrollCue` apply only to a phone-surface route. New `actionBar` code: a phone surface's `[data-slot="phone-action-bar"]` must stay inside the viewport and above the `BottomNav`. STYLE.md "The device triad" is now "The devices".
 - **Consumer:** record tablet screenshot baselines once (`playwrightProjects` now includes `tablet`); drop `tapTargets`/`phoneToolbar`/`scrollCue` known-gap entries at phone on work-surface pages if you had them only for the phone strictness; tablet tap-target failures on existing pages are new and need fixing or a ticketed known gap.
-- **Breaking:** no for the API; tablet adds a new project and tap-target findings.
+- **Breaking:** no for the API (`hasTouch` is optional on the device argument; a hand-built device without it skips the tablet tap check); tablet adds a new project and tap-target findings.
 
 ## v0.87.0
 

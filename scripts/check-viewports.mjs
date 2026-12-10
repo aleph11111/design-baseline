@@ -54,6 +54,7 @@ const KNOWN_GAPS = {};
 // Tablet-only known gaps (code → ticket slug), applied wherever the device is `tablet`: AppShell resolves
 // touch density below `md` only, so the 1180px tablet keeps 32-36px chrome and controls. Delete when fixed.
 const TABLET_GAPS = { tapTargets: "tablet-touch-density-appshell" };
+// identity match: callers pass the `devices` objects themselves (a spread copy would drop the gap)
 const checkPageInvariants = (page, device, opts = {}) =>
   checkInvariants(page, device, { ...opts, knownGaps: { ...(device === devices.tablet ? TABLET_GAPS : {}), ...opts.knownGaps } });
 // Sweep findings with a ticket, keyed `<slug>@<width>:<code>` → ticket slug.
