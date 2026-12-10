@@ -57,6 +57,7 @@ import { RowActionsMenu } from "@/components/archetypes/shared";
 import { AppHeader } from "@/components/layout/Header";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { SectionNavDemo } from "@/examples/section-nav-demo";
+import { PhoneFrameLayoutDemo } from "./phone-demos";
 
 export type LayoutPrim = {
   slug: string;
@@ -1314,6 +1315,7 @@ export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "section-nav", displayName: "SectionNavShell", Demo: SectionNavDemo },
   { slug: "app-header-phone", displayName: "AppHeader (phone width)", Demo: AppHeaderPhoneDemo },
   { slug: "control-density", displayName: "Control density (AppShell density)", Demo: ControlDensityDemo },
+  { slug: "phone-frame", displayName: "PhoneShell / PhoneFrame (phone surface)", Demo: PhoneFrameLayoutDemo },
 ];
 
 export function findLayoutPrim(slug: string | undefined): LayoutPrim | undefined {

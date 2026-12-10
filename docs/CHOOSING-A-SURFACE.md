@@ -1,7 +1,7 @@
 ---
 slug: choosing-a-surface
 kind: methodology
-version: 2.5
+version: 2.6
 status: locked
 governs: [A, B, C, J, K, D3, F2, M]
 ---
@@ -52,6 +52,29 @@ navigate to a dedicated route. The user's muscle memory, built on one, breaks on
 other. That mismatch — not the visual layer — is the "this screen is from a different map"
 feeling. This document removes the per-author choice so the whole app resolves the same
 job to the same surface every time.
+
+---
+
+## Step zero — work surface or phone surface
+
+Before either part, settle which **surface** the route group belongs to
+([ADR-0019](adr/0019-phone-surface-two-surface-model.md)). It is decided per route group,
+not per page, by the group's primary device:
+
+| Surface | Primary device | Route-group layout | Per-page frame | Page archetypes |
+|---------|----------------|--------------------|----------------|-----------------|
+| **Work surface** | desktop / laptop (a phone only has to stay readable and navigable) | `AppShell` | `PageFrame` | `kind: "page"` — every archetype in Parts 1 and 2 |
+| **Phone surface** | phone (one column, bottom nav, back header, pinned action bar) | `PhoneShell` | `PhoneFrame` | `kind: "phone-page"` — the `phone-*` family |
+
+A phone surface is for jobs done standing up or on the move: scan or look up an item, run a
+short task form, triage a queue, read a status or a document. A job that needs tables, side
+panels or many columns stays on the work surface even when someone opens it on a phone. The
+phone family maps a job to a shape the same way Part 2 does — `phone-launcher` (home tiles),
+`phone-lookup-list` (search by typing), `phone-detail-stack` (read one record),
+`phone-task-form` (one short form), `phone-kpi-summary` (numbers at a glance),
+`phone-thread` (messages), `phone-decision-queue` (one card at a time),
+`phone-document-view` (documents and PDFs). Each phone page renders exactly one of them
+(`docs/RULES.md` rule 12); no page imports `PhoneFrame`.
 
 ---
 
@@ -276,6 +299,10 @@ Template:
 ---
 
 ## Revision log
+
+- **2.6** (2026-12-10) — Step zero: the work surface / phone surface split
+  (ADR-0019). A route group picks `AppShell` or `PhoneShell` by its primary
+  device; a phone page picks one `phone-*` archetype.
 
 - **2.5** (2026-11-09) — Part 2 adds **transaction-document (Td)**: a sales
   order, offer or purchase order — five typed slots, one home per fact, the

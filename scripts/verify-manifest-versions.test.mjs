@@ -28,6 +28,7 @@ function fixture(manifest, docs = {}) {
 
 const promoted = (extra = {}) => ({
   slug: "alpha",
+  kind: "page",
   promoted_from: "some-project",
   source_spec_version: "1.0",
   ...extra,
@@ -61,7 +62,7 @@ describe("verify-manifest-versions", () => {
   });
 
   it("skip: entry without promoted_from needs no frontmatter field (doc may be absent)", () => {
-    const dir = fixture({ archetypes: [{ slug: "report" }] });
+    const dir = fixture({ archetypes: [{ slug: "report", kind: "page" }] });
     expect(run(dir).status).toBe(0);
   });
 
@@ -105,5 +106,34 @@ describe("verify-manifest-versions", () => {
     const { status, stderr } = run(dir);
     expect(status).toBe(1);
     expect(stderr).toContain("docs/archetypes/alpha.baseline.md exists");
+  });
+
+  describe("guard 5: archetype kind", () => {
+    const phone = (extra = {}) => promoted({ slug: "phone-launcher", kind: "phone-page", ...extra });
+    const phoneDoc = { "phone-launcher.md": spec("source_spec_version: 1.0") };
+
+    it("a phone-page fixture entry with a phone- slug passes", () => {
+      const dir = fixture({ archetypes: [promoted(), phone()] }, { "alpha.md": spec("source_spec_version: 1.0"), ...phoneDoc });
+      expect(run(dir).status).toBe(0);
+    });
+
+    it("an unknown kind fails", () => {
+      const dir = fixture({ archetypes: [promoted({ kind: "screen" })] }, { "alpha.md": spec("source_spec_version: 1.0") });
+      const { status, stderr } = run(dir);
+      expect(status).toBe(1);
+      expect(stderr).toContain('archetype "alpha" has kind "screen"');
+    });
+
+    it("a phone-page without the phone- prefix fails", () => {
+      const dir = fixture({ archetypes: [promoted({ kind: "phone-page" })] }, { "alpha.md": spec("source_spec_version: 1.0") });
+      const { status, stderr } = run(dir);
+      expect(status).toBe(1);
+      expect(stderr).toContain('archetype "alpha": a kind "phone-page" slug starts with "phone-"');
+    });
+
+    it("a phone- slug on a work-surface kind fails", () => {
+      const dir = fixture({ archetypes: [phone({ kind: "page" })] }, phoneDoc);
+      expect(run(dir).status).toBe(1);
+    });
   });
 });
