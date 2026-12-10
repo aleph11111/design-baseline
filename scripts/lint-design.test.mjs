@@ -1478,7 +1478,7 @@ describe("the `hand-rolled-combobox` rule — a searchable picker routes through
 });
 
 describe("the `pageShell` rule — a page renders one kind:page archetype shell, never PageFrame alone", async () => {
-  const { compileRules, scanFile, loadPageShells, staleGrandfathered } = await import("./lint-design.mjs");
+  const { compileRules, scanFile, loadPageShells, loadPhoneShells, staleGrandfathered } = await import("./lint-design.mjs");
   const shells = loadPageShells(root);
   const rule = { id: "page-requires-archetype-shell", pageShell: true, include: "src/app/**/page.tsx", severity: "error", message: "RULES.md hard rule 13." };
   const compiled = compileRules([{ ...rule, grandfathered: ["src/app/legacy/page.tsx"] }], ["src"], shells);
@@ -1547,6 +1547,36 @@ describe("the `pageShell` rule — a page renders one kind:page archetype shell,
     const fixed = scan(pkgShell, "src/app/legacy/page.tsx");
     expect(fixed).toHaveLength(1);
     expect(fixed[0].message).toContain("remove it from `grandfathered`");
+  });
+
+  describe("phoneSurface", () => {
+    const phone = ["phone-launcher", "phone-thread"];
+    const pr = { ...rule, include: "src/app/**/page.tsx", phoneSurface: ["src/phone/**/*.tsx"] };
+    const pc = compileRules([pr], ["src"], shells, phone);
+    const ps = (src, file = "src/phone/a.tsx") => scanFile(file, src, pc);
+    const ph = (n) => `import { X } from "design-baseline/archetypes/${n}";\n`;
+    it("passes exactly one phone shell", () => expect(ps(ph("phone-launcher"))).toEqual([]));
+    it("fails no phone shell", () => expect(ps('import { Card } from "x";\n')).toHaveLength(1));
+    it("fails a kind:page shell", () => expect(ps(ph("phone-launcher") + pkgShell)[0].message).toContain("imports a `kind: \"page\"` shell"));
+    it("fails two phone shells", () => expect(ps(ph("phone-launcher") + ph("phone-thread"))[0].message).toContain("exactly one"));
+    it("fails a direct PhoneFrame import", () => {
+      const hits = ps(ph("phone-launcher") + 'import { PhoneFrame } from "design-baseline/layout";\n');
+      expect(hits).toHaveLength(1);
+      expect(hits[0].message).toContain("PhoneFrame");
+    });
+    it("fails a phone shell on a work-surface page", () =>
+      expect(ps(ph("phone-launcher") + pkgShell, "src/app/x/page.tsx")[0].message).toContain("phone archetype on a work-surface page"));
+    it("reports no-fit with an empty phone-page list", () => {
+      const hits = scanFile("src/phone/a.tsx", ph("phone-launcher"), compileRules([pr], ["src"], shells, []));
+      expect(hits).toHaveLength(1);
+      expect(hits[0].message).toContain("choosing-a-page-archetype");
+      expect(hits[0].message).toContain("no fit");
+    });
+    it("loadPhoneShells reads kind:phone-page slugs from a fixture MANIFEST", () => {
+      const dir = mkdtempSync(join(tmpdir(), "phone-"));
+      writeFileSync(join(dir, "m.json"), JSON.stringify({ archetypes: [{ slug: "a", kind: "page" }, { slug: "phone-x", kind: "phone-page" }] }));
+      expect(loadPhoneShells(dir, "m.json")).toEqual(["phone-x"]);
+    });
   });
 
   it("flags a file removed from the grandfather list again", () => {
