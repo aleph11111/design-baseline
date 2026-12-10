@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.89.0
+
+- **Added (`design-baseline/archetypes/phone-detail-stack`): `PhoneDetailStackShell`, the first `kind: "phone-page"` archetype (Pd).** A read-only record on the phone surface: a stack of cards (title, status chip keyed to the shared workflow tone, label/value facts) through `PhoneFrame`, with an optional single primary action pinned above `BottomNav` (pending on the button, error inline above the bar). Loading, empty and error render through the shared state view; the action bar shows only once the record has loaded. Contract: `docs/archetypes/phone-detail-stack.md`.
+- **Gallery/tests:** the gallery sidebar gains a "Phone archetypes" group; `tests/screenshots.spec.mjs` baselines `phone-page` archetypes at the phone device on `#/phone/<slug>`.
+- **Consumer:** none required. A phone-surface page can now render this shell (RULES.md rule 12).
+- **Breaking:** no.
+
 ## v0.88.0
 
 - **Added (`design-baseline/testing/devices`):** a fourth device, `tablet` (1180x820 @2x, `hasTouch`, not `isMobile`). `devices` and `playwrightProjects` are now `desk27`, `laptop14`, `tablet`, `phone`; the donor's `check:viewports` runs every page at tablet.
