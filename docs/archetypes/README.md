@@ -98,7 +98,11 @@ in the overview grid instead of vanishing from the gallery. `kind` is a
 MANIFEST field (`"page" | "dialog" | "component" | "phone-page"`, a closed set
 `verify:manifest` enforces); the gallery never assigns it locally. A
 `phone-page` renders on `#/phone/<slug>` inside `PhoneShell`, shown at phone
-width on its `#/a/<slug>` route. Demo files not claimed by a MANIFEST entry (e.g.
+width on its `#/a/<slug>` route, one device per state: default plus the
+standard phone-demo state vocabulary `?state=loading|empty|error` (an
+archetype-specific extra such as `no-action` stays additive). A demo that
+ignores `?state=` renders its default, so a missing state shows up in review;
+`check:viewports` sweeps every phone-page archetype at each standard state. Demo files not claimed by a MANIFEST entry (e.g.
 `section-nav-demo.tsx`, a layout demo shown under *Layout & molecules*) stay
 out of the archetype list by the join itself — there is no name-based filter.
 
