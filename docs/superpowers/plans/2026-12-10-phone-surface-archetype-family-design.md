@@ -46,7 +46,7 @@ A full-viewport archetype (the decision queue) renders `PhoneFrame` in a mode th
 Places that read `kind === "page"` and must learn the new kind:
 
 - `scripts/check-viewports.mjs:20` — iterates page archetypes; gains a second loop over `phone-page` entries at the `phone` device only, strict.
-- `scripts/lint-design.mjs:410` (`loadPageShells`) — gains `loadPhoneShells`.
+- `scripts/lint-design.mjs:401` (`loadPageShells`) — gains `loadPhoneShells`.
 - `gallery/registry.ts` — renders each phone demo inside `PhoneShell` at phone width.
 - `docs/RULES.md` hard rule 12 — amended: a work-surface page renders exactly one `kind: "page"` shell; a phone-surface page renders exactly one `kind: "phone-page"` shell.
 - `docs/TAXONOMY.md` and `docs/CHOOSING-A-SURFACE.md`, plus the `choosing-a-page-archetype` skill's archetype list (in the dashboard repo): name the phone family and the work/phone split.
