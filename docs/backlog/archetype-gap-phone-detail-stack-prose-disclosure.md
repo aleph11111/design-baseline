@@ -2,6 +2,7 @@
 area: archetypes
 opened: 2026-12-10
 status: ready
+depends_on: [archetype-gap-phone-grouped-collapsible-list]
 value: normal
 conventional_hours: 8
 conventional_hours_by: agent
@@ -40,6 +41,8 @@ The user's framing is the cut: extend `phone-detail-stack` with prose/children c
 - Existing facts-only usages of `phone-detail-stack` are unchanged.
 
 ## Related
+
+- [[archetype-gap-phone-grouped-collapsible-list]] — must ship first: it adds collapsible cards to the same `phone-detail-stack` export; build the disclosure on that collapsible card instead of a second collapse mechanism
 
 - [[phone-surface-detail-stack]]
 - [[phone-surface-document-view]]
