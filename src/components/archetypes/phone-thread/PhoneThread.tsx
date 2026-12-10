@@ -12,7 +12,7 @@ export type PhoneThreadMessage = {
   id: string;
   /** The person's own message: renders on the end side; otherwise on the start side. */
   own?: boolean;
-  /** Sender name, shown above an `"other"` message. */
+  /** Sender name, shown above a message that is not `own`. */
   author?: string;
   body: React.ReactNode;
   /** Preformatted time ("09:41", "Yesterday"); the consumer formats. */
@@ -108,6 +108,7 @@ export function PhoneThread({
         ),
       }}
     >
+      {/* Empty on purpose: the composer field and the send button live in the action bar, so they join this form by id. */}
       <form
         id={formId}
         onSubmit={(e) => {

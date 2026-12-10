@@ -3,7 +3,7 @@ key: Pt
 slug: phone-thread
 kind: phone-page
 version: 1.0
-promoted_from: behandlungskompass /portal/nachrichten; controlling-app plan comments (decided, later)
+promoted_from: see the MANIFEST entry
 promoted_at: 2026-12-10
 source_spec_version: 1.0
 status: locked
@@ -19,7 +19,7 @@ A **chronological message thread** on the phone surface: messages run oldest to 
 
 - **Header** — the thread title and an optional back control.
 - **Message list** — messages ordered oldest to newest; the newest sits at the bottom and the page opens scrolled to it. Each message has a side (own or other), a body, an optional sender name and an optional time. A message of the person's own can be *pending* (still sending) or *failed* (not sent, with a retry control).
-- **Composer** — a text field pinned in the action bar with one send action. It stays visible in every state.
+- **Composer** — a text field pinned in the action bar with one send action. It stays visible in every state. The return key adds a line; only the send action sends.
 - **Send feedback** — while a send is in flight the send action shows pending and the field stays; a failed send shows its error inline above the field. The bar never disappears.
 - **States** — loading, empty and error of the thread itself render through the shared state view.
 
