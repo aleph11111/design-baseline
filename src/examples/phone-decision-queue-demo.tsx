@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import { PhoneDecisionQueueShell, type QueueDecision } from "@/components/archetypes/phone-decision-queue";
 
 /**
@@ -71,6 +72,7 @@ export function PhoneDecisionQueueDemo(): React.ReactElement {
       loading={state === "loading"}
       error={state === "error" ? new Error("Could not load the queue.") : undefined}
       onRetry={() => {}}
+      emptyAction={<Button variant="outline" onClick={() => {}}>Check for new items</Button>}
       renderCard={(s) => (
         <div className="space-y-2">
           <h2 className="text-xl font-semibold">{s.name}</h2>

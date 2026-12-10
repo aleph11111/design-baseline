@@ -28,7 +28,7 @@ A phone page where **one card fills the viewport and the operator decides it** b
 4. **Undo.** Present only while the consumer holds a decision that can be taken back; it restores the last decided item as the active card. A failed undo shows its error inline above the action bar, like a failed decision.
 5. **Async decision.** A decision is awaited. While it runs, its control shows pending and every other control is blocked; the card stays. If it fails, the error shows inline above the action bar, the card stays in place, and every decision remains available. The action bar never disappears on error.
 6. **Empty queue.** When the last card is decided, the page shows a done state in place of the card and the action bar.
-7. **Load states.** Loading and a load failure of the queue are owned by the route and rendered through the shared loading/empty/error state role; the failure offers a retry.
+7. **Load states.** Loading and a load failure of the queue are owned by the route and rendered through the shared loading/empty/error state role; the failure offers a retry. An exhausted queue shows the empty state, which takes an optional single next-step action (`emptyAction`).
 
 ## Invariants
 

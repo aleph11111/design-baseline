@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.103.0
+
+- **Added (`phone-decision-queue`):** optional `emptyAction?: React.ReactNode` on `PhoneDecisionQueueShell`, the exhausted-queue state's single next-step action (passed to the empty `StateView`'s `action`). Ignored while loading, on error, or while cards remain; omitted renders as before.
+- **Consumer:** opt-in, e.g. a "Check for new items" button once the queue is empty.
+- **Breaking:** no.
+
 ## v0.102.0
 
 - **Changed (`ui/sidebar` under touch density):** the collapsed icon rail keeps 44pt: `SidebarMenuButton` (every size) lifts from `!size-8` to `!size-11`, and `--sidebar-width-icon` widens from `3rem` to `4rem` so the buttons fit. Non-touch rails stay 32px / `3rem`. The `SidebarGroupLabel` is now `hidden` in the icon rail (was `-mt-8 opacity-0`, which overlapped the first row and stayed tabbable).
