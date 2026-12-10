@@ -514,7 +514,9 @@ function measure({ mobile, touch, column, fullBleed, tap, vw }) {
 
   const bands = [...document.querySelectorAll("[data-toolbar-band],[data-slot=settings-table-band]")].filter(visible);
   for (const band of bands) {
-    if (!mobile) {
+    // A collapsed band (filter-sheet band below `xl`) stacks its view switch and
+    // shell actions on purpose; the sheet band never wraps its filters.
+    if (!mobile && !band.querySelector("[data-band-collapsed]")) {
       const tops = [...band.querySelectorAll("button,input,select,[role=combobox],[role=radiogroup]")]
         .filter(visible)
         .map((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });

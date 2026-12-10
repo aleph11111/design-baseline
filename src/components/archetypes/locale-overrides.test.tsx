@@ -14,7 +14,7 @@ import { CrudDialogBody } from "./crud-dialog";
 
 // The list shell's detail renders as a Sheet on mobile only — force that path
 // so its close button (and so its label) is in the tree.
-vi.mock("../../hooks/use-mobile", () => ({ useIsMobile: () => true }));
+vi.mock("../../hooks/use-mobile", () => ({ useIsMobile: () => true, useIsBelowXl: () => true }));
 
 // Every string a package component renders on its own is an English default a
 // non-English consumer can override per call site. One case per seam, so a

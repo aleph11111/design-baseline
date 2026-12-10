@@ -33,6 +33,7 @@ export default defineConfig({
     // MANIFEST-join the gallery surface depends on. It renders via
     // react-dom/server, so the jsdom default environment is fine with it.)
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "gallery/**/*.test.tsx", "scripts/**/*.test.mjs"],
     // Vitest's 5s default is not enough here. The donor runs several parallel
     // `/feat` worktrees on one machine, and this suite's cost is jsdom setup

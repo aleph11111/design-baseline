@@ -37,7 +37,7 @@ const fullFrameShells: true[] = [
 ];
 void fullFrameShells;
 
-vi.mock("../../hooks/use-mobile", () => ({ useIsMobile: () => true }));
+vi.mock("../../hooks/use-mobile", () => ({ useIsMobile: () => true, useIsBelowXl: () => true }));
 afterEach(cleanup);
 
 type Row = { id: string; name: string };
