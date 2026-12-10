@@ -534,6 +534,6 @@ describe("compileRules — phoneSurface scope", () => {
     expect(scanFile("src/pages/MobileHome.tsx", 'import { X } from "design-baseline/archetypes/phone-a";\n', compiled)).toEqual([]);
   });
   it("rejects an unreachable phoneSurface glob", () => {
-    expect(() => compileRules([{ ...rule, phoneSurface: ["src/pages/*.tsx"] }], ["frontend/src"], ["page-a"], [])).toThrow(CompileError);
+    expect(() => compileRules([{ ...rule, include: "frontend/src/app/**/page.tsx", phoneSurface: ["src/pages/*.tsx"] }], ["frontend/src"], ["page-a"], [])).toThrow(/unreachable phoneSurface/);
   });
 });
