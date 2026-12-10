@@ -109,7 +109,7 @@ function StatusCard({ card }: { card: PhoneStatusCard }) {
       {actions.length > 0 && (
         <div data-slot="phone-status-actions" className="mt-4 flex gap-2">
           {actions.map((a, i) => (
-            <CardAction key={a.label} action={a} variant={i === actions.length - 1 ? "default" : "outline"} />
+            <CardAction key={i} action={a} variant={i === actions.length - 1 ? "default" : "outline"} />
           ))}
         </div>
       )}
