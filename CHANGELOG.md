@@ -6,6 +6,7 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 
 - **Added (`design-baseline/archetypes/phone-thread`, MANIFEST `kind: "phone-page"`): `PhoneThread`**, a chronological message thread for the phone surface (ADR-0019). Messages run oldest to newest with the newest at the bottom (the page opens scrolled to it), the composer is pinned in the action bar, a send in flight shows pending and a failed send shows its error inline above the field (the bar never disappears), and loading, empty and error render through the shared state view. A message of the person's own can be `pending` or `failed` (with `onRetry`). Contract: `docs/archetypes/phone-thread.md`; gallery demo `#/phone/phone-thread` (hash variants `empty`, `send-pending`, `send-error`, `loading`, `error`).
 - **Added (`PhoneFrame`):** optional `actions.lead`, content pinned in the action bar above the buttons (the thread's composer field).
+- **Gallery/tests (donor-dev only):** the gallery sidebar's "Phone archetypes" group gains "Phone thread". That moves the sidebar on every screenshot that shows it in full, by more than the screenshot tolerance (`maxDiffPixelRatio: 0.001`), so the affected `desk27` baselines are re-recorded (CI's `screenshots` job failed 19 desk27 tests with the old ones); no page body renders differently. New phone baseline `tests/screenshots/phone/phone-thread.png`.
 - **Consumer:** none required; additive.
 - **Breaking:** no.
 
