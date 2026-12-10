@@ -2,7 +2,7 @@
 area: archetypes
 opened: '2026-12-10'
 status: ready
-blocked_on_branch: feat/phone-surface-document-view
+needs_human: real Android Chrome + real iPhone Safari (an agent has no physical phones)
 value: normal
 conventional_hours: 3
 conventional_hours_by: agent
@@ -19,7 +19,7 @@ gate:
 
 `src/components/archetypes/phone-document-view/PhoneDocumentView.tsx:117` (on the unmerged branch `feat/phone-surface-document-view`, ticket [[phone-surface-document-view]]) renders the open document through `<object type="application/pdf">` with an "Open PDF" link as fallback. The role is an inline PDF view on the phone surface, but mobile browsers handle embedded PDFs unevenly: mobile Chrome on Android may skip the embed and show only the fallback link, and iOS Safari may render only the first page. If that holds, the archetype's "inline PDF view" role is weaker on phones than the demo suggests. This is unverified so far: nobody has opened the demo on a real device. The original ticket chose native rendering to add no dependency (its Acceptance), so any renderer fix has to stay behind an optional prop and must not become a default dependency.
 
-The ticket waits on the branch because the file is absent from `origin/main` until it merges.
+The archetype has since merged (#959, v0.92.0): `PhoneDocumentView.tsx` is on `origin/main` and still uses native `<object>`; this check is still open. An agent session cannot do it, so it waits for a human with the two devices; the human reports device/OS/browser/page counts/screenshots and the session writes the PR description (and the follow-up ticket if a device shows only the fallback or first page).
 
 ## What to do
 
