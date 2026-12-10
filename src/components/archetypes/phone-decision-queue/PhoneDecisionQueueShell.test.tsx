@@ -104,6 +104,20 @@ describe("PhoneDecisionQueueShell", () => {
     expect(document.querySelector('[data-slot="phone-frame-action-bar"]')).toBeNull();
   });
 
+  it("renders emptyAction in the empty state only", () => {
+    setup({ items: [], emptyAction: <Button>Check again</Button> });
+    expect(screen.getByText("Check again")).toBeTruthy();
+    cleanup();
+    setup({ items: [] });
+    expect(screen.queryByText("Check again")).toBeNull();
+    cleanup();
+    setup({ items: [], loading: true, emptyAction: <Button>Check again</Button> });
+    expect(screen.queryByText("Check again")).toBeNull();
+    cleanup();
+    setup({ emptyAction: <Button>Check again</Button> });
+    expect(screen.queryByText("Check again")).toBeNull();
+  });
+
   it("renders loading and error through the shared state view", () => {
     setup({ error: new Error("boom"), onRetry: () => {} });
     expect(screen.getByText("boom")).toBeTruthy();

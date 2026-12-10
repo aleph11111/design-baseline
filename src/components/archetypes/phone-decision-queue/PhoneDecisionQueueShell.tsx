@@ -58,6 +58,8 @@ export interface PhoneDecisionQueueShellProps<T> {
   /** A load failure; any value (an Error, a message) puts the page in its error state. */
   error?: unknown;
   onRetry?: () => void;
+  /** The exhausted-queue state's single next-step action (e.g. "Check for new items"). Ignored while loading, on error, or while cards remain. */
+  emptyAction?: React.ReactNode;
   back?: { onBack: () => void; label?: string };
   labels?: Partial<QueueLabels>;
 }
@@ -93,6 +95,7 @@ export function PhoneDecisionQueueShell<T>({
   loading,
   error,
   onRetry,
+  emptyAction,
   back,
   labels,
 }: PhoneDecisionQueueShellProps<T>): React.ReactElement {
@@ -195,7 +198,7 @@ export function PhoneDecisionQueueShell<T>({
   if (status) {
     body = <StateView variant={status} error={error} onRetry={onRetry} />;
   } else if (item === undefined) {
-    body = <StateView variant="empty" title={L.done} />;
+    body = <StateView variant="empty" title={L.done} action={emptyAction} />;
   } else {
     body = (
       <div className="flex h-full min-h-0 flex-col gap-3">
