@@ -73,7 +73,7 @@ phone family maps a job to a shape the same way Part 2 does — `phone-launcher`
 `phone-lookup-list` (search by typing), `phone-detail-stack` (read one record),
 `phone-task-form` (one short form), `phone-kpi-summary` (numbers at a glance),
 `phone-thread` (messages), `phone-decision-queue` (one card at a time),
-`phone-document-view` (documents and PDFs). Each phone page renders exactly one of them
+`phone-document-view` (documents and PDFs), `phone-status-overview` (where a case stands, with next steps). Each phone page renders exactly one of them
 (`docs/RULES.md` rule 12); no page imports `PhoneFrame`.
 
 ---

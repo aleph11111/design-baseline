@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.107.0
+
+- **Added (`design-baseline/archetypes/phone-status-overview`, MANIFEST `kind: "phone-page"`, key `Ps`): `PhoneStatusOverviewShell`**, a read-only phone status screen (ADR-0019): an optional progress header (value plus current-phase label, which is also the bar's accessible value text) over an ordered stack of cards. A card has an optional title, a `note` clamped to three lines, a free body (`children`) and zero to two `actions`; an `accent: true` card is the decision card, with a required title and exactly one `action` (both enforced by the types). `headerActions` passes to `PhoneFrame`'s sticky header. No bottom action bar; loading, empty and error render through the shared state view. Contract: `docs/archetypes/phone-status-overview.md`; gallery demo `#/phone/phone-status-overview` (hash variants `loading`, `empty`, `error`).
+- **Baselines:** new `tests/screenshots/phone/phone-status-overview.png`. The 19 `desk27` baselines change only in the gallery sidebar strip (x16–187, y1140–1439), which gains the "Phone status overview" entry. `detail-overview` and `transaction-document` keep trunk's content area: their stale version badges (`v4.9` vs the rendered `v4.10`, 225/162 px, under the 0.1% tolerance) are a pre-existing trunk drift, not part of this change.
+- **Consumer:** none required; a phone status/portal home renders `PhoneStatusOverviewShell` instead of waiting on the gap.
+- **Breaking:** no.
+
 ## v0.106.0
 
 - **Donor (tests):** `tests/screenshots.spec.mjs` carries one `kind: "phone-page"` loop (phone device only, `#/phone/<slug>`) instead of two that wrote the same `<slug>.png`; baselines for all eight phone archetypes already exist and are unchanged. A new `phone-page` MANIFEST entry is picked up with no spec edit. Alternative considered: close the ticket as subsumed — the dedupe was the only remaining work.

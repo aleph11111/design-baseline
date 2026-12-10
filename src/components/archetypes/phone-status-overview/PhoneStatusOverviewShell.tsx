@@ -1,0 +1,167 @@
+"use client";
+import * as React from "react";
+import { PhoneFrame, type PhoneAction, type PhoneFrameProps } from "../../layout/PhoneFrame";
+import { Button } from "../../ui/button";
+import { Progress } from "../../ui/progress";
+import { cn } from "../../../lib/utils";
+import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
+import { resolveListState } from "../shared/resolveListState";
+
+/** Where the case stands: a 0–100 value plus the current phase, read as one line. */
+export type PhoneStatusProgress = {
+  /** Percent complete, 0–100. */
+  value: number;
+  /** The current phase ("Phase 3 of 5: treatment"); also the bar's accessible value text. */
+  label: string;
+  /** Optional context line under the bar ("Next phase from March"). */
+  hint?: React.ReactNode;
+};
+
+type PhoneStatusCardBase = {
+  /** Stable key. */
+  id: string;
+  title?: React.ReactNode;
+  /** Short prose, clamped to three lines so a long note never pushes the actions out of view. */
+  note?: React.ReactNode;
+  /** Free body under the note (a compact chart, a small diagram). Must fit the phone column. */
+  children?: React.ReactNode;
+};
+
+/** A plain status card: zero, one or two actions (details, reschedule). */
+export type PhoneStatusInfoCard = PhoneStatusCardBase & {
+  accent?: false;
+  actions?: readonly [PhoneAction] | readonly [PhoneAction, PhoneAction];
+};
+
+/** The accented decision card: it asks one real question and carries exactly one CTA. */
+export type PhoneStatusDecisionCard = PhoneStatusCardBase & {
+  accent: true;
+  title: React.ReactNode;
+  action: PhoneAction;
+};
+
+export type PhoneStatusCard = PhoneStatusInfoCard | PhoneStatusDecisionCard;
+
+export type PhoneStatusOverviewShellProps = {
+  /** The screen's title, in the sticky header. */
+  title: PhoneFrameProps["title"];
+  back?: PhoneFrameProps["back"];
+  /** Icon buttons right of the title (switch person, sign out); they stay pinned while the cards scroll. */
+  headerActions?: PhoneFrameProps["headerActions"];
+  /** Optional progress header above the cards. */
+  progress?: PhoneStatusProgress;
+  /** The cards, top to bottom. No cards and no progress renders the empty state. */
+  cards: PhoneStatusCard[];
+  isLoading?: boolean;
+  /** Load error: the shared error state. */
+  error?: unknown;
+  onRetry?: () => void;
+  /** Empty-state text. Default: the labels preset's empty line. */
+  emptyMessage?: string;
+  /** Overrides for the state-plane copy. */
+  labels?: ListStateLabels;
+};
+
+function CardAction({ action, variant }: { action: PhoneAction; variant: "default" | "outline" }) {
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      size="lg"
+      className="min-w-0 flex-1 px-4"
+      onClick={action.onClick}
+      disabled={action.disabled || action.pending}
+      aria-busy={action.pending || undefined}
+    >
+      <span className="truncate">{action.label}</span>
+    </Button>
+  );
+}
+
+function StatusCard({ card }: { card: PhoneStatusCard }) {
+  const headingId = React.useId();
+  const actions = card.accent ? [card.action] : (card.actions ?? []);
+  return (
+    <section
+      data-slot="phone-status-card"
+      data-accent={card.accent || undefined}
+      aria-labelledby={card.title != null ? headingId : undefined}
+      className={cn(
+        "rounded-lg border p-4 text-card-foreground",
+        card.accent ? "border-primary/40 bg-primary/5" : "border-border bg-card",
+      )}
+    >
+      {card.title != null && (
+        <h2 id={headingId} className="min-w-0 break-words text-base font-semibold">
+          {card.title}
+        </h2>
+      )}
+      {card.note != null && (
+        <p data-slot="phone-status-note" className={cn("line-clamp-3 break-words text-sm text-muted-foreground", card.title != null && "mt-1")}>
+          {card.note}
+        </p>
+      )}
+      {card.children != null && (
+        <div data-slot="phone-status-body" className="mt-3 min-w-0 overflow-hidden">
+          {card.children}
+        </div>
+      )}
+      {actions.length > 0 && (
+        <div data-slot="phone-status-actions" className="mt-4 flex gap-2">
+          {actions.map((a, i) => (
+            <CardAction key={i} action={a} variant={i === actions.length - 1 ? "default" : "outline"} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * phone-status-overview — a read-only status screen on the phone surface: an
+ * optional progress header (value + current phase) over an ordered stack of
+ * cards, each with an optional title, a clamped note, a free body and its own
+ * actions; one accented decision card carries exactly one CTA. No bottom action
+ * bar. Renders through `PhoneFrame` inside `PhoneShell` (ADR-0019).
+ */
+export function PhoneStatusOverviewShell({
+  title,
+  back,
+  headerActions,
+  progress,
+  cards,
+  isLoading,
+  error,
+  onRetry,
+  emptyMessage,
+  labels,
+}: PhoneStatusOverviewShellProps): React.ReactElement {
+  const phase = resolveListState({ isLoading, error, isEmpty: cards.length === 0 && !progress });
+  return (
+    <PhoneFrame title={title} back={back} headerActions={headerActions}>
+      {phase === "content" ? (
+        <div data-slot="phone-status-overview" className="flex flex-col gap-3">
+          {progress && (
+            <div data-slot="phone-status-progress" className="space-y-2">
+              <p className="text-sm font-medium">{progress.label}</p>
+              <Progress
+                value={Math.min(100, Math.max(0, progress.value))}
+                aria-label={progress.label}
+                aria-valuetext={progress.label}
+                className="h-2"
+              />
+              {progress.hint != null && <p className="text-xs text-muted-foreground">{progress.hint}</p>}
+            </div>
+          )}
+          {cards.map((c) => (
+            <StatusCard key={c.id} card={c} />
+          ))}
+        </div>
+      ) : (
+        <ListStateView phase={phase} error={error} onRetry={onRetry} emptyMessage={emptyMessage} labels={labels} />
+      )}
+    </PhoneFrame>
+  );
+}
+
+PhoneStatusOverviewShell.displayName = "PhoneStatusOverviewShell";

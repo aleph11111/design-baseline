@@ -777,6 +777,25 @@ for (const slug of PHONE_PAGES) {
       await page.waitForSelector('[data-slot="phone-shell"] h1');
       await page.waitForTimeout(300);
     }
+    if (slug === "phone-status-overview") {
+      // Every card action and header action is a >= 44px target; the demo's long note clamps (its text overflows the
+      // clamped box) with its card's actions still rendered under it; the stack is taller than the viewport, and the
+      // header actions stay in view at the end of the scroll.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const targets = await page.$$eval('[data-slot="phone-status-actions"] button, [data-slot="phone-frame-header-actions"] button', (bs) =>
+        bs.map((b) => { const r = b.getBoundingClientRect(); return { n: (b.textContent || b.getAttribute("aria-label") || "").trim(), h: r.height, w: r.width }; }));
+      if (targets.length < 5) bad.push(`statusOverview: ${targets.length} card/header actions, want the demo's >= 5`);
+      for (const t of targets) if (t.h < 44 || t.w < 44) bad.push(`statusOverview: "${t.n}" target ${Math.round(t.w)}x${Math.round(t.h)}px, want >= 44px`);
+      const clamp = await page.$$eval('[data-slot="phone-status-note"]', (ns) => ns.some((n) => n.scrollHeight > n.clientHeight + 1));
+      if (!clamp) bad.push("statusOverview: no note clamps (the demo's long note should overflow its clamped box)");
+      const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (over <= 0) bad.push("statusOverview: the card stack does not scroll, so the pinned-header check is vacuous");
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(100);
+      const lost = await page.$$eval('[data-slot="phone-frame-header-actions"] button', (bs) =>
+        bs.filter((b) => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > window.innerHeight; }).map((b) => b.getAttribute("aria-label")));
+      if (lost.length) bad.push(`statusOverview: header actions scrolled out of view (${lost.join(", ")})`);
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     const file = `${slug.replace(/[^\w-]/g, "_")}--phone.jpg`;
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });

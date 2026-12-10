@@ -111,6 +111,7 @@ Widening a leaf util is cheap; a downstream typecheck break is not. See
 | E | entity-circle | component | fleet synthesis (brickshop-manager, mistra) |
 | N | native-browser-dialog | component | fleet synthesis (brickshop-manager, controlling-app, hk-crm) |
 | Pd | phone-detail-stack | phone-page | brickshop-manager, behandlungskompass (phone-surface family) |
+| Ps | phone-status-overview | phone-page | behandlungskompass (archetype-gap) |
 | PTf | phone-task-form | phone-page | brickshop-manager, behandlungskompass (phone-surface family) |
 
 `Sk` (skeleton-loader), `I` (raw-input), `T` (raw-textarea), `S` (raw-select), `Cb` (raw-combobox), `O` (overline-typed), `Sg` (segmented-toggle), `E` (entity-circle), and `N` (native-browser-dialog) are the **component**-kind archetypes — molecules reused across page archetypes rather than page shapes of their own. The `flow` kind remains **deferred** (no baseline archetypes yet; formalized once two projects independently need the shape, per Rule of 2).
