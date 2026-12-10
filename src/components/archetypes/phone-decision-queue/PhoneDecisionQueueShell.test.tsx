@@ -133,7 +133,7 @@ describe("PhoneDecisionQueueShell", () => {
   });
 
   it("supports a third decision: swipe up and a tap control under the card", async () => {
-    const onDecide = setup({ decisions: [...decisions, hold] as never });
+    const onDecide = setup({ decisions: [decisions[0], decisions[1], hold] });
     gesture(0, -150);
     await waitFor(() => expect(onDecide).toHaveBeenCalledWith(items[0], hold));
     onDecide.mockClear();
@@ -142,5 +142,11 @@ describe("PhoneDecisionQueueShell", () => {
     // the bar still carries exactly the left and right decisions
     const bar = document.querySelector('[data-slot="phone-frame-action-bar"]')!;
     expect(Array.from(bar.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Skip", "Keep"]);
+  });
+
+  it("shows a failed undo inline instead of throwing", async () => {
+    setup({ onUndo: vi.fn(async () => { throw new Error("Nothing to undo"); }) });
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Nothing to undo");
   });
 });

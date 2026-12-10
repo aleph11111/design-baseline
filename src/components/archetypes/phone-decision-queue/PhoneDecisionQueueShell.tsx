@@ -125,6 +125,15 @@ export function PhoneDecisionQueueShell<T>({
     }
   };
 
+  const undo = async () => {
+    setFailure(null);
+    try {
+      await onUndo?.();
+    } catch (e) {
+      setFailure(errorText(e, fallback));
+    }
+  };
+
   const byDir = (dir: SwipeDirection) => decisions.find((d) => d.swipe === dir);
   const sideways = decisions.filter((d) => d.swipe !== "up");
   const primary = byDir("right") ?? sideways[0] ?? decisions[0];
@@ -195,7 +204,7 @@ export function PhoneDecisionQueueShell<T>({
             {L.remaining(left, total ?? left)}
           </p>
           {onUndo && (
-            <Button type="button" variant="ghost" onClick={() => void onUndo()} disabled={!!pending}>
+            <Button type="button" variant="ghost" onClick={() => void undo()} disabled={!!pending}>
               <Undo2 />
               {L.undo}
             </Button>
