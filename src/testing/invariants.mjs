@@ -581,7 +581,15 @@ function measure({ mobile, touch, column, fullBleed, tap, vw }) {
           // covered at every scroll position still fails.
           const pin = other && !pinned(el) ? pinned(other) : null;
           const pr = pin?.getBoundingClientRect();
-          if (pin && getComputedStyle(pin).bottom !== "auto" && (pr.top > b.top || pr.bottom >= y1)) {
+          // Stacked bottom bars (a phone action bar pinned on top of the fixed BottomNav)
+          // cover as one: extend the covered edge through each adjoining bottom-pinned bar.
+          let coveredTo = pr?.bottom;
+          for (let i = 0, next; pin && i < 3 && coveredTo < y1; i++) {
+            next = pinned(document.elementFromPoint(x, coveredTo + 1) ?? document.body);
+            if (!next || next === pin || getComputedStyle(next).bottom === "auto") break;
+            coveredTo = next.getBoundingClientRect().bottom;
+          }
+          if (pin && getComputedStyle(pin).bottom !== "auto" && (pr.top > b.top || coveredTo >= y1)) {
             const need = b.bottom - pr.top;
             if (scrollRoom(el) >= need) continue;
           }

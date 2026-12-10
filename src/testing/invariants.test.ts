@@ -100,6 +100,28 @@ describe("page invariants", () => {
     expect(await run("position:sticky;top:0", 740, 0, 700, 60, 60, { overflow: 1500 })).toHaveLength(1); // a top-pinned bar still fails
   });
 
+  it("tapOverlap: a target straddling a phone action bar and the fixed BottomNav below it is occluded, not stolen", async () => {
+    // The phone-task-form case at scroll 0: action bar 719-788 sticky on top of the fixed nav 788-844,
+    // a body button at 770-814 under both. Without the nav, its bottom 788-814 shows and it still fails.
+    const rect = (top: number, h: number) => ({ top, bottom: top + h, left: 0, right: 390, width: 390, height: h, x: 0, y: top, toJSON() {} }) as DOMRect;
+    const run = async (withNav: boolean) => {
+      document.body.innerHTML =
+        `<div class="db-content-column" style="overflow:visible"><button id="t">Show empty</button><div id="bar" style="overflow:visible;position:sticky;bottom:56px"><button id="save">Save</button></div><nav id="nav" style="position:fixed;bottom:0"><a href="/">Home</a></nav></div>`;
+      const [t, bar, save, nav] = ["t", "bar", "save", "nav"].map((id) => document.getElementById(id)!);
+      t.getBoundingClientRect = () => rect(770, 44);
+      bar.getBoundingClientRect = save.getBoundingClientRect = () => rect(719, 69);
+      nav.getBoundingClientRect = () => rect(788, 56);
+      nav.querySelector("a")!.getBoundingClientRect = () => rect(0, 0);
+      document.elementFromPoint = (_x: number, y: number) => (y >= 719 && y <= 788 ? save : y > 788 && withNav ? nav : t);
+      Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 844 + 176 });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+      const { failures } = await checkPageInvariants({ evaluate: async (fn, a) => (fn as (a: unknown) => unknown)(a) as never }, devices.phone);
+      return failures.filter((f: string) => f.startsWith("tapOverlap"));
+    };
+    expect(await run(true)).toEqual([]);
+    expect(await run(false)).toHaveLength(1);
+  });
+
   // jsdom has no layout: run the real `measure` against a fixed DOM and stub the
   // geometry each check reads. `runCheck` runs `measure` in-page, as a consumer does.
   const runCheck = (): Promise<string[]> =>
