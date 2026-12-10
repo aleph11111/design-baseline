@@ -70,11 +70,13 @@ export function SearchInput({
   const showClear = clearable && current.length > 0;
   // Touch step: the clear button is its own 44px cell beside the input, never
   // over its edge (the input keeps its full tap area). Count stays inside the box.
-  const beside = showClear && inputSize === "lg";
-  const inside = (showClear && !beside) || count != null;
+  // `split` is value-independent, so the input is never remounted (focus lost) when
+  // the clear button appears or disappears while typing.
+  const split = clearable && inputSize === "lg";
+  const inside = (showClear && !split) || count != null;
 
   // No extra DOM node outside the touch case — sm/default layout stays byte-identical.
-  const Field = beside ? "div" : React.Fragment;
+  const Field = split ? "div" : React.Fragment;
 
   const clearButton = (
     <button
@@ -86,7 +88,7 @@ export function SearchInput({
       }}
       className={cn(
         "rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        beside && "flex h-11 w-11 shrink-0 items-center justify-center"
+        split && "flex h-11 w-11 shrink-0 items-center justify-center"
       )}
     >
       <X className="h-4 w-4" />
@@ -95,10 +97,10 @@ export function SearchInput({
 
   return (
     <div
-      className={cn(beside ? "flex items-center" : "relative", "max-w-sm flex-1", className)}
+      className={cn(split ? "flex items-center" : "relative", "max-w-sm flex-1", className)}
       style={inBand ? { minWidth } : undefined}
     >
-      <Field {...(beside ? { className: "relative min-w-0 flex-1" } : {})}>
+      <Field {...(split ? { className: "relative min-w-0 flex-1" } : {})}>
       <Search
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
@@ -129,11 +131,11 @@ export function SearchInput({
           {count != null && (
             <span className="tabular-nums text-xs text-muted-foreground">{count}</span>
           )}
-          {showClear && !beside && clearButton}
+          {showClear && !split && clearButton}
         </div>
       )}
       </Field>
-      {beside && clearButton}
+      {split && showClear && clearButton}
     </div>
   );
 }

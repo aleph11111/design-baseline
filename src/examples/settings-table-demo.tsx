@@ -365,7 +365,6 @@ export function SettingsTableDemo() {
     <SearchInput
       value={query}
       onChange={setQuery}
-      clearable
       placeholder="Search recipes…"
     />
   );
