@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.104.1
+
+- **Fixed (`hooks/use-mobile`):** `useIsMobile` / `useIsBelowXl` now seed synchronously from `matchMedia(...).matches` via `useSyncExternalStore` (server snapshot `false`), so a phone or tablet no longer paints the desktop layout for one frame before snapping. Both hooks share one implementation; without `matchMedia` (jsdom) they return `false`.
+- **Consumer:** tests that stub `matchMedia` must return `matches` for the query (e.g. `matches: window.innerWidth <= <max-width px>`); a stub with a constant `matches: false` no longer follows `innerWidth`.
+- **Breaking:** no.
+
 ## v0.104.0
 
 - **Changed (`PageFrame` / `SettingsTableBody` toolbar band):** below the `xl` breakpoint (1280px viewport) the band renders the filter-sheet band — Filter button, summary, count, View icon — instead of inline fields, so touch tablets (1180px) and narrow laptop windows no longer overflow with 4 joined-label fields. At `xl` and wider nothing changes (inline up to `MAX_INLINE_FIELDS`, the rest in the sheet). New `useIsBelowXl` next to `useIsMobile` in `hooks/use-mobile`.
