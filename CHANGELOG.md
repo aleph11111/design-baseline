@@ -2,7 +2,7 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
-## v0.90.0
+## v0.92.0
 
 - **Added (`design-baseline/archetypes/phone-launcher`): `PhoneLauncher`, a `kind: "phone-page"` archetype (PhLa, ADR-0019).** The phone home: an optional header-actions band (icon buttons such as a notifications or messages popover) above a 2-column grid of large tiles (icon, title, description). A tile's `action` is a closed union: `{ href }` renders through the required `renderLink(href, children)` router adaptor and navigates; `{ onOpen }` renders a button that opens a sheet the page owns. Loading, empty and error (`isLoading`, `error`, `onRetry`, `emptyMessage`, `labels`) render through the shared list state view. Renders through `PhoneFrame`; a phone-surface page imports it as its one shell. Contract: `docs/archetypes/phone-launcher.md`.
 - **Gallery/tests (donor-dev only):** the gallery sidebar's "Phone archetypes" group gains "Phone launcher". That moves the sidebar on every screenshot that shows it in full, by more than the screenshot tolerance (`maxDiffPixelRatio: 0.001`), so the affected `desk27` and `laptop14` baselines are re-recorded; no page body renders differently. New phone baseline `tests/screenshots/phone/phone-launcher.png`.
