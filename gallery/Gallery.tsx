@@ -45,6 +45,8 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useAppDensity } from "@/components/ui/toolbar-band";
+import { cn } from "@/lib/utils";
 import { ARCHETYPES, findArchetype, type ArchetypeEntry } from "./registry";
 import { LAYOUT_PRIMS, findLayoutPrim, type LayoutPrim } from "./layout-demos";
 import { PHONE_DEMO_STATES, PhoneDevice, PhoneRoute } from "./phone-demos";
@@ -236,13 +238,14 @@ function DemoSwitcher(): React.ReactElement {
   const [open, setOpen] = React.useState(false);
   const { state, isMobile } = useSidebar();
   const rail = state === "collapsed" && !isMobile;
+  const touch = useAppDensity() === "lg"; // the rail cell is 44px under touch density
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
           aria-label={`Workspace: ${value}`}
-          className="w-full justify-between px-2 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+          className={cn("w-full justify-between px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0", touch ? "group-data-[collapsible=icon]:h-11 group-data-[collapsible=icon]:w-11" : "group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8")}
         >
           <span className="truncate group-data-[collapsible=icon]:hidden">{value}</span>
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 group-data-[collapsible=icon]:hidden" />

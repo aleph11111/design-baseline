@@ -51,9 +51,9 @@ export interface AppSidebarProps {
    * blow out a narrow rail.
    *
    * Under `collapsible="icon"` the slot stays visible: the top row stacks, brand
-   * mark above the slot, and each gets one icon-sized (32px) cell. The switcher
+   * mark above the slot, and each gets one icon-sized cell: 32px, or 44px under touch density (`useAppDensity() === "lg"`, the rail widens to match). The switcher
    * owns its compact variant — key it off `group-data-[collapsible=icon]` (e.g. an
-   * `h-8 w-8` trigger showing an initial or icon, with an `aria-label` naming the
+   * `h-8 w-8` trigger, `h-11 w-11` under touch density, showing an initial or icon, with an `aria-label` naming the
    * current value) — and its popover must still portal.
    *
    * Because of that clip, anything that pops out of the slot (a switcher list, a
