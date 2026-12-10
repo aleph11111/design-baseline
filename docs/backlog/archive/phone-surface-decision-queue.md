@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: '2026-12-10'
-status: ready
+status: done
 roadmap: phone-surface-archetype-family
 spec: docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md
 depends_on: [phone-surface-phone-shell]
