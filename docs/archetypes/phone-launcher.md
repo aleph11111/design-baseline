@@ -93,3 +93,4 @@ Header actions stay visible in every state.
 
 - **1.0 (2026-12-10)** — first version: header actions band, two-column tile
   grid, link-or-sheet tile action, shared state planes.
+- **1.1 (2026-12-10)** — header actions pin in the frame's sticky header instead of a body band.
