@@ -30,6 +30,8 @@ const PHONE_ARCHETYPES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archet
 const PHONE_STD_STATES = ["loading", "empty", "error"];
 const PHONE_PAGES = [
   ...PHONE_ARCHETYPES,
+  // Every phone archetype's standard states, through the same strict loop as the default route.
+  ...PHONE_ARCHETYPES.flatMap((slug) => PHONE_STD_STATES.map((state) => `${slug}?state=${state}`)),
   "phone-frame",
   "phone-frame-owned",
   // A phone archetype's non-default demo states (`?state=` on the demo route), checked like the page.
@@ -82,7 +84,7 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + PHONE_ARCHETYPES.length * PHONE_STD_STATES.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -806,28 +808,6 @@ for (const slug of PHONE_PAGES) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await ctx?.close();
-  }
-}
-
-// Standard phone states (`?state=loading|empty|error`): every phone-page archetype, phone device, strict like the default route.
-for (const slug of PHONE_ARCHETYPES) {
-  for (const state of PHONE_STD_STATES) {
-    const label = `${slug}?state=${state} @ phone (phone surface)`;
-    let ctx;
-    try {
-      ctx = await browser.newContext(devices.phone);
-      const page = await ctx.newPage();
-      await page.goto(`${gallery.url}/#/phone/${slug}?state=${state}`);
-      await page.waitForSelector('[data-slot="phone-shell"]', { timeout: 10000 });
-      await page.waitForLoadState("networkidle");
-      await page.waitForTimeout(300);
-      const result = await checkPageInvariants(page, devices.phone);
-      report(label, { failures: result.failures, knownGaps: result.knownGaps });
-    } catch (e) {
-      report(label, fail(e.message.split("\n")[0]));
-    } finally {
-      await ctx?.close();
-    }
   }
 }
 
