@@ -4,10 +4,10 @@ import { PhoneDecisionQueueShell, type QueueDecision } from "@/components/archet
 /**
  * phone-decision-queue demo — a sample-box triage (domain far from any source
  * project). The live route (`#/phone/phone-decision-queue`) is a working queue:
- * every decision works by swipe and by tap, takes 700ms (pending), the second
+ * every decision (left, right, up) works by swipe and by tap, takes 700ms (pending), the second
  * card's first decision fails (error, card stays), Undo takes the last decision
  * back. The gallery also shows the other documented states through the route's
- * `?state=` query: `last` (one card left), `empty`, `loading`, `error`.
+ * `?state=` query: `last` (one card left), `undo` (a decision taken, Undo shown), `empty`, `loading`, `error`.
  */
 
 interface Sample {
@@ -23,9 +23,10 @@ const SAMPLES: Sample[] = [
   { id: "s3", name: "Clay plug 31", origin: "Borehole South", note: "Cracked at 20 cm; moisture reading missing." },
 ];
 
-const decisions: [QueueDecision, QueueDecision] = [
+const decisions: [QueueDecision, QueueDecision, QueueDecision] = [
   { id: "reject", label: "Reject", swipe: "left" },
   { id: "accept", label: "Accept", swipe: "right" },
+  { id: "hold", label: "Hold for review", swipe: "up" },
 ];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -38,8 +39,8 @@ function demoState(): string {
 export function PhoneDecisionQueueDemo(): React.ReactElement {
   const state = demoState();
   const total = SAMPLES.length;
-  const [items, setItems] = React.useState<Sample[]>(state === "last" ? SAMPLES.slice(-1) : state === "empty" ? [] : SAMPLES);
-  const [history, setHistory] = React.useState<Sample[]>([]);
+  const [items, setItems] = React.useState<Sample[]>(state === "last" ? SAMPLES.slice(-1) : state === "empty" ? [] : state === "undo" ? SAMPLES.slice(1) : SAMPLES);
+  const [history, setHistory] = React.useState<Sample[]>(state === "undo" ? SAMPLES.slice(0, 1) : []);
   const failedOnce = React.useRef(false);
 
   const onDecide = async (item: Sample) => {

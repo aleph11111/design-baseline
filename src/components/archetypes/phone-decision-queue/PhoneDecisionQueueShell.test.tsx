@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Button } from "../../ui/button";
 import { PhoneDecisionQueueShell, type QueueDecision } from "./PhoneDecisionQueueShell";
 
 afterEach(cleanup);
@@ -26,17 +27,19 @@ function setup(over: Partial<React.ComponentProps<typeof PhoneDecisionQueueShell
   return onDecide;
 }
 
-function swipe(dx: number) {
-  const card = document.querySelector('[data-slot="decision-card"]')!;
-  const ev = (type: string, x: number) => {
+function gesture(dx: number, dy = 0, end: "pointerup" | "pointercancel" = "pointerup") {
+  const card = document.querySelector('[data-slot="decision-card"]') as HTMLElement;
+  const ev = (type: string, x: number, y: number) => {
     const e = new Event(type, { bubbles: true });
-    Object.assign(e, { clientX: x, pointerId: 1 });
+    Object.assign(e, { clientX: x, clientY: y, pointerId: 1 });
     card.dispatchEvent(e);
   };
-  ev("pointerdown", 0);
-  ev("pointermove", dx);
-  ev("pointerup", dx);
+  ev("pointerdown", 0, 0);
+  ev("pointermove", dx, dy);
+  ev(end, dx, dy);
 }
+const swipe = (dx: number) => gesture(dx);
+const hold: QueueDecision = { id: "hold", label: "Hold", swipe: "up" };
 
 describe("PhoneDecisionQueueShell", () => {
   it("renders through PhoneFrame in owned mode with one active card and progress", () => {
@@ -107,5 +110,37 @@ describe("PhoneDecisionQueueShell", () => {
     cleanup();
     setup({ loading: true });
     expect(screen.getByText("Loading…")).toBeTruthy();
+  });
+
+  it("does not capture the pointer on a tap, so a control inside the card still gets its click", () => {
+    const onOpen = vi.fn();
+    setup({ renderCard: () => <Button onClick={onOpen}>Open listing</Button> });
+    const card = document.querySelector('[data-slot="decision-card"]') as HTMLElement;
+    const capture = vi.fn();
+    card.setPointerCapture = capture;
+    gesture(2, 2);
+    fireEvent.click(screen.getByRole("button", { name: "Open listing" }));
+    expect(onOpen).toHaveBeenCalled();
+    expect(capture).not.toHaveBeenCalled();
+    gesture(40);
+    expect(capture).toHaveBeenCalled();
+  });
+
+  it("a cancelled touch never decides", () => {
+    const onDecide = setup();
+    gesture(-200, 0, "pointercancel");
+    expect(onDecide).not.toHaveBeenCalled();
+  });
+
+  it("supports a third decision: swipe up and a tap control under the card", async () => {
+    const onDecide = setup({ decisions: [...decisions, hold] as never });
+    gesture(0, -150);
+    await waitFor(() => expect(onDecide).toHaveBeenCalledWith(items[0], hold));
+    onDecide.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Hold" }));
+    await waitFor(() => expect(onDecide).toHaveBeenCalledWith(items[0], hold));
+    // the bar still carries exactly the left and right decisions
+    const bar = document.querySelector('[data-slot="phone-frame-action-bar"]')!;
+    expect(Array.from(bar.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Skip", "Keep"]);
   });
 });

@@ -100,6 +100,7 @@ export function PhoneRoute({ archetypes }: { archetypes: ArchetypeEntry[] }): Re
 export const PHONE_DEMO_STATES: Record<string, { state: string; label: string }[]> = {
   "phone-decision-queue": [
     { state: "last", label: "last card" },
+    { state: "undo", label: "undo available" },
     { state: "empty", label: "empty queue" },
     { state: "loading", label: "loading" },
     { state: "error", label: "load error" },

@@ -7,8 +7,8 @@ import { StateView } from "../../ui/state-view";
 import { cn } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
 
-/** Where a swipe goes. Right is the affirmative decision, left the negative one: the hint colour follows the side, so no per-decision tone prop exists. */
-export type SwipeDirection = "left" | "right";
+/** Where a swipe goes. Right is the affirmative decision, left the negative one, up the in-between one: the hint colour follows the side, so no per-decision tone prop exists. */
+export type SwipeDirection = "left" | "right" | "up";
 
 /** One consumer-defined decision. `swipe` is the direction that invokes it. */
 export interface QueueDecision {
@@ -41,8 +41,14 @@ export interface PhoneDecisionQueueShellProps<T> {
   getKey: (item: T) => string;
   /** The card body. The card fills the viewport; its own content scrolls if it must. */
   renderCard: (item: T) => React.ReactNode;
-  /** One or two decisions. Each works by swipe (its direction) and by tap. */
-  decisions: readonly [QueueDecision] | readonly [QueueDecision, QueueDecision];
+  /**
+   * One to three decisions, each with its own swipe direction. Each works by swipe and by tap:
+   * right and left sit in the action bar, an `up` decision is a full-width control under the card.
+   */
+  decisions:
+    | readonly [QueueDecision]
+    | readonly [QueueDecision, QueueDecision]
+    | readonly [QueueDecision, QueueDecision, QueueDecision];
   /** Decide the active card. A rejection shows inline above the bar and leaves the card in place. */
   onDecide: (item: T, decision: QueueDecision) => void | Promise<void>;
   /** Present only while there is a decision to take back; shows the Undo control. */
@@ -57,6 +63,8 @@ export interface PhoneDecisionQueueShellProps<T> {
 }
 
 const SWIPE_PX = 96;
+/** Movement before a touch becomes a drag; below it the pointer is a tap and stays with the tapped control. */
+const SLOP_PX = 10;
 
 function errorText(e: unknown, fallback: string): string {
   return e instanceof Error ? e.message : typeof e === "string" ? e : fallback;
@@ -65,6 +73,7 @@ function errorText(e: unknown, fallback: string): string {
 const hintClass: Record<SwipeDirection, string> = {
   right: "text-status-success-fg",
   left: "text-status-danger-fg",
+  up: "text-muted-foreground",
 };
 
 /**
@@ -92,14 +101,14 @@ export function PhoneDecisionQueueShell<T>({
   const item = items[0];
   const [pending, setPending] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<string | null>(null);
-  const [dx, setDx] = React.useState(0);
-  const drag = React.useRef<{ x: number; id: number } | null>(null);
+  const [off, setOff] = React.useState({ x: 0, y: 0 });
+  const drag = React.useRef<{ x: number; y: number; id: number; active: boolean } | null>(null);
   const key = item === undefined ? null : getKey(item);
 
   // A new active card starts clean: no stale error, no leftover offset.
   React.useEffect(() => {
     setFailure(null);
-    setDx(0);
+    setOff({ x: 0, y: 0 });
   }, [key]);
 
   const decide = async (d: QueueDecision) => {
@@ -112,30 +121,56 @@ export function PhoneDecisionQueueShell<T>({
       setFailure(errorText(e, fallback));
     } finally {
       setPending(null);
-      setDx(0);
+      setOff({ x: 0, y: 0 });
     }
   };
 
   const byDir = (dir: SwipeDirection) => decisions.find((d) => d.swipe === dir);
-  const hinted = dx > 0 ? byDir("right") : dx < 0 ? byDir("left") : undefined;
-  const primary = byDir("right") ?? decisions[0];
-  const secondary = decisions.find((d) => d !== primary);
+  const sideways = decisions.filter((d) => d.swipe !== "up");
+  const primary = byDir("right") ?? sideways[0] ?? decisions[0];
+  const secondary = sideways.find((d) => d !== primary);
+  // An `up` decision gets its own control under the card, unless it is the only one (then it is the bar's primary).
+  const upOnly = sideways.length ? byDir("up") : undefined;
+  const hinted = off.y < 0 && Math.abs(off.y) > Math.abs(off.x) ? byDir("up") : off.x > 0 ? byDir("right") : off.x < 0 ? byDir("left") : undefined;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (pending) return;
-    drag.current = { x: e.clientX, id: e.pointerId };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, active: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    if (drag.current?.id === e.pointerId) setDx(e.clientX - drag.current.x);
+    const g = drag.current;
+    if (g?.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (!g.active) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP_PX) return;
+      // Capture only once it is a drag, so a tap on a link or button inside the card still reaches it.
+      g.active = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    setOff({ x: dx, y: byDir("up") ? Math.min(dy, 0) : 0 });
   };
-  const onPointerEnd = (e: React.PointerEvent) => {
-    if (drag.current?.id !== e.pointerId) return;
-    const moved = e.clientX - drag.current.x;
+  const onPointerUp = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (g?.id !== e.pointerId) return;
     drag.current = null;
-    const d = Math.abs(moved) >= SWIPE_PX ? byDir(moved > 0 ? "right" : "left") : undefined;
+    if (!g.active) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    const d =
+      dy <= -SWIPE_PX && Math.abs(dy) > Math.abs(dx)
+        ? byDir("up")
+        : Math.abs(dx) >= SWIPE_PX
+          ? byDir(dx > 0 ? "right" : "left")
+          : undefined;
     if (d) void decide(d);
-    else setDx(0);
+    else setOff({ x: 0, y: 0 });
+  };
+  // A cancelled touch (the browser took the gesture) never decides; it only snaps back.
+  const onPointerCancel = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    setOff({ x: 0, y: 0 });
   };
 
   const action = (d: QueueDecision) => ({
@@ -168,13 +203,17 @@ export function PhoneDecisionQueueShell<T>({
         </div>
         <div
           data-slot="decision-card"
-          data-dragging={dx !== 0 || undefined}
-          className="relative min-h-0 flex-1 touch-pan-y select-none overflow-y-auto rounded-xl border bg-card p-4 shadow-sm"
-          style={{ transform: `translateX(${dx}px) rotate(${dx / 40}deg)`, transition: drag.current ? "none" : "transform 150ms" }}
+          data-dragging={off.x !== 0 || off.y !== 0 || undefined}
+          className={cn(
+            "relative min-h-0 flex-1 select-none overflow-y-auto rounded-xl border bg-card p-4 shadow-sm",
+            // a swipe up needs the vertical gesture, so such a card does not scroll its own content
+            byDir("up") ? "touch-none" : "touch-pan-y",
+          )}
+          style={{ transform: `translate(${off.x}px, ${off.y}px) rotate(${off.x / 40}deg)`, transition: drag.current?.active ? "none" : "transform 150ms" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
         >
           {hinted && (
             <span
@@ -186,6 +225,18 @@ export function PhoneDecisionQueueShell<T>({
           )}
           {renderCard(item)}
         </div>
+        {upOnly && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => void decide(upOnly)}
+            disabled={!!pending}
+            aria-busy={pending === upOnly.id || undefined}
+          >
+            {upOnly.label}
+          </Button>
+        )}
       </div>
     );
   }
