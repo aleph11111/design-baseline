@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.100.0
+
+- **Added (`PhoneFrame`):** optional `headerActions` slot, icon buttons pinned right of the title in the sticky header (`data-slot="phone-frame-header-actions"`). Unset, the header DOM is unchanged.
+- **Changed (`phone-launcher`):** `headerActions` now renders in that frame header and stays visible while the grid scrolls, instead of a band at the top of the body. Prop API unchanged. The `phone-launcher` pixel baseline is re-recorded.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.99.0
 
 - **Changed (`AppShell` / `ControlDensityProvider` unset `density`):** resolves to touch below `md` **or** on a coarse primary pointer (`(pointer: coarse)`), not below `md` alone. A touch tablet (the `tablet` device, 1180x820 `hasTouch`) now gets 44pt default-size controls and the roomy surface step (ADR-0017). Mouse/trackpad desktops and touch laptops with a trackpad (`pointer: fine`) are unchanged and keep the compact step.

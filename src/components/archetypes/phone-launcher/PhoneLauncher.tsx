@@ -28,9 +28,8 @@ export interface PhoneLauncherProps {
   /** Back control; a launcher is usually the phone home and has none. */
   back?: { onBack: () => void; label?: string };
   /**
-   * Header actions (a bell, a messages popover): icon buttons, right-aligned
-   * in one band above the grid. Each one at least 44px; the band never widens
-   * the page.
+   * Header actions (a bell, a messages popover): icon buttons, pinned
+   * right of the title in the frame's sticky header. Each one at least 44px.
    */
   headerActions?: React.ReactNode;
   tiles: PhoneLauncherTile[];
@@ -68,8 +67,7 @@ function TileBody({ tile }: { tile: PhoneLauncherTile }) {
 }
 
 /**
- * `phone-launcher` (kind `phone-page`, ADR-0019): header actions above a
- * 2-column grid of large tiles (icon, title, description). A tile navigates
+ * `phone-launcher` (kind `phone-page`, ADR-0019): a 2-column grid of large tiles (icon, title, description). A tile navigates
  * through `renderLink` or opens a sheet through `onOpen`; the page renders the
  * sheet itself. Loading, empty and error render through the shared state view.
  * Renders through `PhoneFrame` inside the consumer's `PhoneShell`.
@@ -88,12 +86,7 @@ export function PhoneLauncher({
 }: PhoneLauncherProps): React.ReactElement {
   const phase = resolveListState({ isLoading, error, isEmpty: tiles.length === 0 });
   return (
-    <PhoneFrame title={title} back={back}>
-      {headerActions != null && (
-        <div data-slot="phone-launcher-header-actions" className="-mt-2 mb-2 flex min-w-0 flex-wrap justify-end gap-1">
-          {headerActions}
-        </div>
-      )}
+    <PhoneFrame title={title} back={back} headerActions={headerActions}>
       {phase === "content" ? (
         <ul data-slot="phone-launcher-grid" className="grid grid-cols-2 gap-3">
           {tiles.map((tile) => (

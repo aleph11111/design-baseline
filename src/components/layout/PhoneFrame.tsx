@@ -29,6 +29,8 @@ export interface PhoneFrameProps {
   title: React.ReactNode;
   /** Back control, left of the title. The consumer routes (`navigate(-1)`, `router.back()`). */
   back?: { onBack: () => void; label?: string };
+  /** Icon buttons right of the title, pinned in the sticky header (a bell, a messages popover). */
+  headerActions?: React.ReactNode;
   /** The sticky bottom action bar: one primary, at most one secondary. */
   actions?: PhoneFrameActions;
   /**
@@ -64,7 +66,7 @@ function ActionButton({ action, variant }: { action: PhoneAction; variant: "defa
  * Rendered only by `kind: "phone-page"` archetypes inside `PhoneShell`; a page
  * never imports it (RULES.md rule 12).
  */
-export function PhoneFrame({ title, back, actions, viewport = "scroll", children }: PhoneFrameProps) {
+export function PhoneFrame({ title, back, headerActions, actions, viewport = "scroll", children }: PhoneFrameProps) {
   const L = useLabels();
   const owned = viewport === "owned";
   return (
@@ -99,6 +101,11 @@ export function PhoneFrame({ title, back, actions, viewport = "scroll", children
         <h1 className={cn("min-w-0 flex-1 truncate text-lg font-semibold tracking-tight", !back && "px-2")}>
           {title}
         </h1>
+        {headerActions != null && (
+          <div data-slot="phone-frame-header-actions" className="flex shrink-0 items-center gap-1">
+            {headerActions}
+          </div>
+        )}
       </header>
       <div data-slot="phone-frame-body" className={cn("flex-1 p-4", owned && "min-h-0 overflow-hidden")}>
         {children}

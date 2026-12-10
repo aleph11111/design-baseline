@@ -11,7 +11,7 @@ status: locked
 
 # Archetype PhLa — phone-launcher
 
-The **phone home**: a short set of header actions above a two-column grid of
+The **phone home**: a two-column grid of
 large tiles. Each tile names one task the operator does on the phone and either
 goes to that task's phone route or opens a sheet in place. A launcher answers
 "what can I do from here?"; it shows no records, no figures and no table.
@@ -43,8 +43,8 @@ itself (RULES.md rule 12).
 - **Title** — the area's name ("Home"). A home launcher has no back control; a
   sub-area launcher may take one.
 - **Header actions** — optional, at most a few icon actions (notifications,
-  messages), each opening a popover or sheet. They sit right-aligned in one band
-  above the grid, every one a full touch target, and never widen the page. Page
+  messages), each opening a popover or sheet. They stay pinned beside the title
+  while the grid scrolls, every one a full touch target, and never widen the page. Page
   navigation does not go here: the bottom navigation owns it.
 
 ## Layers 4–6 — The tile grid
@@ -93,3 +93,4 @@ Header actions stay visible in every state.
 
 - **1.0 (2026-12-10)** — first version: header actions band, two-column tile
   grid, link-or-sheet tile action, shared state planes.
+- **1.1 (2026-12-10)** — header actions pin in the frame's sticky header instead of a body band.
