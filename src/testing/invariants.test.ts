@@ -106,8 +106,8 @@ describe("page invariants", () => {
     const rect = (top: number, h: number) => ({ top, bottom: top + h, left: 0, right: 390, width: 390, height: h, x: 0, y: top, toJSON() {} }) as DOMRect;
     const run = async (withNav: boolean) => {
       document.body.innerHTML =
-        `<div class="db-content-column" style="overflow:visible"><button id="t">Show empty</button><div id="bar" style="overflow:visible;position:sticky;bottom:56px"><button id="save">Save</button></div><nav id="nav" style="position:fixed;bottom:0"><a href="/">Home</a></nav></div>`;
-      const [t, bar, save, nav] = ["t", "bar", "save", "nav"].map((id) => document.getElementById(id)!);
+        `<div data-slot="phone-shell" class="db-content-column" style="overflow:visible"><button id="t">Show empty</button><div id="bar" style="overflow:visible;position:sticky;bottom:56px"><button id="save">Save</button></div><nav id="nav" style="position:fixed;bottom:0"><a href="/">Home</a></nav></div>`;
+      const [t, bar, save, nav] = ["t", "bar", "save", "nav"].map((id) => document.getElementById(id)!) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
       t.getBoundingClientRect = () => rect(770, 44);
       bar.getBoundingClientRect = save.getBoundingClientRect = () => rect(719, 69);
       nav.getBoundingClientRect = () => rect(788, 56);
