@@ -473,6 +473,20 @@
       "spec": "docs/archetypes/phone-document-view.md",
       "primitives_dir": "src/components/archetypes/phone-document-view",
       "example": "src/examples/phone-document-view-demo.tsx"
+    },
+    {
+      "key": "PhLa",
+      "namespace": "baseline",
+      "slug": "phone-launcher",
+      "displayName": "Phone launcher",
+      "kind": "phone-page",
+      "version": "1.0",
+      "promoted_from": "fleet synthesis (brickshop-manager /mobile, behandlungskompass /portal home, controlling-app phase-D phone home)",
+      "promoted_at": "2026-12-10",
+      "source_spec_version": "n/a (no source spec — fleet-synthesis promotion for the phone-surface family; ADR-0019)",
+      "spec": "docs/archetypes/phone-launcher.md",
+      "primitives_dir": "src/components/archetypes/phone-launcher",
+      "example": "src/examples/phone-launcher-demo.tsx"
     }
   ],
   "_methodology_note": "Cross-archetype methodology docs — the selection/placement/stack/adoption laws the individual archetype specs defer to. Not page shapes; no primitives or demos. `governs` lists the archetype keys each doc's rules bear on. Adopted from the hk-crm 360° audit (2026-07); see docs/adr/0002-adopt-baseline-upstream-methodology.md.",
