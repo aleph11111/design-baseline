@@ -63,6 +63,7 @@ export * from "@/components/archetypes/phone-lookup-list";
 export * from "@/components/archetypes/phone-task-form";
 export * from "@/components/archetypes/phone-document-view";
 export * from "@/components/archetypes/phone-launcher";
+export * from "@/components/archetypes/phone-thread";
 export * from "@/components/archetypes/print-statement";
 export * from "@/components/archetypes/phone-detail-stack";
 export * from "@/components/archetypes/raw-input";
