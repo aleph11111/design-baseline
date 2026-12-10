@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.102.0
+
+- **Changed (`ui/sidebar` under touch density):** the collapsed icon rail keeps 44pt: `SidebarMenuButton` (every size) lifts from `!size-8` to `!size-11`, and `--sidebar-width-icon` widens from `3rem` to `4rem` so the buttons fit. Non-touch rails stay 32px / `3rem`. The `SidebarGroupLabel` is now `hidden` in the icon rail (was `-mt-8 opacity-0`, which overlapped the first row and stayed tabbable).
+- **Donor:** `check:viewports` gains a tablet collapsed-sidebar case (any rail control under 44pt, or a menu button overflowing the rail, fails; plus the page invariants). The gallery's `DemoSwitcher` sizes its rail cell 44px under touch density.
+- **Consumer:** a consumer-supplied `aboveNav` switcher owns its own compact size (the library cannot resize it): size its icon-rail variant 44px (`h-11 w-11`) under touch density, as the `aboveNav` prop doc now says.
+- **Breaking:** no.
+
 ## v0.101.0
 
 - **Fixed (`phone-lookup-list`, `phone-detail-stack`):** field/fact rows are keyed by index plus label, so two rows with the same label no longer raise a React duplicate-key warning. `PhoneLookupList` no longer puts `aria-live` on the whole results list (a screen reader re-read every card on each change); the loading plane keeps its `role="status"`.
