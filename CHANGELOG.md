@@ -2,6 +2,15 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.99.0
+
+- **Changed (`AppShell` / `ControlDensityProvider` unset `density`):** resolves to touch below `md` **or** on a coarse primary pointer (`(pointer: coarse)`), not below `md` alone. A touch tablet (the `tablet` device, 1180x820 `hasTouch`) now gets 44pt default-size controls and the roomy surface step (ADR-0017). Mouse/trackpad desktops and touch laptops with a trackpad (`pointer: fine`) are unchanged and keep the compact step.
+- **Changed (`ui/sidebar` under touch density):** `SidebarMenuButton` (`default`/`sm`) and `SidebarMenuSubButton` rows lift to `h-11`; `SidebarRail` renders nothing (the 44pt `SidebarTrigger` toggles). Applies on phones' sidebar sheet too.
+- **Changed (`transaction-document` 1.12):** `LedgerTable` figure inputs and the lock popover trigger reach 44pt under touch density (were keyed to below `md`).
+- **Donor:** `check:viewports` enforces `tapTargets` at tablet (the `TABLET_GAPS` known gap is gone); tablet screenshot baselines re-recorded.
+- **Consumer:** drop any tablet `tapTargets` known-gap entries; re-record tablet screenshot baselines if your pages render at `tablet`. Pin `density="default"` to keep the compact step on touch tablets.
+- **Breaking:** no for the API; tablet layouts grow (44pt controls and sidebar rows, roomy surfaces).
+
 ## v0.98.0
 
 - **Fixed (`SearchInput`):** at the touch step (`inputSize="lg"`) with `clearable`, the clear button is its own 44x44 cell beside the input (flex row) instead of an absolutely positioned button over the input edge, so the input keeps its full tap area and `check:viewports` reports no tap overlap. The `pr-16` reserve and `-mr-2.5` offset are gone for that case; the layout depends on props only, so the input is never remounted while typing. sm/default sizes and the `count` badge are unchanged.

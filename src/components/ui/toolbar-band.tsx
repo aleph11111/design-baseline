@@ -52,8 +52,9 @@ const ControlDensityContext = React.createContext<"lg" | undefined>(undefined);
 
 /**
  * Sets the app's control density. `"touch"` resolves the default step to `lg`;
- * `"default"` is a no-op. Unset, it follows the viewport: touch below `md` (a
- * phone is a deliverable device, STYLE.md "App touch density"), default above.
+ * `"default"` is a no-op. Unset, it is touch below `md` (a phone is a
+ * deliverable device) or on a coarse primary pointer (a touch tablet), default
+ * otherwise (STYLE.md "App touch density").
  */
 export function ControlDensityProvider({
   density,
@@ -63,12 +64,32 @@ export function ControlDensityProvider({
   children: React.ReactNode;
 }): React.ReactElement {
   const isMobile = useIsMobile();
-  const touch = (density ?? (isMobile ? "touch" : "default")) === "touch";
+  const coarse = useCoarsePointer();
+  const touch = (density ?? (isMobile || coarse ? "touch" : "default")) === "touch";
   return (
     <ControlDensityContext.Provider value={touch ? "lg" : undefined}>
       {children}
     </ControlDensityContext.Provider>
   );
+}
+
+/**
+ * Whether the primary pointer is coarse. `pointer`, not `any-pointer`: a touch
+ * laptop with a trackpad reports `fine` and keeps the compact step. Not folded
+ * into `useIsMobile` — its other callers mean width.
+ */
+function useCoarsePointer(): boolean {
+  const [coarse, setCoarse] = React.useState(false);
+  React.useEffect(() => {
+    // jsdom (consumer test suites) has no matchMedia.
+    if (typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia("(pointer: coarse)");
+    const onChange = () => setCoarse(mql.matches);
+    mql.addEventListener("change", onChange);
+    onChange();
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return coarse;
 }
 
 /** App density alone (no band step) — for primitives that predate the band context and must not resize in the filter sheet. */
@@ -78,8 +99,8 @@ export function useAppDensity(): "lg" | undefined {
 
 /**
  * The compact surface step (ADR-0017): true at every density but touch. Tables,
- * stat tiles and key-value rows tighten on it; under touch (phones by default,
- * `density="touch"`) they keep the roomy step. Controls never read it — their
+ * stat tiles and key-value rows tighten on it; under touch (phones and coarse-pointer
+ * tablets by default, `density="touch"`) they keep the roomy step. Controls never read it — their
  * 44pt touch rule is `useControlSize` / `useTouchLift`.
  */
 export function useCompactDensity(): boolean {

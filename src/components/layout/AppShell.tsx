@@ -19,8 +19,8 @@ export interface AppShellProps {
   /**
    * `"touch"` resolves every control that takes no explicit `size` to the `lg`
    * step (44pt) across the whole app, overlays included. Unset, phones (below
-   * `md`) get `"touch"` and wider viewports `"default"`; pass `"default"` to
-   * keep the 36px step on phones too.
+   * `md`) and coarse-pointer devices (touch tablets) get `"touch"`, everything
+   * else `"default"`; pass `"default"` to keep the 36px step on touch too.
    */
   density?: "default" | "touch";
 }

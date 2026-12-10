@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "../../ui/button";
 import { CellInput } from "../../ui/cell-input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../../ui/table";
+import { useAppDensity } from "../../ui/toolbar-band";
 import { cn } from "../../../lib/utils";
 import { formatFigure } from "../../../lib/format";
 import { useLabels } from "../../../lib/labels";
@@ -316,6 +317,7 @@ function FigureInput({
   const [draft, setDraft] = React.useState<string | null>(null);
   const parsed = draft == null ? value : parseFigure(draft, locale);
   const invalid = parsed !== null && Number.isNaN(parsed);
+  const touch = useAppDensity() === "lg"; // 44pt under touch density (phone, coarse-pointer tablet)
   const commit = () => {
     if (draft == null || invalid) return; // an invalid draft stays, marked, until fixed or Escape
     if (parsed !== value) onCommit(parsed);
@@ -333,7 +335,7 @@ function FigureInput({
         if (e.key === "Enter") commit();
         if (e.key === "Escape") setDraft(null);
       }}
-      className="min-w-16 border border-input text-right tabular-nums max-md:min-h-11"
+      className={cn("min-w-16 border border-input text-right tabular-nums", touch && "min-h-11")}
     />
   );
 }

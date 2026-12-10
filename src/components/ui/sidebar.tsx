@@ -295,6 +295,8 @@ const SidebarRail = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
   const L = useLabels()
+  // a 16px pointer strip; under touch density the 44pt SidebarTrigger is the toggle
+  if (useAppDensity() === "lg") return null
 
   return (
     <button
@@ -560,6 +562,8 @@ const SidebarMenuButton = React.forwardRef<
   ) => {
     const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar()
+    // 44pt rows under touch density (default and sm steps; lg is already 48px)
+    const touch = useAppDensity() === "lg" && size !== "lg"
 
     const button = (
       <Comp
@@ -567,7 +571,7 @@ const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-size={size}
         data-active={isActive}
-        className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+        className={cn(sidebarMenuButtonVariants({ variant, size }), touch && "h-11", className)}
         {...props}
       />
     )
@@ -727,6 +731,7 @@ const SidebarMenuSubButton = React.forwardRef<
   }
 >(({ asChild = false, size = "md", isActive, className, ...props }, ref) => {
   const Comp = asChild ? Slot : "a"
+  const touch = useAppDensity() === "lg"
 
   return (
     <Comp
@@ -739,6 +744,7 @@ const SidebarMenuSubButton = React.forwardRef<
         "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
         size === "sm" && "text-xs",
         size === "md" && "text-sm",
+        touch && "h-11",
         "group-data-[collapsible=icon]:hidden",
         className
       )}

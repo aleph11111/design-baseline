@@ -10,6 +10,7 @@ import { Select, SelectTrigger, SelectValue } from "./select";
 import { ToggleField } from "./toggle-field";
 import { Checkbox } from "./checkbox";
 import { Switch } from "./switch";
+import { SidebarMenuButton, SidebarMenuSubButton, SidebarProvider, SidebarRail } from "./sidebar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
 import { ControlDensityProvider, OutsideToolbarBand, TOUCH_TARGET_CLASS, ToolbarBandContext, ToolbarSizeContext } from "./toolbar-band";
 
@@ -88,13 +89,13 @@ describe("app control density", () => {
     expect(screen.getByRole("radiogroup").outerHTML).toContain("h-11");
   });
 
-  describe("unset density follows the viewport", () => {
+  describe("unset density follows the viewport and pointer", () => {
     const original = { mm: window.matchMedia, w: window.innerWidth };
-    const viewport = (width: number) => {
+    const viewport = (width: number, pointer: "fine" | "coarse" = "fine") => {
       window.innerWidth = width;
-      // useIsMobile asks `(max-width: 767px)`
+      // useIsMobile asks `(max-width: 767px)`; the provider also asks `(pointer: coarse)`
       window.matchMedia = ((query: string) => ({
-        matches: width < 768 && /max-width/.test(query),
+        matches: (width < 768 && /max-width/.test(query)) || (pointer === "coarse" && query === "(pointer: coarse)"),
         media: query,
         onchange: null,
         addEventListener: () => {},
@@ -125,6 +126,32 @@ describe("app control density", () => {
       expect(cls(screen.getByLabelText("on"))).toContain(TOUCH_TARGET_CLASS);
     });
 
+    it("is touch on a coarse-pointer tablet above md", () => {
+      viewport(1180, "coarse");
+      render(
+        <ControlDensityProvider>
+          <Button>btn</Button>
+        </ControlDensityProvider>,
+      );
+      expect(cls(screen.getByText("btn"))).toContain("h-11");
+    });
+
+    it("lifts sidebar rows and drops the 16px rail on a coarse-pointer tablet", () => {
+      viewport(1180, "coarse");
+      render(
+        <ControlDensityProvider>
+          <SidebarProvider>
+            <SidebarMenuButton>nav</SidebarMenuButton>
+            <SidebarMenuSubButton href="#">sub</SidebarMenuSubButton>
+            <SidebarRail />
+          </SidebarProvider>
+        </ControlDensityProvider>,
+      );
+      expect(cls(screen.getByText("nav"))).toContain("h-11");
+      expect(cls(screen.getByText("sub"))).toContain("h-11");
+      expect(document.querySelector('[data-sidebar="rail"]')).toBeNull();
+    });
+
     it("stays default on a laptop", () => {
       viewport(1512);
       render(
@@ -136,6 +163,20 @@ describe("app control density", () => {
       expect(cls(screen.getByText("btn"))).toContain("h-9");
       expect(cls(screen.getByText("btn"))).not.toContain("after:");
       expect(cls(screen.getByLabelText("row"))).not.toContain("after:");
+    });
+
+    it("keeps compact sidebar rows and the rail on a fine-pointer laptop", () => {
+      viewport(1512);
+      render(
+        <ControlDensityProvider>
+          <SidebarProvider>
+            <SidebarMenuButton>nav</SidebarMenuButton>
+            <SidebarRail />
+          </SidebarProvider>
+        </ControlDensityProvider>,
+      );
+      expect(cls(screen.getByText("nav"))).toContain("h-8");
+      expect(document.querySelector('[data-sidebar="rail"]')).not.toBeNull();
     });
 
     it("explicit density wins at both widths", () => {

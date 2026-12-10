@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHROME, serveDir, launchChrome } from "./lib/serve-gallery.mjs";
 import { devices, widthSweep, laptop14Window } from "../src/testing/devices.mjs";
-import { checkPageInvariants as checkInvariants } from "../src/testing/invariants.mjs";
+import { checkPageInvariants } from "../src/testing/invariants.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "gallery-dist");
@@ -53,12 +53,6 @@ const STEPS = [
 // contact sheet, as a warning naming its ticket; delete the entry when the
 // ticket ships so the invariant fails again.
 const KNOWN_GAPS = {};
-// Tablet-only known gaps (code → ticket slug), applied wherever the device is `tablet`: AppShell resolves
-// touch density below `md` only, so the 1180px tablet keeps 32-36px chrome and controls. Delete when fixed.
-const TABLET_GAPS = { tapTargets: "tablet-touch-fails-44pt-tap-targets" };
-// identity match: callers pass the `devices` objects themselves (a spread copy would drop the gap)
-const checkPageInvariants = (page, device, opts = {}) =>
-  checkInvariants(page, device, { ...opts, knownGaps: { ...(device === devices.tablet ? TABLET_GAPS : {}), ...opts.knownGaps } });
 // Sweep findings with a ticket, keyed `<slug>@<width>:<code>` → ticket slug.
 // Per page and width, so a sweep gap never downgrades a code at the triad.
 const SWEEP_GAPS = {};
@@ -495,7 +489,8 @@ for (const [radio, shot, query] of TD_VARIANTS) {
         // 69px (stacked locks made it 77px); a single-line label row is about 56px.
         const lockAdds = await page.$$eval('[data-slot="td-ledger"] tbody tr', (trs) => trs.map((tr) => { const td = tr.firstElementChild, cs = getComputedStyle(td); const inner = [...td.children].reduce((h, c) => h + c.getBoundingClientRect().height, 0); return Math.round(tr.getBoundingClientRect().height - (inner + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom))); }));
         if (name === "laptop14" && (lockAdds.some((d) => d > 2) || rowH.some((h) => h > 72))) bad.push(`ledger: locked row ${rowH.join("/")}px is taller than its label cell (excess ${lockAdds.join("/")}px)`);
-        if (cellH.some((h) => h > (name === "phone" ? 48 : 28))) bad.push(`ledger: locked cell ${cellH.join("/")}px high, want one line`);
+        // touch devices (phone, tablet) hold the 44pt lock trigger, so one line is 44px there
+        if (cellH.some((h) => h > (device.hasTouch ? 48 : 28))) bad.push(`ledger: locked cell ${cellH.join("/")}px high, want one line`);
         const inline = await page.$$eval('[data-slot="td-lock-compact"]', (els) => els.every((el) => { const b = el.querySelector("button").getBoundingClientRect(), t = el.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2) < 4 && b.height <= t.height + 1; }));
         if (!inline) bad.push("ledger: compact lock not inline beside its figure");
         // the column lock is a header action on the slot's title line (a lock button inside the ledger card's header), reachable by name

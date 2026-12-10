@@ -77,6 +77,11 @@ action triggers) get a 44pt hit area. Desktop renders are unchanged. Check the
 consumer's phone screens after the bump; `density="default"` opts back out
 (STYLE.md "App touch density").
 
+**Re-pinning across v0.99.0 changes touch tablets the same way.** From v0.99.0
+the unset density is also touch on a coarse primary pointer (`(pointer:
+coarse)`): a touch tablet gets 44pt controls and the roomy surface step.
+Fine-pointer desktops and laptops are unchanged; `density="default"` opts out.
+
 `react` / `react-dom` are the package's **peer dependencies** (`^19`) — the
 consumer brings its own. The Radix set and the rest of the primitive stack are
 real `dependencies` and install with the package; do not duplicate them.
