@@ -1,7 +1,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useIsMobile } from "./use-mobile";
+import { useIsBelowXl, useIsMobile } from "./use-mobile";
 
 // jsdom has neither matchMedia nor a resizable innerWidth listener wired to it.
 // The stub lets a test drive both halves of the hook's input: the width it
@@ -26,9 +26,17 @@ function setInnerWidth(width: number) {
 }
 
 let observed: boolean | undefined;
+let renders: boolean[] = [];
 
 function TestConsumer() {
   observed = useIsMobile();
+  renders.push(observed);
+  return null;
+}
+
+function XlConsumer() {
+  observed = useIsBelowXl();
+  renders.push(observed);
   return null;
 }
 
@@ -37,10 +45,11 @@ beforeEach(() => {
   removeEventListener = vi.fn();
   mediaQuery = undefined;
   observed = undefined;
+  renders = [];
   window.matchMedia = ((query: string) => {
     mediaQuery = query;
     return {
-      matches: false,
+      matches: window.innerWidth <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
       media: query,
       onchange: null,
       addEventListener,
@@ -106,5 +115,29 @@ describe("useIsMobile", () => {
 
     expect(removeEventListener).toHaveBeenCalledTimes(1);
     expect(removeEventListener).toHaveBeenCalledWith(event, handler);
+  });
+});
+
+describe("first render (no undefined-then-effect flash)", () => {
+  it("useIsMobile and useIsBelowXl return true on the very first render", () => {
+    setInnerWidth(500);
+    render(<TestConsumer />);
+    expect(renders).not.toContain(false);
+    cleanup();
+    renders = [];
+    setInnerWidth(1024);
+    render(<XlConsumer />);
+    expect(renders).not.toContain(false);
+    expect(renders[0]).toBe(true);
+  });
+
+  it("returns false without throwing when matchMedia is absent (jsdom)", () => {
+    // @ts-expect-error simulate jsdom
+    delete window.matchMedia;
+    expect(() => render(<TestConsumer />)).not.toThrow();
+    expect(observed).toBe(false);
+    cleanup();
+    expect(() => render(<XlConsumer />)).not.toThrow();
+    expect(observed).toBe(false);
   });
 });

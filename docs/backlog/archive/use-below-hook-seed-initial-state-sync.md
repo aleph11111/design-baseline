@@ -1,7 +1,7 @@
 ---
 area: layout
 opened: 2026-12-10
-status: ready
+status: done
 value: normal
 model: sonnet
 model_reason: "scoped change to one shared hook with an established React primitive (useSyncExternalStore) and a clear repro"

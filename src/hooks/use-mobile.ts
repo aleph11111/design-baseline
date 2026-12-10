@@ -4,22 +4,28 @@ const MOBILE_BREAKPOINT = 768;
 /** Tailwind `xl`: below it the work surface is too narrow for an inline toolbar band. */
 const XL_BREAKPOINT = 1280;
 
+const noop = () => {};
+
+/**
+ * Seeded synchronously from `matchMedia` so the first paint is already correct
+ * (no desktop-first flash). The server snapshot is `false`: SSR markup matches
+ * the desktop render.
+ */
 function useBelow(breakpoint: number) {
-  const [below, setBelow] = React.useState<boolean | undefined>(undefined);
-
-  React.useEffect(() => {
-    // jsdom (consumer test suites rendering a PageFrame) has no matchMedia.
-    if (typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const onChange = () => {
-      setBelow(window.innerWidth < breakpoint);
-    };
-    mql.addEventListener("change", onChange);
-    setBelow(window.innerWidth < breakpoint);
-    return () => mql.removeEventListener("change", onChange);
-  }, [breakpoint]);
-
-  return !!below;
+  const query = `(max-width: ${breakpoint - 1}px)`;
+  // jsdom (consumer test suites rendering a PageFrame) has no matchMedia.
+  const has = typeof window !== "undefined" && typeof window.matchMedia === "function";
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      if (!has) return noop;
+      const mql = window.matchMedia(query);
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    },
+    [has, query],
+  );
+  const getSnapshot = () => (has ? window.matchMedia(query).matches : false);
+  return React.useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
 
 export function useIsMobile() {

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 // SidebarProvider's useIsMobile() reads matchMedia, which jsdom does not implement.
 window.matchMedia ??= ((query: string) => ({
-  matches: false,
+  matches: window.innerWidth <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
   media: query,
   onchange: null,
   addEventListener: () => {},

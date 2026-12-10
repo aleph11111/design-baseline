@@ -95,7 +95,7 @@ describe("PageFrame — mobile filter sheet (below xl)", () => {
       value: width,
     });
     window.matchMedia = ((query: string) => ({
-      matches: width < 768,
+      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
       media: query,
       onchange: null,
       addEventListener: () => {},
@@ -316,7 +316,7 @@ describe("PageFrame — stack body (ADR-0015)", () => {
   function setViewport(width: number) {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
     window.matchMedia = ((query: string) => ({
-      matches: width < 768,
+      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
       media: query,
       onchange: null,
       addEventListener: () => {},
