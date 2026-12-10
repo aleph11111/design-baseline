@@ -2,7 +2,7 @@
 area: roadmap
 kind: ops
 opened: '2026-12-10'
-status: ready
+status: done
 gate:
   score: 5
   passed:
