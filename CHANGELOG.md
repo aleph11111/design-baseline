@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.92.0
+
+- **Added (`design-baseline/archetypes/phone-document-view`, `kind: "phone-page"`): a document list that opens a document as an inline PDF.** Renders through `PhoneFrame`: the list uses the shared list state view, the open document uses the browser's native PDF rendering (no new dependency), and the action bar holds Share (Web Share API, download fallback) and Download, disabled while the document loads or has failed. Also exports `shareOrDownload`.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.91.0
 
 - **Fixed (`design-baseline/testing/invariants`, `actionBar`):** the check queried `[data-slot="phone-action-bar"]`, a slot no component emits, so it matched nothing and never reported a phone action bar leaving the viewport or overlapping `BottomNav`. It now queries `phone-frame-action-bar`, the slot `PhoneFrame` ships; a unit test renders real `PhoneShell`/`PhoneFrame` markup so a rename fails it. Every shipped phone archetype demo passes the now-live check.

@@ -459,6 +459,20 @@
       "spec": "docs/archetypes/phone-task-form.md",
       "primitives_dir": "src/components/archetypes/phone-task-form",
       "example": "src/examples/phone-task-form-demo.tsx"
+    },
+    {
+      "key": "Pdv",
+      "namespace": "baseline",
+      "slug": "phone-document-view",
+      "displayName": "Phone document view",
+      "kind": "phone-page",
+      "version": "1.0",
+      "promoted_from": "behandlungskompass /portal/dokumente (live); controlling-app report PDFs (decided)",
+      "promoted_at": "2026-12-10",
+      "source_spec_version": "n/a (no source spec — fleet-synthesis promotion from the phone-surface archetype family design, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)",
+      "spec": "docs/archetypes/phone-document-view.md",
+      "primitives_dir": "src/components/archetypes/phone-document-view",
+      "example": "src/examples/phone-document-view-demo.tsx"
     }
   ],
   "_methodology_note": "Cross-archetype methodology docs — the selection/placement/stack/adoption laws the individual archetype specs defer to. Not page shapes; no primitives or demos. `governs` lists the archetype keys each doc's rules bear on. Adopted from the hk-crm 360° audit (2026-07); see docs/adr/0002-adopt-baseline-upstream-methodology.md.",

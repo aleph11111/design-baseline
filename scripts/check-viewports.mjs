@@ -29,6 +29,8 @@ const PHONE_PAGES = [
     .map((a) => a.slug),
   "phone-frame",
   "phone-frame-owned",
+  // A phone archetype's non-default demo states (`?state=` on the demo route), checked like the page.
+  ...["open", "open-loading", "open-error", "list-error"].map((state) => `phone-document-view?state=${state}`),
 ];
 // Content-column width per desktop device (ADR-0007 amendment); full-bleed
 // pages have no max-width instead.
@@ -676,7 +678,7 @@ for (const slug of PHONE_PAGES) {
       if (end) bad.push(`phoneActionBar: not above BottomNav at the end of the scroll (${end})`);
     }
     await page.evaluate(() => window.scrollTo(0, 0));
-    const file = `${slug}--phone.jpg`;
+    const file = `${slug.replace(/[^\w-]/g, "_")}--phone.jpg`;
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });
     shots.push({ slug, name: "phone", file, problems: [...bad, ...result.knownGaps] });
     report(label, { failures: bad, knownGaps: result.knownGaps });
