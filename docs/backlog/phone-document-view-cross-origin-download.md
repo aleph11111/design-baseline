@@ -1,31 +1,31 @@
 ---
 area: archetypes
 opened: '2026-12-10'
-status: needs-enrichment
+status: ready
 value: normal
 conventional_hours: 2
 conventional_hours_by: agent
-blocked_on_branch: feat/phone-surface-document-view
 gate:
-  score: 4
-  passed: [title, context, what_to_do, acceptance]
-  failed:
-    - open_question: "unresolved fork (fix mechanism) auto-resolved to the recommended default; operator confirms before /feat"
-  graded_at: '2026-12-10T00:00:00Z'
+  score: 5
+  passed: [title, context, what_to_do, acceptance, related]
+  failed: []
+  graded_at: '2026-12-10T14:00:00Z'
 ---
 
 # PhoneDocumentView download navigates tab away for cross-origin PDFs
 
 ## Context
 
-`download()` in `src/components/archetypes/phone-document-view/PhoneDocumentView.tsx` (~line 67–70) creates an anchor with `a.download = doc.filename ?? ...` and clicks it. Browsers ignore the `download` attribute for cross-origin URLs (CDN or signed-URL PDFs), so the click becomes a plain navigation: the Download action, and the Share fallback that calls `download()` where `navigator.share` is missing or fails (`shareOrDownload`, ~line 55–64), navigate the tab away from the app. Repro: open a document whose `url` is cross-origin and tap Download. The file exists only on the unmerged branch `feat/phone-surface-document-view`, not on `origin/main`, hence `blocked_on_branch`.
+`download()` in `src/components/archetypes/phone-document-view/PhoneDocumentView.tsx` (~line 67–70) creates an anchor with `a.download = doc.filename ?? ...` and clicks it. Browsers ignore the `download` attribute for cross-origin URLs (CDN or signed-URL PDFs), so the click becomes a plain navigation: the Download action, and the Share fallback that calls `download()` where `navigator.share` is missing or fails (`shareOrDownload`, ~line 55–64), navigate the tab away from the app. Repro: open a document whose `url` is cross-origin and tap Download.
 
 ## What to do
 
 - [ ] Before editing, grep every caller of the touched function / query pattern; fix at the shared point, not only the call site this report names.
-- [ ] Fix `download()` so a cross-origin `url` never replaces the app tab: set `target="_blank"` and `rel="noopener"` on the anchor, so a browser that ignores `download` opens the PDF in a new tab (Recommended default; alternatives under Open question).
-- [ ] Document in the `PhoneOpenDocument.url` JSDoc and in `docs/archetypes/phone-document-view.md` (role-only wording, no class or primitive names) that `filename` is honoured only for same-origin or blob URLs.
-- [ ] Add a test in `PhoneDocumentView.test.tsx` that renders an open document with a cross-origin `url`, triggers Download and Share-fallback, and asserts the created anchor carries `target="_blank"`.
+- [ ] Add an optional `PhoneOpenDocument.downloadUrl?: string`: a URL whose server answers with `Content-Disposition: attachment` (the consumer supplies it, e.g. a signed storage URL created with a download filename, or an export endpoint that sets the header). `download()` uses `downloadUrl ?? url`.
+- [ ] Fix `download()` so a cross-origin URL never replaces the app tab: when it falls back to `url` (no `downloadUrl`) set `target="_blank"` and `rel="noopener"` on the anchor; with `downloadUrl` set no `target`. Share keeps sharing `url` and never fetches.
+- [ ] Document in the `downloadUrl` / `url` JSDoc and in `docs/archetypes/phone-document-view.md` (role-only wording, no class, primitive or backend names: "a download address that asks the browser to save the file") that `filename` is honoured only for same-origin or blob URLs; otherwise the server's Content-Disposition decides.
+- [ ] Add tests in `PhoneDocumentView.test.tsx` for three cases: with `downloadUrl` the anchor's href is that URL and it has no `target`; with only a cross-origin `url` (Download and Share fallback) the anchor has `target="_blank"`; with a same-origin `url` the anchor's `download` equals `filename`.
+- [ ] Bump `package.json` and add the `CHANGELOG.md` row per `docs/RULES.md` rule 11.
 
 ## Acceptance
 
@@ -40,6 +40,6 @@ gate:
 - [[phone-surface-archetype-family]] — the roadmap the archetype belongs to
 - [ADR-0019](/docs/adr/0019-phone-surface-two-surface-model.md) — phone surface model
 
-## Open question
+## Decision
 
-Fix mechanism for a cross-origin `url`. Recommended (asserted above): `target="_blank"` + `rel="noopener"` — smallest change, keeps the app tab, no CORS dependency. Alternatives: (a) `fetch` to a blob URL first, then download the blob — gives a real download but needs CORS headers on the CDN or signed URL, which often are absent; (b) only document the same-origin requirement in JSDoc and the contract, with no code change — leaves the tab-navigation defect for cross-origin consumers.
+Resolved 2026-12-10 by independent review (operator delegated the call): `target="_blank"` fallback plus an optional consumer-supplied `downloadUrl` served with `Content-Disposition: attachment` — the package stays backend-agnostic and the attachment header is the only way to name a cross-origin file on iOS Safari and Android Chrome. Rejected: fetching to a blob URL (needs CORS on every storage/export origin, export endpoints may need auth cookies a CORS fetch omits, holds the whole PDF in memory) and Web Share with files after a fetch (iOS drops the tap's user activation across the `await`, so `navigator.share({files})` fails). Documentation-only was rejected because it leaves the tab-navigation defect.
