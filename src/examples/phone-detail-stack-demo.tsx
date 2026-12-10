@@ -5,7 +5,7 @@ import { PhoneDetailStackShell, type PhoneDetailCard } from "@/components/archet
  * phone-detail-stack demo. The default is the full record with the action
  * bar (the shape `check:viewports` checks strictly at phone). Every other
  * state is a hash variant of the phone route:
- * `#/phone/phone-detail-stack?state=no-action|loading|empty|error`.
+ * `#/phone/phone-detail-stack?state=no-action|plan|loading|empty|error`.
  */
 
 const CARDS: PhoneDetailCard[] = [
@@ -50,12 +50,48 @@ const CARDS: PhoneDetailCard[] = [
   },
 ];
 
-type State = "record" | "no-action" | "loading" | "empty" | "error";
+/** Grouped, collapsible plan: a collapsed finished phase, an open active phase of link rows, a trailing collapsible card. */
+const PLAN_CARDS: PhoneDetailCard[] = [
+  {
+    id: "phase-1",
+    title: "Phase 1 · Diagnosis",
+    status: { label: "Done", tone: "success" },
+    collapsible: true,
+    defaultOpen: false,
+    rows: [
+      { id: "s1", label: "Intake interview", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
+      { id: "s2", label: "Imaging", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
+    ],
+  },
+  {
+    id: "phase-2",
+    title: "Phase 2 · Treatment",
+    status: { label: "Active", tone: "warning" },
+    collapsible: true,
+    rows: [
+      { id: "s3", label: "First session", secondary: "Dec 12, 2026", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
+      { id: "s4", label: "Follow-up with a deliberately long step name that must wrap inside its row", secondary: "Dec 19, 2026", status: { label: "Needs attention", tone: "warning" }, href: "#/phone/phone-detail-stack?state=plan" },
+      { id: "s5", label: "Control visit", status: { label: "Upcoming", tone: "default" }, href: "#/phone/phone-detail-stack?state=plan" },
+    ],
+  },
+  {
+    id: "changes",
+    title: "Plan changes",
+    collapsible: true,
+    defaultOpen: false,
+    facts: [
+      { label: "Dec 5, 2026", value: "Session moved" },
+      { label: "Nov 28, 2026", value: "Plan created" },
+    ],
+  },
+];
+
+type State = "record" | "no-action" | "plan" | "loading" | "empty" | "error";
 
 function stateFromHash(): State {
   const m = window.location.hash.match(/[?&]state=([a-z-]+)/);
   const s = m?.[1];
-  return s === "no-action" || s === "loading" || s === "empty" || s === "error" ? s : "record";
+  return s === "no-action" || s === "plan" || s === "loading" || s === "empty" || s === "error" ? s : "record";
 }
 
 export function PhoneDetailStackDemo(): React.ReactElement {
@@ -65,13 +101,13 @@ export function PhoneDetailStackDemo(): React.ReactElement {
     <PhoneDetailStackShell
       title="Lot 1042"
       back={{ onBack: () => window.history.back() }}
-      cards={state === "empty" ? [] : CARDS}
+      cards={state === "empty" ? [] : state === "plan" ? PLAN_CARDS : CARDS}
       isLoading={state === "loading"}
       error={state === "error" ? new Error("The lot could not be loaded. Check the connection.") : undefined}
       onRetry={() => {}}
       emptyMessage="This lot has no details yet."
       action={
-        state === "no-action"
+        state === "no-action" || state === "plan"
           ? undefined
           : {
               label: "Move to another box",

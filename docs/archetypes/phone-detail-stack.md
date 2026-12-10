@@ -2,7 +2,7 @@
 key: Pd
 slug: phone-detail-stack
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: fleet synthesis (consumer evidence listed in MANIFEST.json)
 promoted_at: 2026-12-10
 source_spec_version: n/a (fleet synthesis — no single source spec)
@@ -24,6 +24,9 @@ surface's page frame.
 
 - **Use** on a phone-surface route that shows one record to read on the move:
   an item, a lot, a storage location, a step of a plan, an asset's status.
+- **Also** for one record seen as groups: a plan of phases, each a card of
+  tappable step rows, finished phases collapsed, with a collapsible card of
+  changes below.
 - **Not** for finding a record by typing (the phone lookup list), for editing
   one (the phone task form), or for a record with many columns or side panels
   (that stays on the work surface).
@@ -35,8 +38,15 @@ surface's page frame.
 2. **Card stack** — one card per group of facts, in reading order. A card has:
    - a **title** naming the group (or the record itself, for the first card);
    - an optional **status chip** — the group's state in words;
-   - **facts**: label/value pairs, label left, value right; a long value wraps
-     inside its row and never widens the page.
+   - a **body** of **facts** (label/value pairs, label left, value right; a
+     long value wraps inside its row and never widens the page), of **link
+     rows**, or both, facts first. A link row is a tappable line with a status
+     icon, a label, optional secondary text, and a destination; the icon
+     follows the shared status tone, and its state is also given in words for
+     assistive tech;
+   - optionally **collapsible**: the header is a toggle that shows and hides
+     the body and announces its expanded state. A collapsible card is open
+     unless it says otherwise, so a finished group can start closed.
 3. **Action bar** (optional) — exactly one primary action, pinned above the
    bottom navigation inside the safe area. No secondary action: a read-only
    record has one next step or none.
@@ -48,6 +58,8 @@ surface's page frame.
   resolve → warning; a failed or blocked state → danger; complete → success.
   An omitted tone is default, the answer for a routine state. This is the
   shared workflow tone, so a state reads the same here as on the work queue.
+- **Collapsing**: use it for groups the user rarely needs reopened (finished
+  phases, history), never for the one group the page exists to show.
 - **Action bar**: present only when the record has one next step the user takes
   from here; absent otherwise. It shows only once the record has loaded — not
   while loading, on a load error, or when the record is empty.
@@ -62,4 +74,4 @@ in every state. The error state offers a retry when the page can retry.
 
 ## Touch
 
-Every tap target (back control, action, retry) measures at least 44px.
+Every tap target (back control, action, retry, link row, collapsible header) measures at least 44px.

@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.108.0
+
+- **Added (`phone-detail-stack` v1.1, additive):** a card body of link `rows` (`PhoneDetailRow`: label, `href`, optional secondary text, status icon from the shared tone) as an alternative to or alongside `facts`, and `collapsible` / `defaultOpen` on a card (the header becomes a 44px toggle exposing `aria-expanded`). `facts` is now optional. Demo state `#/phone/phone-detail-stack?state=plan`. No new MANIFEST slug.
+- **Consumer:** none required; behandlungskompass `/portal/plan` can adopt the grouped plan shape.
+- **Breaking:** no.
+
 ## v0.107.0
 
 - **Added (`design-baseline/archetypes/phone-status-overview`, MANIFEST `kind: "phone-page"`, key `Ps`): `PhoneStatusOverviewShell`**, a read-only phone status screen (ADR-0019): an optional progress header (value plus current-phase label, which is also the bar's accessible value text) over an ordered stack of cards. A card has an optional title, a `note` clamped to three lines, a free body (`children`) and zero to two `actions`; an `accent: true` card is the decision card, with a required title and exactly one `action` (both enforced by the types). `headerActions` passes to `PhoneFrame`'s sticky header. No bottom action bar; loading, empty and error render through the shared state view. Contract: `docs/archetypes/phone-status-overview.md`; gallery demo `#/phone/phone-status-overview` (hash variants `loading`, `empty`, `error`).

@@ -69,4 +69,28 @@ describe("PhoneDetailStackShell", () => {
     // the header title renders in every state
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("T");
   });
+
+  it("renders link rows with status icons and toggles a collapsible card via aria-expanded", () => {
+    const grouped: PhoneDetailCard[] = [
+      {
+        id: "p1",
+        title: "Phase 1",
+        collapsible: true,
+        defaultOpen: false,
+        rows: [{ id: "s1", label: "Step one", status: { label: "Done", tone: "success" }, href: "/step/1" }],
+      },
+      { id: "p2", title: "Phase 2", collapsible: true, rows: [{ id: "s2", label: "Step two", secondary: "Due soon", href: "/step/2" }] },
+    ];
+    render(<PhoneDetailStackShell title="Plan" cards={grouped} />);
+    const [closed, open] = screen.getAllByRole("button").filter((b) => b.hasAttribute("aria-expanded"));
+    expect(closed!.getAttribute("aria-expanded")).toBe("false");
+    expect(open!.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: /Step two/ }).getAttribute("href")).toBe("/step/2");
+    expect(screen.queryByRole("link", { name: /Step one/ })).toBeNull();
+    fireEvent.click(closed!);
+    expect(closed!.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: /Step one/ }).getAttribute("href")).toBe("/step/1");
+    fireEvent.click(open!);
+    expect(open!.getAttribute("aria-expanded")).toBe("false");
+  });
 });
