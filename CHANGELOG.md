@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.96.0
+
+- **Added (`design-baseline/archetypes/phone-kpi-summary`): the `phone-kpi-summary` phone-page archetype (v1.0).** A read-only phone screen: KPI tiles (label, pre-formatted value, context line, one drill-in each, 44px targets) plus one chart card, rendered through `PhoneFrame`; loading, empty and error render through the shared state view. `PhoneKpiSummary` takes `tiles`, `chart`, `isLoading`, `error`, `onRetry`, `emptyMessage`, `labels`. Contract `docs/archetypes/phone-kpi-summary.md`; demo on `#/phone/phone-kpi-summary` (`?state=loading|empty|error`). `check:viewports` covers it at phone, strict.
+- **Gallery/tests:** the new archetype adds a second item to the gallery sidebar's "Phone archetypes" group, which moves the sidebar and so every desk27 and laptop14 gallery screenshot; those baselines are re-recorded for that reason only (CI's `screenshots` job failed 21 desk/laptop tests on this branch with the old ones, no work-surface component changed). The phone baseline is `tests/screenshots/phone/phone-kpi-summary.png`, recorded by the existing phone-page loop.
+- **Consumer:** none required; import the export to adopt.
+- **Breaking:** no.
+
 ## v0.95.0
 
 - **Added (`design-baseline/archetypes/phone-decision-queue`): `PhoneDecisionQueueShell`, the phone decision queue (`kind: "phone-page"`).** One card fills the viewport and is decided by swipe or by tap. Generic over the item type; one to three consumer-defined decisions (`id`, `label`, `swipe` left / right / up; right is the affirmative side, up renders a full-width control under the card), card body as a `renderCard` slot, async `onDecide` (pending on the button, error inline above the bar, card stays), optional `onUndo`, progress line, empty-queue state, and `loading` / `error` rendered through `StateView`. Renders through `PhoneFrame` in its `owned` viewport mode; pointer events only (the pointer is captured only once a drag starts, so a tap on a control inside the card still works), no new dependency. Contract: `docs/archetypes/phone-decision-queue.md`.
