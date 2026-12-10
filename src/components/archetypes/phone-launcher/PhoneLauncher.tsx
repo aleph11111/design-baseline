@@ -99,7 +99,7 @@ export function PhoneLauncher({
           {tiles.map((tile) => (
             <li
               key={tile.id}
-              className="min-w-0 [&>*]:block [&>*]:h-full [&>*]:rounded-xl [&>*]:outline-none [&>*:focus-visible]:ring-2 [&>*:focus-visible]:ring-ring"
+              className="min-w-0 [&>a]:block [&>*]:h-full [&>*]:rounded-xl [&>*]:outline-none [&>*:focus-visible]:ring-2 [&>*:focus-visible]:ring-ring"
             >
               {tile.action.href !== undefined ? (
                 renderLink(tile.action.href, <span className={TILE}><TileBody tile={tile} /></span>)

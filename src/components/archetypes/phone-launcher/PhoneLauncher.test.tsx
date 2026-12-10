@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Bell, Search, ScanLine } from "lucide-react";
 import { PhoneLauncher, type PhoneLauncherTile } from ".";
+import { Button } from "../../ui/button";
 
 afterEach(() => {
   cleanup();
@@ -45,7 +46,7 @@ describe("PhoneLauncher", () => {
         title="Home"
         tiles={tiles()}
         renderLink={renderLink}
-        headerActions={<button aria-label="Notifications"><Bell /></button>}
+        headerActions={<Button aria-label="Notifications"><Bell /></Button>}
       />,
     );
     const band = container.querySelector('[data-slot="phone-launcher-header-actions"]')!;
