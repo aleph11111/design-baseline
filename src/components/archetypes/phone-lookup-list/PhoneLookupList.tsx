@@ -79,8 +79,8 @@ function ResultCard({ row }: { row: PhoneLookupRow }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{row.title}</span>
           <span className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-            {row.fields.map((f) => (
-              <React.Fragment key={f.label}>
+            {row.fields.map((f, i) => (
+              <React.Fragment key={`${i}-${f.label}`}>
                 <span className="text-muted-foreground">{f.label}</span>
                 <span className="min-w-0 truncate">{f.value}</span>
               </React.Fragment>
@@ -144,7 +144,7 @@ export function PhoneLookupList<T extends string = string>({
           />
         )}
       </div>
-      <div data-slot="phone-lookup-results" data-phase={phase} aria-live="polite" className="pt-4">
+      <div data-slot="phone-lookup-results" data-phase={phase} className="pt-4">
         {phase === "idle" && <StateView variant="empty" message={labels?.idle ?? "Type to search"} />}
         {phase === "results" ? (
           <ul className="space-y-3">
