@@ -16,6 +16,19 @@ for (const { slug } of manifest.archetypes.filter((a) => a.kind === "page")) {
   });
 }
 
+// Phone-surface pages (ADR-0019): phone device only, on the phone route inside PhoneShell.
+for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page")) {
+  test(slug, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "phone-page archetypes are baselined at phone only");
+    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
+    await page.goto(`/#/phone/${slug}`);
+    await page.waitForSelector('[data-slot="phone-shell"] h1');
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`${slug}.png`);
+  });
+}
+
 // list-with-detail's bulk / summary state (v4.7): the "Production budget" demo
 // sits below the fold of the page shot above, so it gets its own viewport shot,
 // scrolled to the section: the bulk band in place of the toolbar, the pinned
