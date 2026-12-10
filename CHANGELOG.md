@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.97.1
+
+- **Fixed (`PhoneDocumentView`):** Download and the Share fallback no longer navigate the app tab away for a cross-origin PDF (browsers ignore the `download` attribute cross-origin). A cross-origin `url` now opens in a new tab (`target="_blank"`, `rel="noopener"`).
+- **Added (`PhoneOpenDocument.downloadUrl?`):** a download address the server answers with an attachment header; Download uses it instead of `url`. `filename` is honoured only for same-origin or blob addresses. Other archetypes were checked; none generate a download anchor.
+- **Consumer:** none required; supply `downloadUrl` to save cross-origin files instead of opening them.
+- **Breaking:** no.
+
 ## v0.97.0
 
 - **Added (`design-baseline/archetypes/phone-thread`, MANIFEST `kind: "phone-page"`): `PhoneThread`**, a chronological message thread for the phone surface (ADR-0019). Messages run oldest to newest with the newest at the bottom (the page opens scrolled to it), the composer is pinned in the action bar, a send in flight shows pending and a failed send shows its error inline above the field (the bar never disappears), and loading, empty and error render through the shared state view. A message of the person's own can be `pending` or `failed` (with `onRetry`). Contract: `docs/archetypes/phone-thread.md`; gallery demo `#/phone/phone-thread` (hash variants `empty`, `send-pending`, `send-error`, `loading`, `error`).

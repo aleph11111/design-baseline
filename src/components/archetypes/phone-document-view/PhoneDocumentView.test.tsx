@@ -68,3 +68,39 @@ describe("shareOrDownload", () => {
     expect(click).toHaveBeenCalled();
   });
 });
+
+describe("download anchor", () => {
+  const capture = () => {
+    let a!: HTMLAnchorElement;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      a = this;
+    });
+    return () => a;
+  };
+
+  it("uses downloadUrl without a target", async () => {
+    const get = capture();
+    await shareOrDownload({ ...open, url: "https://cdn.example/a.pdf", downloadUrl: "https://cdn.example/a.pdf?dl=1" });
+    expect(get().href).toBe("https://cdn.example/a.pdf?dl=1");
+    expect(get().target).toBe("");
+  });
+
+  it("opens a cross-origin url in a new tab, for Download and the Share fallback", async () => {
+    const get = capture();
+    const cross = { ...open, url: "https://cdn.example/a.pdf" };
+    render(<PhoneDocumentView {...base} open={cross} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(get().target).toBe("_blank");
+    expect(get().rel).toBe("noopener");
+    const get2 = capture();
+    await shareOrDownload(cross);
+    expect(get2().target).toBe("_blank");
+  });
+
+  it("names a same-origin download with the filename", async () => {
+    const get = capture();
+    await shareOrDownload({ ...open, filename: "report.pdf" });
+    expect(get().download).toBe("report.pdf");
+    expect(get().target).toBe("");
+  });
+});
