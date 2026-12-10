@@ -37,6 +37,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { IconAvatar } from "@/components/ui/icon-avatar";
 import { formatFigure } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useAppDensity } from "@/components/ui/toolbar-band";
 import { COL_HEADER_CLASS, OVERLINE_CLASS } from "@/components/layout/overline";
 import { NestedPageHeading } from "@/components/layout/NestedPageHeading";
 import {
@@ -168,6 +169,7 @@ const WORST_TITLE = "PO-SUPPLIER-2026-10-000123456";
 
 export function DetailOverviewDemo(): React.ReactElement {
   const o = ORDER;
+  const touch = useAppDensity() === "lg"; // 44pt document rows under touch density (phone, coarse-pointer tablet)
   // `?variant=worst-title` (a hash variant, like transaction-document's): a long hyphenated title beside the wide
   // actions cluster, on the h1 (the shell) and on an h2 (`NestedPageHeading`). From `@xl` the row must wrap the
   // cluster beneath the title instead of squeezing a word mid-token (invariants `titleSqueeze`).
@@ -485,7 +487,7 @@ export function DetailOverviewDemo(): React.ReactElement {
                   <li key={d.name}>
                     <a
                       href="#"
-                      className="flex items-center gap-2.5 rounded-md border border-border bg-card px-2.5 py-2 hover:bg-accent max-md:min-h-11"
+                      className={cn("flex items-center gap-2.5 rounded-md border border-border bg-card px-2.5 py-2 hover:bg-accent", touch && "min-h-11")}
                     >
                       <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                       <span className="flex-1 truncate text-[11.5px] font-medium text-foreground">
