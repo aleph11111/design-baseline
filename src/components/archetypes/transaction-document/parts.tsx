@@ -3,6 +3,8 @@ import * as React from "react";
 import { Check, Copy, Lock as LockIcon } from "lucide-react";
 import { Button } from "../../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
+import { useAppDensity } from "../../ui/toolbar-band";
+import { cn } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
 import type { LinkAction, Lock } from "./ledger";
 
@@ -63,11 +65,12 @@ export function LockNote({ lock, field }: { lock: Lock; field?: string }): React
  */
 export function LockPopover({ lock, field, named }: { lock: Lock; field: string; named?: boolean }): React.ReactElement {
   const L = useLabels();
+  const touch = useAppDensity() === "lg"; // 44pt under touch density (phone, coarse-pointer tablet)
   return (
     <Popover>
       <PopoverTrigger
         type="button"
-        className="inline-flex size-6 max-md:size-11 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", touch && "size-11")}
       >
         <LockIcon aria-hidden className="size-4" />
         <span className="sr-only">
