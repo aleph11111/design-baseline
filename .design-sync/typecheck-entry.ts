@@ -79,4 +79,5 @@ export * from "@/components/archetypes/statement-with-filters";
 export * from "@/components/archetypes/structure-builder";
 export * from "@/components/archetypes/transaction-document";
 export * from "@/components/archetypes/tabbed-settings";
+export * from "@/components/archetypes/phone-kpi-summary";
 export * from "@/components/archetypes/phone-decision-queue";
