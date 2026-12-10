@@ -22,7 +22,7 @@ const url = `${gallery.url}/#/l/page-frame`;
 const browser = await launchChrome();
 const failures = [];
 let n = 0;
-const total = 18;
+const total = 17;
 const report = (label, ok, detail) => {
   n++;
   console.log(`[${new Date().toTimeString().slice(0, 8)}] ${n}/${total} ${ok ? "ok  " : "FAIL"} ${label}: ${detail}`);
@@ -92,10 +92,10 @@ const run = async (width, openSheet, allowFloor = false, testid = "crowded-band"
 };
 await run(1440, false);
 await run(430, true, true); // sheet labels wrap (v0.10.4): "a label truncated" cannot hold there
-await run(900, false, true);
-await run(1024, false, true);
+// 1280 = `xl`, the narrowest width the band is still inline (below it the fields sit in the sheet).
+await run(1280, false, true);
 await run(1440, false, true, "german-label-band", 3);
-await run(1024, false, true, "german-label-band", 3);
+await run(1280, false, true, "german-label-band", 3);
 await run(430, true, true, "fixed-width-band", 4); // width-classed fields in the sheet: no gap after the label
 
 // Explicit width (w-28 / w-40) sets the WHOLE box: the grid must fit its frame, and the frame
