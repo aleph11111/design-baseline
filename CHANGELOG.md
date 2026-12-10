@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.101.0
+
+- **Fixed (`phone-lookup-list`, `phone-detail-stack`):** field/fact rows are keyed by index plus label, so two rows with the same label no longer raise a React duplicate-key warning. `PhoneLookupList` no longer puts `aria-live` on the whole results list (a screen reader re-read every card on each change); the loading plane keeps its `role="status"`.
+- **Fixed (gallery, donor-dev only):** the phone-lookup-list demo reads its `?state=` hash per mount instead of at module load.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.100.0
 
 - **Added (`PhoneFrame`):** optional `headerActions` slot, icon buttons pinned right of the title in the sticky header (`data-slot="phone-frame-header-actions"`). Unset, the header DOM is unchanged.

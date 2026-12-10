@@ -39,9 +39,8 @@ function search(query: string, type: LotType): PhoneLookupRow[] {
   );
 }
 
-const pinned = window.location.hash.match(/[?&]state=([a-z-]+)/)?.[1];
-
 export function PhoneLookupListDemo(): React.ReactElement {
+  const [pinned] = React.useState(() => window.location.hash.match(/[?&]state=([a-z-]+)/)?.[1]);
   const [query, setQuery] = React.useState(pinned === "idle" ? "" : pinned === "no-match" ? "zzz" : "2x");
   const [type, setType] = React.useState<LotType>("lots");
   const [settled, setSettled] = React.useState({ query, type });

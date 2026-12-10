@@ -81,8 +81,8 @@ function DetailCard({ card }: { card: PhoneDetailCard }) {
       </div>
       {card.facts.length > 0 && (
         <dl className="mt-3 divide-y divide-border text-sm">
-          {card.facts.map((f) => (
-            <div key={f.label} className="flex items-baseline justify-between gap-4 py-2">
+          {card.facts.map((f, i) => (
+            <div key={`${i}-${f.label}`} className="flex items-baseline justify-between gap-4 py-2">
               <dt className="shrink-0 text-muted-foreground">{f.label}</dt>
               <dd className="min-w-0 break-words text-right font-medium">{f.value}</dd>
             </div>
