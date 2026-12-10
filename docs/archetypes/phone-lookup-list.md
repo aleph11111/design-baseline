@@ -42,7 +42,7 @@ Top to bottom, inside the phone frame:
 
 1. **Frame header** — the phone frame's own: optional back control, the page
    title.
-2. **Pinned search band** — the search input (with a clear control) and,
+2. **Pinned search band** — the search input and,
    optionally, a **type filter**: a closed set of result types shown as one
    segmented choice. The band stays pinned under the frame header while the
    results scroll beneath it; it never scrolls away.
@@ -87,7 +87,7 @@ lookup matters most exactly when the primary query found nothing or failed.
 
 - One search band, pinned; the type filter, when present, lives in it.
 - Cards are the only result presentation. No table, no grid.
-- Every tap target (search input, clear control, each type-filter option,
+- Every tap target (search input, each type-filter option,
   each card, every fallback-panel control) is at least 44px tall.
 - English default copy for every string the archetype renders on its own
   (search name, idle line, no-match line, loading, error title, retry), each

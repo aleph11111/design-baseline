@@ -131,7 +131,6 @@ export function PhoneLookupList<T extends string = string>({
           onChange={onQueryChange}
           placeholder={placeholder}
           aria-label={labels?.search ?? L.search}
-          clearable
           className="max-w-none"
         />
         {typeFilter && (
