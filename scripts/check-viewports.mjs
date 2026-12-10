@@ -79,7 +79,7 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1; // + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1; // + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -160,6 +160,27 @@ for (const s of STEPS) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await page.close();
+  }
+}
+
+// collapsed icon rail under touch density (tablet): the rail's menu buttons keep the 44pt tap target
+{
+  const label = "form-page @ tablet, sidebar collapsed (44pt rail)";
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open("form-page", devices.tablet));
+    await page.keyboard.press("Control+b");
+    await page.waitForSelector('[data-state="collapsed"]', { timeout: 5000 });
+    await page.waitForTimeout(400); // sidebar width transition
+    const result = await checkPageInvariants(page, devices.tablet, { knownGaps: KNOWN_GAPS, column: columnFor("form-page", "tablet") });
+    const small = await page.$$eval('[data-sidebar="menu-button"]', (els) => els.map((el) => el.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).map((r) => `${Math.round(r.width)}x${Math.round(r.height)}`));
+    if (small.length) result.failures.push(`collapsed rail: menu buttons under 44pt (${small.join(", ")})`);
+    report(label, result);
+  } catch (e) {
+    report(label, fail(e.message.split("\n")[0]));
+  } finally {
+    await ctx?.close();
   }
 }
 
