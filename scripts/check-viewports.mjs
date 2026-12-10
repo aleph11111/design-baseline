@@ -676,6 +676,16 @@ for (const slug of PHONE_PAGES) {
       await page.waitForTimeout(100);
       const end = await barAboveNav();
       if (end) bad.push(`phoneActionBar: not above BottomNav at the end of the scroll (${end})`);
+      // A band a phone archetype pins (`data-phone-pinned`, e.g. a lookup's search)
+      // still sits flush under the frame header once the body has scrolled to its end.
+      const unpinned = await page.evaluate(() => {
+        const head = document.querySelector('[data-slot="phone-frame-header"]').getBoundingClientRect();
+        return [...document.querySelectorAll("[data-phone-pinned]")]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => Math.abs(r.top - head.bottom) > 1 || r.bottom > window.innerHeight)
+          .map((r) => `band ${Math.round(r.top)}-${Math.round(r.bottom)}px, header bottom ${Math.round(head.bottom)}px`);
+      });
+      if (unpinned.length) bad.push(`phonePinned: pinned band scrolled away (${unpinned.join("; ")})`);
     }
     await page.evaluate(() => window.scrollTo(0, 0));
     const file = `${slug.replace(/[^\w-]/g, "_")}--phone.jpg`;
