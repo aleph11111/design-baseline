@@ -17,6 +17,7 @@ for (const { slug } of manifest.archetypes.filter((a) => a.kind === "page")) {
 }
 
 // Phone-surface pages (ADR-0019): phone device only, on the phone route inside PhoneShell.
+// One baseline per phone-page MANIFEST entry (phone-detail-stack.png, phone-thread.png, ...).
 for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page")) {
   test(slug, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "phone", "phone-page archetypes are baselined at phone only");
