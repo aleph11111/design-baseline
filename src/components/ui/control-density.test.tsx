@@ -90,11 +90,11 @@ describe("app control density", () => {
 
   describe("unset density follows the viewport", () => {
     const original = { mm: window.matchMedia, w: window.innerWidth };
-    const viewport = (width: number) => {
+    const viewport = (width: number, pointer: "fine" | "coarse" = "fine") => {
       window.innerWidth = width;
-      // useIsMobile asks `(max-width: 767px)`
+      // useIsMobile asks `(max-width: 767px)`; the provider also asks `(pointer: coarse)`
       window.matchMedia = ((query: string) => ({
-        matches: width < 768 && /max-width/.test(query),
+        matches: (width < 768 && /max-width/.test(query)) || (pointer === "coarse" && query === "(pointer: coarse)"),
         media: query,
         onchange: null,
         addEventListener: () => {},
@@ -123,6 +123,16 @@ describe("app control density", () => {
       expect(cls(screen.getByLabelText("row"))).toContain("h-4");
       expect(cls(screen.getByLabelText("row"))).toContain(TOUCH_TARGET_CLASS);
       expect(cls(screen.getByLabelText("on"))).toContain(TOUCH_TARGET_CLASS);
+    });
+
+    it("is touch on a coarse-pointer tablet above md", () => {
+      viewport(1180, "coarse");
+      render(
+        <ControlDensityProvider>
+          <Button>btn</Button>
+        </ControlDensityProvider>,
+      );
+      expect(cls(screen.getByText("btn"))).toContain("h-11");
     });
 
     it("stays default on a laptop", () => {
