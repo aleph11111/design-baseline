@@ -1,5 +1,5 @@
 ---
-key: PhL
+key: PhLa
 slug: phone-launcher
 kind: phone-page
 version: 1.0
@@ -9,7 +9,7 @@ source_spec_version: n/a (no source spec — fleet-synthesis promotion for the p
 status: locked
 ---
 
-# Archetype PhL — phone-launcher
+# Archetype PhLa — phone-launcher
 
 The **phone home**: a short set of header actions above a two-column grid of
 large tiles. Each tile names one task the operator does on the phone and either

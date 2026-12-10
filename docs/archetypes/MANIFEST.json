@@ -475,7 +475,7 @@
       "example": "src/examples/phone-document-view-demo.tsx"
     },
     {
-      "key": "PhL",
+      "key": "PhLa",
       "namespace": "baseline",
       "slug": "phone-launcher",
       "displayName": "Phone launcher",
