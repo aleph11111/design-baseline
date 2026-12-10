@@ -543,6 +543,20 @@
       "spec": "docs/archetypes/phone-thread.md",
       "primitives_dir": "src/components/archetypes/phone-thread",
       "example": "src/examples/phone-thread-demo.tsx"
+    },
+    {
+      "key": "Ps",
+      "namespace": "baseline",
+      "slug": "phone-status-overview",
+      "displayName": "Phone status overview",
+      "kind": "phone-page",
+      "version": "1.0",
+      "promoted_from": "behandlungskompass /portal (patient portal home: progress, next-appointment card, decision card, tooth-chart card; archetype-gap ticket)",
+      "promoted_at": "2026-12-10",
+      "source_spec_version": "n/a (no source spec - single-consumer shape kept under the baseline-first rule)",
+      "spec": "docs/archetypes/phone-status-overview.md",
+      "primitives_dir": "src/components/archetypes/phone-status-overview",
+      "example": "src/examples/phone-status-overview-demo.tsx"
     }
   ],
   "_methodology_note": "Cross-archetype methodology docs — the selection/placement/stack/adoption laws the individual archetype specs defer to. Not page shapes; no primitives or demos. `governs` lists the archetype keys each doc's rules bear on. Adopted from the hk-crm 360° audit (2026-07); see docs/adr/0002-adopt-baseline-upstream-methodology.md.",
