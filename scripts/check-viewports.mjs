@@ -687,6 +687,17 @@ for (const slug of PHONE_PAGES) {
       });
       if (unpinned.length) bad.push(`phonePinned: pinned band scrolled away (${unpinned.join("; ")})`);
     }
+    if (slug === "phone-decision-queue") {
+      // every decision target (the action bar's buttons) is at least 44px and wholly inside the viewport and above BottomNav
+      const targets = await page.$$eval('[data-slot="phone-frame-action-bar"] button', (bs) =>
+        bs.map((b) => { const r = b.getBoundingClientRect(); return { h: r.height, w: r.width, t: r.top, b: r.bottom, l: r.left, r: r.right }; }));
+      const nav = await page.$eval('[data-slot="phone-shell"] > nav', (n) => n.getBoundingClientRect().top);
+      if (targets.length < 1) bad.push("decisionQueue: no decision target in the action bar");
+      for (const t of targets) {
+        if (t.h < 44 || t.w < 44) bad.push(`decisionQueue: decision target ${Math.round(t.w)}x${Math.round(t.h)}px, want >= 44px`);
+        if (t.t < 0 || t.l < 0 || t.r > devices.phone.viewport.width || t.b > nav + 0.5) bad.push(`decisionQueue: decision target outside the safe area (${Math.round(t.t)}-${Math.round(t.b)}px, nav at ${Math.round(nav)}px)`);
+      }
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     const file = `${slug.replace(/[^\w-]/g, "_")}--phone.jpg`;
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });

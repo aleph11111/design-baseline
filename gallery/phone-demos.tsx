@@ -96,14 +96,24 @@ export function PhoneRoute({ archetypes }: { archetypes: ArchetypeEntry[] }): Re
   );
 }
 
+/** Extra documented states a phone archetype's demo shows, via the route's `?state=` query. */
+export const PHONE_DEMO_STATES: Record<string, { state: string; label: string }[]> = {
+  "phone-decision-queue": [
+    { state: "last", label: "last card" },
+    { state: "empty", label: "empty queue" },
+    { state: "loading", label: "loading" },
+    { state: "error", label: "load error" },
+  ],
+};
+
 /** A phone route shown at phone width (390x844) inside the desktop gallery. */
-export function PhoneDevice({ slug, label }: { slug: string; label?: string }): React.ReactElement {
+export function PhoneDevice({ slug, label, state }: { slug: string; label?: string; state?: string }): React.ReactElement {
   return (
     <figure className="space-y-2">
       {label && <figcaption className="text-xs text-muted-foreground">{label}</figcaption>}
       <iframe
         title={`${slug} at phone width`}
-        src={`#/phone/${slug}`}
+        src={`#/phone/${slug}${state ? `?state=${state}` : ""}`}
         width={390}
         height={844}
         className="rounded-[2rem] border-8 border-foreground/80 bg-background"
