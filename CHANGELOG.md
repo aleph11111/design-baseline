@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.105.0
+
+- **Changed (gallery, donor-dev only):** every `kind: "phone-page"` archetype's `#/a/<slug>` page shows one phone device per state: default plus the standard `?state=loading|empty|error`, with no per-archetype wiring (`PHONE_STANDARD_STATES`; archetype extras such as decision-queue's `last`/`undo` stay additive in `PHONE_EXTRA_STATES`).
+- **Donor:** `check:viewports` sweeps `?state=loading|empty|error` of every phone-page archetype at the phone device, strict. `docs/archetypes/README.md` documents the state vocabulary.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.104.1
 
 - **Fixed (`hooks/use-mobile`):** `useIsMobile` / `useIsBelowXl` now seed synchronously from `matchMedia(...).matches` via `useSyncExternalStore` (server snapshot `false`), so a phone or tablet no longer paints the desktop layout for one frame before snapping. Both hooks share one implementation; without `matchMedia` (jsdom) they return `false`.
