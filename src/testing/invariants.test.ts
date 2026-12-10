@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 // through the package's own export, as a consumer imports it
 import { assertPageInvariants, checkPageInvariants } from "design-baseline/testing/invariants";
 import { devices } from "design-baseline/testing/devices";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Home } from "lucide-react";
+import { PhoneShell } from "../components/layout/PhoneShell";
+import { PhoneFrame } from "../components/layout/PhoneFrame";
 
 // The in-page measurement needs real layout (check:viewports runs it in
 // Chrome); here a page stub returns fixed problems to test the gap logic.
@@ -1183,8 +1188,22 @@ describe("surface policy (device × PhoneShell marker)", () => {
   });
 
   it("phone surface: an action bar overlapping the BottomNav fails; none present passes", async () => {
-    const html = `<div data-slot="phone-shell"><div data-slot="phone-action-bar"></div>${nav}</div>`;
+    const html = `<div data-slot="phone-shell"><div data-slot="phone-frame-action-bar"></div>${nav}</div>`;
     expect(codes(await withLayout(() => run(html, devices.phone)))).toContain("actionBar");
     expect(codes(await withLayout(() => run(`<div data-slot="phone-shell">${nav}</div>`, devices.phone)))).not.toContain("actionBar");
+  });
+
+  it("real PhoneShell/PhoneFrame markup: the shipped action bar slot is the one the invariant checks", async () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        PhoneShell,
+        { nav: { items: [{ path: "/", title: "Home", icon: Home }], pathname: "/", renderLink: (_i: unknown, c: unknown) => createElement("a", { href: "/" }, c as never) } } as never,
+        createElement(PhoneFrame, { title: "T", actions: { primary: { label: "Save" } } } as never, "x"),
+      ),
+    );
+    document.body.innerHTML = html;
+    document.querySelector("nav")!.setAttribute("style", "position:fixed"); // Tailwind `fixed` has no effect in jsdom
+    const r = await withLayout(() => checkPageInvariants({ evaluate: async (fn, a) => (fn as (a: unknown) => unknown)(a) as never }, devices.phone));
+    expect(codes(r)).toContain("actionBar");
   });
 });

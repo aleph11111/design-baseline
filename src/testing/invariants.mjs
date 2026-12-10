@@ -618,7 +618,7 @@ function measure({ mobile, touch, column, fullBleed, tap, vw }) {
   }
   // The phone surface's sticky action bar (PhoneFrame slot) sits inside the viewport and above BottomNav.
   if (strictPhone) {
-    for (const bar of document.querySelectorAll('[data-slot="phone-action-bar"]')) {
+    for (const bar of document.querySelectorAll('[data-slot="phone-frame-action-bar"]')) {
       if (!visible(bar)) continue;
       const r = bar.getBoundingClientRect();
       if (r.left < -0.5 || r.right > W + 0.5 || r.bottom > window.innerHeight + 0.5)
