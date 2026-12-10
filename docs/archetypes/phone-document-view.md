@@ -2,7 +2,7 @@
 key: Pdv
 slug: phone-document-view
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: see MANIFEST.json
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — fleet-synthesis promotion from the phone-surface archetype family design, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
@@ -48,6 +48,16 @@ Pick it over its neighbours (`docs/CHOOSING-A-SURFACE.md`):
    Both actions are disabled in either state; the bar never disappears.
 6. **List loading, empty and error.** The list renders these through the shared
    list state view, the same copy and chrome as every list archetype.
+
+7. **Upload form (optional).** Above the list: a category choice, a file choice
+   and one submit action, pinned in the action bar. The submit is disabled until
+   both a category and a file are chosen, and while a submit is in flight, where
+   it shows its pending state. A failure is shown above the action and keeps the
+   chosen file. Without the form the page is a plain list.
+8. **Row status (optional).** A row may carry a status badge. Its text names the
+   state, so it is never conveyed by colour alone.
+9. **Read-only list (optional).** When the page gives no open handler, rows are
+   plain and not tappable, and the viewer and share/download bar never appear.
 
 ## Rules
 

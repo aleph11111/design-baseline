@@ -54,6 +54,67 @@ describe("PhoneDocumentView", () => {
   });
 });
 
+describe("PhoneDocumentView upload, status, read-only", () => {
+  const cats = [{ value: "lab", label: "Lab" }];
+  const up = (o = {}) => ({
+    categories: cats,
+    category: "",
+    onCategoryChange: () => {},
+    file: null,
+    onFileChange: () => {},
+    onSubmit: () => {},
+    ...o,
+  });
+  const submit = () => screen.getByRole("button", { name: /Upload/ }) as HTMLButtonElement;
+  const file = new File(["x"], "a.pdf");
+
+  it("renders no form and no action bar without upload", () => {
+    const { container } = render(<PhoneDocumentView {...base} />);
+    expect(container.querySelector('[data-slot="phone-document-upload"]')).toBeNull();
+    expect(container.querySelector('[data-slot="phone-frame-action-bar"]')).toBeNull();
+  });
+
+  it("renders the form with the submit pinned in the bar, disabled until complete", () => {
+    const { container, rerender } = render(<PhoneDocumentView {...base} upload={up()} />);
+    expect(container.querySelector('[data-slot="phone-document-upload"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="phone-frame-action-bar"]')!.contains(submit())).toBe(true);
+    expect(submit().disabled).toBe(true);
+    rerender(<PhoneDocumentView {...base} upload={up({ category: "lab" })} />);
+    expect(submit().disabled).toBe(true);
+    rerender(<PhoneDocumentView {...base} upload={up({ category: "lab", file })} />);
+    expect(submit().disabled).toBe(false);
+  });
+
+  it("disables the submit while pending and shows the error above the action", () => {
+    render(<PhoneDocumentView {...base} upload={up({ category: "lab", file, pending: true, error: "Failed" })} />);
+    expect(screen.getByRole("button", { name: /Uploading/ })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("alert").textContent).toBe("Failed");
+  });
+
+  it("calls onChange handlers and onSubmit", () => {
+    const onSubmit = vi.fn();
+    const onCategoryChange = vi.fn();
+    render(<PhoneDocumentView {...base} upload={up({ category: "lab", file, onSubmit, onCategoryChange })} />);
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "lab" } });
+    expect(onCategoryChange).toHaveBeenCalledWith("lab");
+    fireEvent.click(submit());
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it("shows a status badge by its text", () => {
+    render(
+      <PhoneDocumentView {...base} documents={[{ id: "a", title: "T", status: { label: "In review", tone: "info" } }]} />,
+    );
+    expect(screen.getByText("In review")).toBeTruthy();
+  });
+
+  it("without onOpen rows are not tappable", () => {
+    render(<PhoneDocumentView documents={docs} />);
+    expect(screen.queryByRole("button", { name: /March report/ })).toBeNull();
+    expect(screen.getByText("March report")).toBeTruthy();
+  });
+});
+
 describe("shareOrDownload", () => {
   it("uses the Web Share API when present", async () => {
     const share = vi.fn().mockResolvedValue(undefined);

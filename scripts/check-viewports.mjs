@@ -35,7 +35,7 @@ const PHONE_PAGES = [
   "phone-frame",
   "phone-frame-owned",
   // A phone archetype's non-default demo states (`?state=` on the demo route), checked like the page.
-  ...["open", "open-loading", "open-error", "list-error"].map((state) => `phone-document-view?state=${state}`),
+  ...["open", "open-loading", "open-error", "list-error", "upload", "upload-pending", "readonly"].map((state) => `phone-document-view?state=${state}`),
 ];
 // Content-column width per desktop device (ADR-0007 amendment); full-bleed
 // pages have no max-width instead.
