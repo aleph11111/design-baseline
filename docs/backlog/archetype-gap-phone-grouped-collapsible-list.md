@@ -1,21 +1,20 @@
 ---
 area: archetypes
 opened: 2026-12-10
-status: needs-enrichment
+status: ready
 value: normal
 conventional_hours: 8
 conventional_hours_by: agent
-model: opus
-model_reason: "variant-vs-new-archetype and the group/row prop contract are design decisions; a wrong cut forks the consumer shape"
+model: sonnet
+model_reason: "decision settled (additive v1.1 of phone-detail-stack); scoped extension following the shipped archetype pattern"
 gate:
-  score: 4
+  score: 5
   passed: [title, context, what-to-do, acceptance, related]
-  failed:
-    - open_question: "unresolved Open question caps readiness at 4 until the operator confirms new archetype vs variant"
-  graded_at: 2026-12-10T00:00:00Z
+  failed: []
+  graded_at: '2026-12-10T17:00:00Z'
 ---
 
-# Archetype gap: phone plan list grouped by phase with collapsible groups
+# phone-detail-stack v1.1: link-row cards and collapsible cards for the portal plan
 
 ## Context
 
@@ -32,17 +31,18 @@ Missing: a grouped, collapsible, row-link list on the phone surface, with per-gr
 
 ## What to do
 
-- [ ] Add the role-only contract `docs/archetypes/phone-grouped-list.md` (rules 2-3 of `docs/RULES.md`: no Tailwind classes, no primitive names, no consumer names), stating when to pick it over `phone-detail-stack`, `phone-lookup-list` and `grouped-list`.
-- [ ] Ship the typed export `design-baseline/archetypes/phone-grouped-list` under `src/components/archetypes/phone-grouped-list/`: renders through `PhoneFrame`, props for groups (title, default-open flag, rows), rows (label, status icon, `href`, optional secondary text), and trailing secondary lists.
-- [ ] Add the sandbox demo `src/examples/phone-grouped-list-demo.tsx` covering a collapsed finished group, an open active group and a trailing collapsible list, and the MANIFEST entry with `promoted_from` naming the consumer shapes that evidence it (per the baseline's evidence-first rule).
-- [ ] Collapsible headers and link rows meet the touch-target default (per [[phone-tap-targets-touch-density-default]]) and expose expanded state to assistive tech.
+- [ ] Extend the role-only contract `docs/archetypes/phone-detail-stack.md` (rules 2-3 of `docs/RULES.md`: no Tailwind classes, primitive or consumer names) with two additive options: a card body of link rows as an alternative to label/value facts, and collapsible cards.
+- [ ] In `src/components/archetypes/phone-detail-stack/`, add a card `rows` body: each row has a label, a status icon derived from the shared tone, an `href` and optional secondary text. Add optional `collapsible` and `defaultOpen` on a card; a collapsible card's header is a 44px toggle exposing `aria-expanded`.
+- [ ] Add a demo state to the phone-detail-stack demo covering a collapsed finished card, an open active card of link rows, and a trailing collapsible card.
+- [ ] Append the evidencing behandlungskompass pages to the MANIFEST `promoted_from` of phone-detail-stack: `src/app/(portal)/portal/plan/page.tsx`, `src/app/(portal)/portal/page.tsx` (link rows, lines 89 and 112), `src/app/(portal)/portal/plan/[strecke]/[step]/page.tsx:60` and `src/app/(portal)/portal/entscheidung/[strecke]/decision-form.tsx:163` (collapsible `<details>`). Bump the archetype minor version.
+- [ ] Bump `package.json` and add the `CHANGELOG.md` row per `docs/RULES.md` rule 11.
 
 ## Acceptance
 
-- The `phone-grouped-list` demo renders at the phone device with finished groups collapsed and the active group open, each row showing its status icon and navigating via its link.
-- Toggling a group header expands and collapses its rows and updates the expanded state exposed to assistive tech.
-- The archetype renders through `PhoneFrame`, and `npm test` plus `npx tsc --noEmit` pass with the new export listed in MANIFEST.
-- The contract doc names no Tailwind classes, primitive names or consumer names, and the phone lint accepts a page built on the export.
+- The phone-detail-stack demo renders at the phone device with a collapsed finished card and an open active card, each row showing its status icon and navigating via its link.
+- Toggling a collapsible card header expands and collapses its body and updates `aria-expanded`.
+- Existing phone-detail-stack pages and demos render unchanged (the change is additive); no new MANIFEST slug is added.
+- `npm test` and `npx tsc --noEmit` pass, and the phone lint accepts a page built on the extended export.
 
 ## Related
 
@@ -53,6 +53,6 @@ Missing: a grouped, collapsible, row-link list on the phone surface, with per-gr
 - [[phone-surface-archetype-family]] — roadmap that owns the phone family
 - [ADR-0019](/docs/adr/0019-phone-surface-two-surface-model.md) — two-surface model
 
-## Open question
+## Decision
 
-New `phone-grouped-list` archetype (Recommended: group/row contract differs from every shipped phone archetype, and bolting groups onto `phone-lookup-list` would contradict its flat-ranked-stack contract) vs a `grouped` variant of `phone-lookup-list` or `phone-detail-stack`. Auto-resolved to the new-archetype default; confirm before `/feat`. Also confirm the second consumer shape for `promoted_from` (only behandlungskompass is evidenced here).
+Resolved 2026-12-10 by independent review (operator delegated the call): additive v1.1 of `phone-detail-stack`, no new `phone-grouped-list` slug. The Rule of 2 fails for a new archetype: no second consumer has a grouped, collapsible list of link rows (brickshop's Mobile*/Box* pages collapse nothing; `BoxContents` rows open action menus; controlling-app's phone plan puts its asset list on the flat `phone-lookup-list`). `/portal/plan` is one record seen as groups, which is what detail-stack covers, and each new piece (link rows in cards, collapsible blocks) is evidenced on two or more behandlungskompass pages. A variant of `phone-lookup-list` was rejected: its contract is one flat, ranked result stack.
