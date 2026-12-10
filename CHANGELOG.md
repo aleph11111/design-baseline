@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.88.0
+
+- **Added (`design-baseline/testing/devices`):** a fourth device, `tablet` (1180x820 @2x, `hasTouch`, not `isMobile`). `devices` and `playwrightProjects` are now `desk27`, `laptop14`, `tablet`, `phone`; the donor's `check:viewports` runs every page at tablet.
+- **Changed (`checkPageInvariants`):** phone checks no longer key on `isMobile` alone. `tapTargets`/`tapOverlap` run for every `hasTouch` device (tablet, phone). A route is a *phone surface* when its DOM contains `[data-slot="phone-shell"]`; at phone width a work-surface route (no marker) is held only to page overflow and `phoneNav`, and `tapTargets`, `tapOverlap`, `phoneToolbar` and `scrollCue` apply only to a phone-surface route. New `actionBar` code: a phone surface's `[data-slot="phone-action-bar"]` must stay inside the viewport and above the `BottomNav`. STYLE.md "The device triad" is now "The devices".
+- **Consumer:** record tablet screenshot baselines once (`playwrightProjects` now includes `tablet`); drop `tapTargets`/`phoneToolbar`/`scrollCue` known-gap entries at phone on work-surface pages if you had them only for the phone strictness; tablet tap-target failures on existing pages are new and need fixing or a ticketed known gap.
+- **Breaking:** no for the API; tablet adds a new project and tap-target findings.
+
 ## v0.87.0
 
 - **Added (`design-baseline/layout`): `PhoneShell` and `PhoneFrame`, the phone surface (ADR-0019).** `PhoneShell` is a phone route group's layout: one column, the shipped `BottomNav` (kept visible at every width), all four safe-area insets, no sidebar, root `data-slot="phone-shell"`. `PhoneFrame` is the per-page frame phone archetypes render through: a sticky header (back control, title), the body, and a sticky action bar above the nav with one primary and at most one secondary action (pending spinner, inline error), plus a closed `viewport="owned"` mode with no page scroll. A page never imports `PhoneFrame` (RULES.md rule 12, amended).

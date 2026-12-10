@@ -4,9 +4,10 @@ export interface Device {
   readonly isMobile: boolean;
   readonly hasTouch: boolean;
 }
-export type DeviceName = "desk27" | "laptop14" | "phone";
+export type DeviceName = "desk27" | "laptop14" | "tablet" | "phone";
 export declare const desk27: Device;
 export declare const laptop14: Device;
+export declare const tablet: Device;
 export declare const phone: Device;
 export declare const laptop14Window: Device;
 export declare const widthSweep: ReadonlyArray<Device>;

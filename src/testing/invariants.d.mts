@@ -17,6 +17,7 @@ export type InvariantCode =
   | "phoneNav"
   | "tapTargets"
   | "tapOverlap"
+  | "actionBar"
   | "figureTable"
   | "tableColumn"
   | "scrollCue"
@@ -39,11 +40,11 @@ export interface EvaluatingPage {
 export declare const TAP_TARGET_MIN: number;
 export declare function checkPageInvariants(
   page: EvaluatingPage,
-  device: Pick<Device, "isMobile" | "viewport">,
+  device: Pick<Device, "isMobile" | "hasTouch" | "viewport">,
   options?: InvariantOptions,
 ): Promise<{ failures: string[]; knownGaps: string[] }>;
 export declare function assertPageInvariants(
   page: EvaluatingPage,
-  device: Pick<Device, "isMobile" | "viewport">,
+  device: Pick<Device, "isMobile" | "hasTouch" | "viewport">,
   options?: InvariantOptions,
 ): Promise<string[]>;

@@ -67,7 +67,7 @@ describe("page invariants", () => {
     // much overflow left to scroll; `room` is then the DOCUMENT's room, which such a shell leaves at 0.
     const run = async (pin: string, barTop: number, room: number, targetTop = 700, barH = 60, targetH = 60, scroller?: { overflow: number; scrollTop?: number }) => {
       document.body.innerHTML =
-        `<div class="db-content-column" style="overflow:visible"><nav style="position:fixed"></nav>${scroller ? '<div id="sc" style="overflow-y:auto">' : ""}<button id="t">Target</button><div id="pin" style="overflow:visible;${pin}"><button id="bar">Bar</button></div>${scroller ? "</div>" : ""}</div>`;
+        `<div data-slot="phone-shell" class="db-content-column" style="overflow:visible"><nav style="position:fixed"></nav>${scroller ? '<div id="sc" style="overflow-y:auto">' : ""}<button id="t">Target</button><div id="pin" style="overflow:visible;${pin}"><button id="bar">Bar</button></div>${scroller ? "</div>" : ""}</div>`;
       if (scroller) {
         const sc = document.getElementById("sc")!;
         sc.getBoundingClientRect = () => rect(0, 844);
@@ -1110,5 +1110,59 @@ describe("page invariants", () => {
     expect(await lines('<section data-surface="raised"><table><tbody><tr><td>Zeile</td></tr></tbody></table><ul><li>x</li></ul><p>t</p></section>')).toEqual([]);
     expect(await lines('<div role="tablist"><p>Tab</p></div>')).toEqual([]);
     expect(await lines('<p data-bare-exempt>Hinweis</p>')).toEqual([]);
+  });
+});
+
+describe("surface policy (device × PhoneShell marker)", () => {
+  const run = (html: string, device: Parameters<typeof checkPageInvariants>[1]) => {
+    document.body.innerHTML = html;
+    return checkPageInvariants({ evaluate: async (fn, a) => (fn as (a: unknown) => unknown)(a) as never }, device);
+  };
+  // jsdom has no layout: stub the sizes the checks read, and make everything "visible".
+  const rect = (w: number, h: number) => ({ x: 0, y: 0, left: 0, top: 0, right: w, bottom: h, width: w, height: h, toJSON() {} }) as DOMRect;
+  const withLayout = async <T,>(fn: () => Promise<T>) => {
+    const proto = Element.prototype;
+    const orig = { r: proto.getBoundingClientRect, c: proto.getClientRects };
+    proto.getBoundingClientRect = function (this: Element) { return this.tagName === "BUTTON" ? rect(30, 30) : rect(100, 100); };
+    proto.getClientRects = function (this: Element) { return [proto.getBoundingClientRect.call(this)] as never; };
+    try { return await fn(); } finally { proto.getBoundingClientRect = orig.r; proto.getClientRects = orig.c; }
+  };
+  const bandHtml = '<div data-toolbar-band><span data-joined-label>Status</span></div><button>x</button>';
+  const nav = '<nav style="position:fixed">n</nav>';
+  const codes = (r: { failures: string[] }) => r.failures.map((f) => f.slice(0, f.indexOf(":")));
+
+  it("work surface at phone: inline toolbar and 30px button are not checked", async () => {
+    const r = await withLayout(() => run(`<main>${bandHtml}${nav}</main>`, devices.phone));
+    expect(codes(r)).not.toContain("phoneToolbar");
+    expect(codes(r)).not.toContain("tapTargets");
+  });
+
+  it("work surface at phone: page horizontal overflow still fails", async () => {
+    const set = (o: object, k: string, v: number) => Object.defineProperty(o, k, { configurable: true, value: v });
+    set(document.documentElement, "scrollWidth", 500);
+    try {
+      const r = await run(`<main>${bandHtml}${nav}</main>`, devices.phone);
+      expect(codes(r)).toContain("overflow");
+    } finally {
+      delete (document.documentElement as { scrollWidth?: number }).scrollWidth;
+    }
+  });
+
+  it("phone surface at phone: inline toolbar fails phoneToolbar, 30px button fails tapTargets", async () => {
+    const r = await withLayout(() => run(`<div data-slot="phone-shell">${bandHtml}${nav}</div>`, devices.phone));
+    expect(codes(r)).toEqual(expect.arrayContaining(["phoneToolbar", "tapTargets"]));
+  });
+
+  it("tablet: a 30px button fails tapTargets; the phone toolbar check stays off", async () => {
+    const r = await withLayout(() => run(`<main>${bandHtml}</main>`, devices.tablet));
+    expect(codes(r)).toContain("tapTargets");
+    expect(codes(r)).not.toContain("phoneToolbar");
+    expect(codes(r)).not.toContain("phoneNav");
+  });
+
+  it("phone surface: an action bar overlapping the BottomNav fails; none present passes", async () => {
+    const html = `<div data-slot="phone-shell"><div data-slot="phone-action-bar"></div>${nav}</div>`;
+    expect(codes(await withLayout(() => run(html, devices.phone)))).toContain("actionBar");
+    expect(codes(await withLayout(() => run(`<div data-slot="phone-shell">${nav}</div>`, devices.phone)))).not.toContain("actionBar");
   });
 });

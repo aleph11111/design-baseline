@@ -1,5 +1,5 @@
-// Screenshot baselines: every kind:page archetype at the device triad, rendered
-// only inside the pinned Playwright image (STYLE.md "The device triad").
+// Screenshot baselines: every kind:page archetype at the devices, rendered
+// only inside the pinned Playwright image (STYLE.md "The devices").
 // Run: npm run screenshots  (compare)  /  npm run screenshots:update  (regenerate)
 import { defineConfig } from "@playwright/test";
 import { playwrightProjects } from "./src/testing/devices.mjs";
