@@ -5,6 +5,7 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 ## v0.92.0
 
 - **Added (`design-baseline/archetypes/phone-document-view`, `kind: "phone-page"`): a document list that opens a document as an inline PDF.** Renders through `PhoneFrame`: the list uses the shared list state view, the open document uses the browser's native PDF rendering (no new dependency), and the action bar holds Share (Web Share API, download fallback) and Download, disabled while the document loads or has failed. Also exports `shareOrDownload`.
+- **Changed (screenshots):** the gallery sidebar's "Phone archetypes" group gains a "Phone document view" entry, so every work-surface baseline that shows the sidebar (19 desk27, 11 laptop14) was re-recorded; each differs from trunk only by that one sidebar row.
 - **Consumer:** none required.
 - **Breaking:** no.
 
