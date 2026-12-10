@@ -1,3 +1,7 @@
+---
+ticket: phone-surface-archetype-family
+---
+
 # Phone surface archetype family — design spec
 
 Roadmap: [phone-surface-archetype-family](/docs/backlog/phone-surface-archetype-family.md) · opened 2026-12-10 · decisions delegated by the operator (every open fork takes the recommended option; alternatives are recorded under each decision).
