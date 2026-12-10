@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.94.0
+
+- **Added (`design-baseline/archetypes/phone-lookup-list`): `PhoneLookupList`, a `kind: "phone-page"` archetype (MANIFEST `PLk`, contract `docs/archetypes/phone-lookup-list.md`).** A phone page that finds one record by typing: a search band pinned under the `PhoneFrame` header with an optional type filter, a stack of tappable multi-field result cards (label/value fields, chevron, `onSelect`), the derived query states idle / loading / error / no-match / results through the shared state view (`resolveLookupState`), and an optional `fallback` panel below the results in every non-idle state. The consumer owns the fetch and any debounce.
+- **Added (`check:viewports`):** `phonePinned` — a phone page's `[data-phone-pinned]` band must sit flush under the frame header after the body scrolls to its end.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.93.0
 
 - **Added (`design-baseline/archetypes/phone-launcher`): `PhoneLauncher`, a `kind: "phone-page"` archetype (PhLa, ADR-0019).** The phone home: an optional header-actions band (icon buttons such as a notifications or messages popover) above a 2-column grid of large tiles (icon, title, description). A tile's `action` is a closed union: `{ href }` renders through the required `renderLink(href, children)` router adaptor and navigates; `{ onOpen }` renders a button that opens a sheet the page owns. Loading, empty and error (`isLoading`, `error`, `onRetry`, `emptyMessage`, `labels`) render through the shared list state view. Renders through `PhoneFrame`; a phone-surface page imports it as its one shell. Contract: `docs/archetypes/phone-launcher.md`.
