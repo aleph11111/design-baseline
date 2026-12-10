@@ -1,4 +1,4 @@
-// One baseline per kind:page archetype per device (playwright.config.mjs).
+// One baseline per kind:page archetype per device, and one per kind:phone-page archetype at phone only (playwright.config.mjs).
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -44,19 +44,6 @@ test("list-with-detail-bulk-summary", async ({ page }) => {
   await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await expect(page).toHaveScreenshot("list-with-detail-bulk-summary.png");
 });
-
-// One baseline per kind:phone-page archetype, on the phone surface route (ADR-0019).
-for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page")) {
-  test(`phone-${slug}`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
-    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-    await page.goto(`/#/phone/${slug}`);
-    await page.waitForSelector('[data-slot="phone-frame"]');
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${slug}.png`);
-  });
-}
 
 // phone-document-view's open document (the action bar with Share/Download), the states the list shot never shows.
 test("phone-phone-document-view-open", async ({ page }, testInfo) => {

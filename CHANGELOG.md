@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.106.0
+
+- **Donor (tests):** `tests/screenshots.spec.mjs` carries one `kind: "phone-page"` loop (phone device only, `#/phone/<slug>`) instead of two that wrote the same `<slug>.png`; baselines for all eight phone archetypes already exist and are unchanged. A new `phone-page` MANIFEST entry is picked up with no spec edit. Alternative considered: close the ticket as subsumed — the dedupe was the only remaining work.
+- **Consumer:** none required.
+- **Breaking:** no.
+
 ## v0.105.0
 
 - **Changed (gallery, donor-dev only):** every `kind: "phone-page"` archetype's `#/a/<slug>` page shows one phone device per state: default plus the standard `?state=loading|empty|error`, with no per-archetype wiring (`PHONE_STANDARD_STATES`; archetype extras such as decision-queue's `last`/`undo` stay additive in `PHONE_EXTRA_STATES`).
