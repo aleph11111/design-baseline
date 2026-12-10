@@ -2,7 +2,7 @@
 key: Pt
 slug: phone-thread
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: see the MANIFEST entry
 promoted_at: 2026-12-10
 source_spec_version: 1.0
@@ -19,7 +19,9 @@ A **chronological message thread** on the phone surface: messages run oldest to 
 
 - **Header** — the thread title and an optional back control.
 - **Message list** — messages ordered oldest to newest; the newest sits at the bottom and the page opens scrolled to it. Each message has a side (own or other), a body, an optional sender name and an optional time. A message of the person's own can be *pending* (still sending) or *failed* (not sent, with a retry control).
-- **Composer** — a text field pinned in the action bar with one send action. It stays visible in every state. The return key adds a line; only the send action sends.
+- **Notice** (optional) — a banner above the message list, outside the scroll-to-newest behavior; it stays visible in the loading, empty and error states.
+- **Message meta** (optional) — a line on a message's status row, such as the message's topic; shown whatever the send state.
+- **Composer** — a text field pinned in the action bar with one send action. It stays visible in every state. An optional extra field (such as a topic choice) sits beside the text field in the bar; a draft may be prefilled and stays editable. The return key adds a line; only the send action sends.
 - **Send feedback** — while a send is in flight the send action shows pending and the field stays; a failed send shows its error inline above the field. The bar never disappears.
 - **States** — loading, empty and error of the thread itself render through the shared state view.
 

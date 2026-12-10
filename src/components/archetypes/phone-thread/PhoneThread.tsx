@@ -22,6 +22,8 @@ export type PhoneThreadMessage = {
   /** Not sent; shows `onRetry`. */
   failed?: boolean;
   onRetry?: () => void;
+  /** A line on the status row (e.g. the message's topic); shown in every send state. */
+  meta?: React.ReactNode;
 };
 
 export type PhoneThreadProps = {
@@ -29,6 +31,8 @@ export type PhoneThreadProps = {
   back?: PhoneFrameProps["back"];
   /** Oldest first; the newest message renders at the bottom. */
   messages: PhoneThreadMessage[];
+  /** A banner above the thread (e.g. response time, emergency number); shown in every state. */
+  notice?: React.ReactNode;
   isLoading?: boolean;
   error?: unknown;
   onRetry?: () => void;
@@ -43,6 +47,8 @@ export type PhoneThreadProps = {
     /** Field label (screen readers) and placeholder. Default "Message". */
     label?: string;
     sendLabel?: string;
+    /** An extra control beside the field in the action bar (e.g. a topic select). */
+    extra?: React.ReactNode;
   };
   emptyMessage?: string;
   stateLabels?: ListStateLabels;
@@ -61,6 +67,7 @@ export function PhoneThread({
   title,
   back,
   messages,
+  notice,
   isLoading,
   error,
   onRetry,
@@ -96,15 +103,18 @@ export function PhoneThread({
         },
         error: composer.error,
         lead: (
-          <Textarea
+          <div className="flex items-end gap-2">
+            {composer.extra}
+            <Textarea
             form={formId}
             rows={1}
             aria-label={label}
             placeholder={label}
             value={composer.value}
             onChange={(e) => composer.onChange(e.target.value)}
-            className="max-h-32 min-h-11 resize-none"
-          />
+            className="max-h-32 min-h-11 min-w-0 flex-1 resize-none"
+            />
+          </div>
         ),
       }}
     >
@@ -116,6 +126,7 @@ export function PhoneThread({
           if (canSend) composer.onSend();
         }}
       />
+      {notice}
       {phase === "content" ? (
         <ul data-slot="phone-thread-messages" className="flex flex-col gap-3">
           {messages.map((m) => {
@@ -133,6 +144,7 @@ export function PhoneThread({
                   {m.body}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {m.meta}
                   {m.pending && <span>{pendingLabel}</span>}
                   {m.failed && <span className="text-status-danger-fg">{failedLabel}</span>}
                   {!m.pending && !m.failed && m.sentAt}

@@ -50,4 +50,40 @@ describe("PhoneThread", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalled();
   });
+
+  it("renders notice in every phase and omits it when absent", () => {
+    const r = render(<PhoneThread title="M" messages={msgs} notice={<p>Banner</p>} composer={composer} />);
+    expect(screen.getByText("Banner")).toBeTruthy();
+    r.rerender(<PhoneThread title="M" messages={[]} isLoading notice={<p>Banner</p>} composer={composer} />);
+    expect(screen.getByText("Banner")).toBeTruthy();
+    r.rerender(<PhoneThread title="M" messages={[]} error={new Error("x")} notice={<p>Banner</p>} composer={composer} />);
+    expect(screen.getByText("Banner")).toBeTruthy();
+    r.rerender(<PhoneThread title="M" messages={msgs} composer={composer} />);
+    expect(screen.queryByText("Banner")).toBeNull();
+  });
+
+  it("shows message meta also while pending or failed", () => {
+    render(
+      <PhoneThread
+        title="M"
+        messages={[
+          { id: "a", own: true, body: "x", meta: "Topic A", pending: true },
+          { id: "b", own: true, body: "y", meta: "Topic B", failed: true },
+        ]}
+        composer={composer}
+      />,
+    );
+    expect(screen.getByText("Topic A")).toBeTruthy();
+    expect(screen.getByText("Topic B")).toBeTruthy();
+  });
+
+  it("renders composer.extra beside the field and keeps the prefilled draft editable", () => {
+    const onChange = vi.fn();
+    render(<PhoneThread title="M" messages={msgs} composer={{ ...composer, value: "draft", onChange, extra: <button type="button">Topic</button> }} />);
+    const field = screen.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement;
+    expect(field.value).toBe("draft");
+    expect(screen.getByRole("button", { name: "Topic" }).parentElement).toBe(field.parentElement);
+    fireEvent.change(field, { target: { value: "edited" } });
+    expect(onChange).toHaveBeenCalledWith("edited");
+  });
 });
