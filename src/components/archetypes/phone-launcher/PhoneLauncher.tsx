@@ -89,7 +89,7 @@ export function PhoneLauncher({
   const phase = resolveListState({ isLoading, error, isEmpty: tiles.length === 0 });
   return (
     <PhoneFrame title={title} back={back}>
-      {headerActions && (
+      {headerActions != null && (
         <div data-slot="phone-launcher-header-actions" className="-mt-2 mb-2 flex min-w-0 flex-wrap justify-end gap-1">
           {headerActions}
         </div>
