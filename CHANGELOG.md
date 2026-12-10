@@ -37,17 +37,10 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 
 ## v0.90.0
 
-<<<<<<< HEAD
 - **Added (`design-baseline/archetypes/phone-task-form`): `PhoneTaskForm`, a `kind: "phone-page"` archetype.** A single-column form whose primary action is pinned in `PhoneFrame`'s sticky action bar above `BottomNav`; the shell owns the `<form>` and the pinned primary submits it. `submit.pending` shows a spinner and the pending label on the button (English default derived from the label; pass `pendingLabel` in other languages); `error` renders the submit failure inline above the bar, which never disappears. `state` (`loading` / `empty` / `error`, the shared state view) replaces the fields for the form's own load; the bar stays with its primary disabled. Contract: `docs/archetypes/phone-task-form.md`.
 - **Fixed (`design-baseline/testing/invariants`, `tapOverlap`):** a control under a bottom bar stacked on another bottom-pinned bar (a phone action bar on top of the fixed `BottomNav`) counts as occluded when the page can scroll it clear, not as a stolen tap.
 - **Added (screenshots):** a phone baseline for `phone-task-form`; desk27/laptop14 baselines re-recorded for the gallery sidebar's longer "Phone archetypes" group.
 - **Consumer:** none required. Phone-surface pages can now render `PhoneTaskForm` (lint `pageShell` picks it up from the MANIFEST).
-=======
-- **Added (`design-baseline/archetypes/phone-decision-queue`): `PhoneDecisionQueueShell`, the phone decision queue (`kind: "phone-page"`).** One card fills the viewport and is decided by swipe or by tap. Generic over the item type; one or two consumer-defined decisions (`id`, `label`, `swipe` left/right, right is the affirmative side), card body as a `renderCard` slot, async `onDecide` (pending on the button, error inline above the bar, card stays), optional `onUndo`, progress line, empty-queue state, and `loading` / `error` rendered through `StateView`. Renders through `PhoneFrame` in its `owned` viewport mode; pointer events only, no new dependency. Contract: `docs/archetypes/phone-decision-queue.md`.
-- **Added (gallery, `check:viewports`, screenshots):** the demo shows the live queue plus last-card / empty / loading / error states; `check:viewports` asserts every decision target is at least 44px and inside the safe area above `BottomNav`; the phone baseline is recorded.
-- **Consumer:** none required; import `design-baseline/archetypes/phone-decision-queue` for a swipe/tap triage page.
-- **Breaking:** no.
->>>>>>> 80533f8 (feat(archetypes): phone-decision-queue phone-page archetype (v0.88.0))
 
 ## v0.89.0
 
