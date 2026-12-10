@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { PhoneDetailStackShell, type PhoneDetailCard } from "./index";
+
+afterEach(cleanup);
+
+const cards: PhoneDetailCard[] = [
+  {
+    id: "lot",
+    title: "Lot 1042",
+    status: { label: "Blocked", tone: "danger" },
+    facts: [
+      { label: "Box", value: "A-12" },
+      { label: "Items", value: 12 },
+    ],
+  },
+  { id: "notes", title: "Notes", facts: [{ label: "Owner", value: "Kim" }] },
+];
+
+const bar = (c: HTMLElement) => c.querySelector('[data-slot="phone-frame-action-bar"]');
+
+describe("PhoneDetailStackShell", () => {
+  it("renders each card with its title, status chip and label/value facts through PhoneFrame", () => {
+    const { container } = render(<PhoneDetailStackShell title="Lot 1042" back={{ onBack: () => {} }} cards={cards} />);
+    expect(container.querySelector('[data-slot="phone-frame"]')).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Lot 1042");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Lot 1042", "Notes"]);
+    expect(screen.getByText("Blocked").className).toContain("bg-status-danger-bg");
+    expect(screen.getByText("Box").tagName).toBe("DT");
+    expect(screen.getByText("A-12").tagName).toBe("DD");
+    expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
+  });
+
+  it("renders no action bar when no action is passed", () => {
+    const { container } = render(<PhoneDetailStackShell title="T" cards={cards} />);
+    expect(bar(container)).toBeNull();
+  });
+
+  it("renders exactly one primary action, and its error inline above it", () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <PhoneDetailStackShell title="T" cards={cards} action={{ label: "Move lot", onClick }} actionError="Move failed" />,
+    );
+    const buttons = bar(container)!.querySelectorAll("button");
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]!);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alert").textContent).toBe("Move failed");
+  });
+
+  it("renders loading, error and empty through the shared state view, with no action bar", () => {
+    const action = { label: "Move lot" };
+    const loading = render(<PhoneDetailStackShell title="T" cards={cards} action={action} isLoading />);
+    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    expect(bar(loading.container)).toBeNull();
+    cleanup();
+
+    const onRetry = vi.fn();
+    const failed = render(<PhoneDetailStackShell title="T" cards={[]} action={action} error={new Error("Offline")} onRetry={onRetry} />);
+    expect(screen.getByText("Offline")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(bar(failed.container)).toBeNull();
+    cleanup();
+
+    const empty = render(<PhoneDetailStackShell title="T" cards={[]} action={action} emptyMessage="Nothing stored here" />);
+    expect(screen.getByText("Nothing stored here")).toBeTruthy();
+    expect(bar(empty.container)).toBeNull();
+    // the header title renders in every state
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("T");
+  });
+});
