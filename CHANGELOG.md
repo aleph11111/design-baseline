@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.98.0
+
+- **Fixed (`SearchInput`):** at the touch step (`inputSize="lg"`) with `clearable`, the clear button is its own 44x44 cell beside the input (flex row) instead of an absolutely positioned button over the input edge, so the input keeps its full tap area and `check:viewports` reports no tap overlap. The `pr-16` reserve and `-mr-2.5` offset are gone for that case; the layout depends on props only, so the input is never remounted while typing. sm/default sizes and the `count` badge are unchanged.
+- **Consumer:** none required; phone surfaces may set `clearable` on a touch-density `SearchInput`.
+- **Breaking:** no.
+
 ## v0.97.1
 
 - **Fixed (`PhoneDocumentView`):** Download and the Share fallback no longer navigate the app tab away for a cross-origin PDF (browsers ignore the `download` attribute cross-origin). A cross-origin `url` now opens in a new tab (`target="_blank"`, `rel="noopener"`).
