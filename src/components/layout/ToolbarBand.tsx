@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from "../ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { useIsMobile } from "../../hooks/use-mobile";
+import { useIsBelowXl } from "../../hooks/use-mobile";
 import { cn } from "../../lib/utils";
 import { useLabels } from "../../lib/labels";
 import { ScrollCue } from "../archetypes/shared/ScrollCue";
@@ -75,7 +75,7 @@ export type ToolbarBandProps = {
   viewOptionsLabel?: string;
 };
 
-/** The band's inner layout: desktop row or, below `md`, the filter-sheet row. */
+/** The band's inner layout: desktop row or, below `xl`, the filter-sheet row. */
 export function ToolbarBand({
   toolbar,
   viewSwitch,
@@ -88,11 +88,11 @@ export function ToolbarBand({
   viewOptions,
   viewOptionsLabel: viewOptionsLabelProp,
 }: ToolbarBandProps): React.ReactElement {
-  const isMobile = useIsMobile();
+  const collapsed = useIsBelowXl(); // below `xl` (implies below `md`)
   const L = useLabels();
   const viewOptionsLabel = viewOptionsLabelProp ?? L.view;
 
-  if (isMobile) {
+  if (collapsed) {
     return (
       <MobileBand
         toolbar={has(toolbar) ? toolbar : null}
@@ -305,7 +305,7 @@ function MobileBand({
   viewOptionsLabel: string;
 }): React.ReactElement {
   return (
-    <div className="flex flex-col gap-2">
+    <div data-band-collapsed="" className="flex flex-col gap-2">
       {viewSwitch && (
         <ScrollCue data-view-switch="" className="-mx-4" scrollClassName="px-4">
           <ToolbarBandContext.Provider value={true}>{viewSwitch}</ToolbarBandContext.Provider>

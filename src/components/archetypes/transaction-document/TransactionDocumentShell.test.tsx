@@ -5,7 +5,7 @@ import { TransactionDocumentShell, type TransactionDocumentShellProps } from "./
 import { figureColumnWidth, fitColumns, parseFigure, type LedgerColumn } from "./ledger";
 
 const mobile = vi.hoisted(() => ({ on: false }));
-vi.mock("../../../hooks/use-mobile", () => ({ useIsMobile: () => mobile.on }));
+vi.mock("../../../hooks/use-mobile", () => ({ useIsMobile: () => mobile.on, useIsBelowXl: () => mobile.on }));
 
 afterEach(() => {
   cleanup();

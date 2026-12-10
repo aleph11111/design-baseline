@@ -79,7 +79,7 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1; // + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + widthSweep.length; // + the toolbar-band xl collapse at the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -139,6 +139,34 @@ for (const slug of PAGES) {
     } finally {
       await ctx?.close();
     }
+  }
+}
+
+// ToolbarBand collapses its filters into the sheet below `xl` (1280px) and
+// keeps them inline at xl: statement-with-filters carries joined-label fields.
+for (const device of widthSweep) {
+  const w = device.viewport.width;
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open("statement-with-filters", device));
+    const { inline, trigger } = await page.evaluate(() => {
+      const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+      const band = [...document.querySelectorAll("[data-toolbar-band]")].find(vis);
+      return {
+        inline: band ? [...band.querySelectorAll("[data-joined-label]")].filter(vis).length : -1,
+        trigger: band ? [...band.querySelectorAll("button")].some((b) => vis(b) && /^Filter/.test(b.textContent.trim())) : false,
+      };
+    });
+    const bad = [];
+    if (inline < 0) bad.push("no toolbar band");
+    else if (w < 1280 && (inline > 0 || !trigger)) bad.push(`below xl: ${inline} inline joined-label field(s), Filter trigger ${trigger ? "present" : "missing"} — want all in the sheet`);
+    else if (w >= 1280 && inline === 0) bad.push("at xl: no inline joined-label field — the band must not collapse");
+    report(`toolbar band xl collapse @ sweep ${w}`, { failures: bad, knownGaps: [] });
+  } catch (e) {
+    report(`toolbar band xl collapse @ sweep ${w}`, fail(e.message.split("\n")[0]));
+  } finally {
+    await ctx?.close();
   }
 }
 

@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.104.0
+
+- **Changed (`PageFrame` / `SettingsTableBody` toolbar band):** below the `xl` breakpoint (1280px viewport) the band renders the filter-sheet band — Filter button, summary, count, View icon — instead of inline fields, so touch tablets (1180px) and narrow laptop windows no longer overflow with 4 joined-label fields. At `xl` and wider nothing changes (inline up to `MAX_INLINE_FIELDS`, the rest in the sheet). New `useIsBelowXl` next to `useIsMobile` in `hooks/use-mobile`.
+- **Donor:** `check:viewports` gains a toolbar-band collapse case at the sweep widths (1024/1133 sheet, 1280 inline).
+- **Consumer:** tests that stub `matchMedia` and render a desktop band must set `window.innerWidth >= 1280` (jsdom defaults to 1024); a consumer `vi.mock` of `hooks/use-mobile` must also provide `useIsBelowXl`. A route skipped for `toolbar-band-collapse-below-xl` can be un-skipped.
+- **Breaking:** no.
+
 ## v0.103.0
 
 - **Added (`phone-decision-queue`):** optional `emptyAction?: React.ReactNode` on `PhoneDecisionQueueShell`, the exhausted-queue state's single next-step action (passed to the empty `StateView`'s `action`). Ignored while loading, on error, or while cards remain; omitted renders as before.

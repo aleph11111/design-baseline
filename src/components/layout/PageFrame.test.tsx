@@ -78,7 +78,7 @@ describe("PageFrame — one page frame (ADR-0008)", () => {
   });
 });
 
-describe("PageFrame — mobile filter sheet (below md)", () => {
+describe("PageFrame — mobile filter sheet (below xl)", () => {
   const FILTERS = [
     "Jahr",
     "Monat",
@@ -106,7 +106,7 @@ describe("PageFrame — mobile filter sheet (below md)", () => {
     })) as unknown as typeof window.matchMedia;
   }
 
-  afterEach(() => setViewport(1024));
+  afterEach(() => setViewport(1280));
 
   function renderVariance() {
     return render(
@@ -284,7 +284,7 @@ describe("PageFrame — mobile filter sheet (below md)", () => {
   });
 
   it("wraps the desktop view switch in a shrinkable scroll slot", () => {
-    setViewport(1024);
+    setViewport(1280);
     renderVariance();
     const slot = document.querySelector("[data-view-switch]");
     expect(slot?.className).toContain("max-w-full");
@@ -292,8 +292,18 @@ describe("PageFrame — mobile filter sheet (below md)", () => {
     expect(slot?.className).toContain("overflow-x-auto");
   });
 
-  it("renders the first fields inline at md and wider; the rest sit behind Filter", () => {
+  it("collapses every filter into the sheet below xl, tablet width included", () => {
     setViewport(1024);
+    renderVariance();
+    // Not md-mobile (>= 768) but below xl: no inline field, all behind Filter.
+    expect(screen.queryByRole("combobox", { name: "Jahr" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+    const sheet = document.querySelector("[data-filter-sheet]") as HTMLElement;
+    expect(within(sheet).getByRole("combobox", { name: "Jahr" })).toBeTruthy();
+  });
+
+  it("renders the first fields inline at xl and wider; the rest sit behind Filter", () => {
+    setViewport(1280);
     renderVariance();
     expect(screen.getByRole("combobox", { name: "Jahr" }).className).toContain(
       "h-9",
@@ -316,7 +326,7 @@ describe("PageFrame — stack body (ADR-0015)", () => {
       dispatchEvent: () => false,
     })) as unknown as typeof window.matchMedia;
   }
-  afterEach(() => setViewport(1024));
+  afterEach(() => setViewport(1280));
 
   function renderStack() {
     return render(
