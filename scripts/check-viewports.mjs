@@ -489,7 +489,8 @@ for (const [radio, shot, query] of TD_VARIANTS) {
         // 69px (stacked locks made it 77px); a single-line label row is about 56px.
         const lockAdds = await page.$$eval('[data-slot="td-ledger"] tbody tr', (trs) => trs.map((tr) => { const td = tr.firstElementChild, cs = getComputedStyle(td); const inner = [...td.children].reduce((h, c) => h + c.getBoundingClientRect().height, 0); return Math.round(tr.getBoundingClientRect().height - (inner + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom))); }));
         if (name === "laptop14" && (lockAdds.some((d) => d > 2) || rowH.some((h) => h > 72))) bad.push(`ledger: locked row ${rowH.join("/")}px is taller than its label cell (excess ${lockAdds.join("/")}px)`);
-        if (cellH.some((h) => h > (name === "phone" ? 48 : 28))) bad.push(`ledger: locked cell ${cellH.join("/")}px high, want one line`);
+        // touch devices (phone, tablet) hold the 44pt lock trigger, so one line is 44px there
+        if (cellH.some((h) => h > (device.hasTouch ? 48 : 28))) bad.push(`ledger: locked cell ${cellH.join("/")}px high, want one line`);
         const inline = await page.$$eval('[data-slot="td-lock-compact"]', (els) => els.every((el) => { const b = el.querySelector("button").getBoundingClientRect(), t = el.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2) < 4 && b.height <= t.height + 1; }));
         if (!inline) bad.push("ledger: compact lock not inline beside its figure");
         // the column lock is a header action on the slot's title line (a lock button inside the ledger card's header), reachable by name
