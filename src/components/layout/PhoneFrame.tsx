@@ -8,7 +8,7 @@ import { useLabels } from "../../lib/labels";
 export interface PhoneAction {
   label: string;
   onClick?: () => void;
-  type?: "button" | "submit";
+  type?: React.ButtonHTMLAttributes<HTMLButtonElement>["type"];
   form?: string;
   /** Shows a spinner and disables the button; the bar stays in place. */
   pending?: boolean;

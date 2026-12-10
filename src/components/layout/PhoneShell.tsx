@@ -7,7 +7,6 @@ export interface PhoneShellProps {
   nav: React.ComponentProps<typeof BottomNav>;
   /** The routed phone page: exactly one `kind: "phone-page"` archetype. */
   children: React.ReactNode;
-  className?: string;
 }
 
 /**
@@ -20,7 +19,7 @@ export interface PhoneShellProps {
  * `PhoneFrame` pins its action bar above the nav, and pads the column by it so
  * content never scrolls under the nav.
  */
-export function PhoneShell({ nav, children, className }: PhoneShellProps) {
+export function PhoneShell({ nav, children }: PhoneShellProps) {
   return (
     <div
       data-slot="phone-shell"
@@ -28,7 +27,6 @@ export function PhoneShell({ nav, children, className }: PhoneShellProps) {
         "[--phone-nav-h:calc(3.5rem+env(safe-area-inset-bottom))]",
         "flex min-h-dvh flex-col bg-background",
         "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[var(--phone-nav-h)] pl-[env(safe-area-inset-left)]",
-        className,
       )}
     >
       {children}
