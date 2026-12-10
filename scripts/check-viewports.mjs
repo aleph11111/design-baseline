@@ -174,8 +174,11 @@ for (const s of STEPS) {
     await page.waitForSelector('[data-state="collapsed"]', { timeout: 5000 });
     await page.waitForTimeout(400); // sidebar width transition
     const result = await checkPageInvariants(page, devices.tablet, { knownGaps: KNOWN_GAPS, column: columnFor("form-page", "tablet") });
-    const small = await page.$$eval('[data-sidebar="menu-button"]', (els) => els.map((el) => el.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).map((r) => `${Math.round(r.width)}x${Math.round(r.height)}`));
-    if (small.length) result.failures.push(`collapsed rail: menu buttons under 44pt (${small.join(", ")})`);
+    // every interactive control in the rail (menu buttons, the `aboveNav` switcher, anything else), and each must fit inside the rail
+    const small = await page.$$eval('[data-sidebar="sidebar"] :is(a[href], button, [role="button"])', (els) => els.filter((el) => el.getClientRects().length).map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width < 44 || r.height < 44).map(({ el, r }) => `${el.getAttribute("data-sidebar") ?? el.tagName.toLowerCase()} ${Math.round(r.width)}x${Math.round(r.height)}`));
+    if (small.length) result.failures.push(`collapsed rail: controls under 44pt (${small.join(", ")})`);
+    const overflow = await page.$$eval('[data-sidebar="menu-button"]', (els) => { const rail = els[0]?.closest('[data-sidebar="sidebar"]')?.getBoundingClientRect(); return rail ? els.filter((el) => el.getBoundingClientRect().right > rail.right).length : 0; });
+    if (overflow) result.failures.push(`collapsed rail: ${overflow} menu button(s) overflow the rail width`);
     report(label, result);
   } catch (e) {
     report(label, fail(e.message.split("\n")[0]));
