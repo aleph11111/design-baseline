@@ -1566,16 +1566,21 @@ describe("the `pageShell` rule — a page renders one kind:page archetype shell,
     });
     it("fails a phone shell on a work-surface page", () =>
       expect(ps(ph("phone-launcher") + pkgShell, "src/app/x/page.tsx")[0].message).toContain("phone archetype on a work-surface page"));
-    it("reports no-fit with an empty phone-page list", () => {
-      const hits = scanFile("src/phone/a.tsx", ph("phone-launcher"), compileRules([pr], ["src"], shells, []));
-      expect(hits).toHaveLength(1);
-      expect(hits[0].message).toContain("choosing-a-page-archetype");
-      expect(hits[0].message).toContain("no fit");
-    });
-    it("loadPhoneShells reads kind:phone-page slugs from a fixture MANIFEST", () => {
+    it("reports no-fit with an empty phone-page list from a fixture MANIFEST", () => {
       const dir = mkdtempSync(join(tmpdir(), "phone-"));
-      writeFileSync(join(dir, "m.json"), JSON.stringify({ archetypes: [{ slug: "a", kind: "page" }, { slug: "phone-x", kind: "phone-page" }] }));
-      expect(loadPhoneShells(dir, "m.json")).toEqual(["phone-x"]);
+      try {
+        writeFileSync(join(dir, "m.json"), JSON.stringify({ archetypes: [{ slug: "a", kind: "page" }] }));
+        const none = loadPhoneShells(dir, "m.json");
+        expect(none).toEqual([]);
+        const hits = scanFile("src/phone/a.tsx", ph("phone-launcher"), compileRules([pr], ["src"], shells, none));
+        expect(hits).toHaveLength(1);
+        expect(hits[0].message).toContain("choosing-a-page-archetype");
+        expect(hits[0].message).toContain("no fit");
+        writeFileSync(join(dir, "m.json"), JSON.stringify({ archetypes: [{ slug: "a", kind: "page" }, { slug: "phone-x", kind: "phone-page" }] }));
+        expect(loadPhoneShells(dir, "m.json")).toEqual(["phone-x"]);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     });
   });
 

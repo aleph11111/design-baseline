@@ -398,8 +398,8 @@ function findHandRolledCombobox(text) {
   return hits;
 }
 
-// The slugs of every `kind: "page"` archetype in the design-baseline MANIFEST — the shells a
-// page may render. Resolution order: the rule's `manifest` path (repo-root-relative), then the
+// The slugs of every archetype of one `kind` in the design-baseline MANIFEST (`page`: the shells a
+// page may render; `phone-page`: the phone shells). Resolution order: the rule's `manifest` path (repo-root-relative), then the
 // installed package (`node_modules/design-baseline/…`, what a consumer's vendored copy of this
 // script reads), then the MANIFEST beside this script (the donor itself, or the script run
 // from the package). The installed package wins over the script-relative one because a
@@ -591,6 +591,12 @@ function compileRules(rules, targets, pageShells, phoneShells = []) {
     }
     // `phoneSurface` files are in scope even when `include` (the work-surface glob) misses them.
     const phoneGlobs = rule.pageShell ? compileGlobs(rule, 'phoneSurface') : [];
+    if (targets && phoneGlobs.length && !phoneGlobs.some((glob) => includeReachableUnder(glob, targets))) {
+      throw new CompileError(
+        `lint:design — rule ${rule.id}: unreachable phoneSurface glob(s) ${phoneGlobs.join(', ')} — ` +
+          `no path under targets ${JSON.stringify(targets)} can match; phone pages would go unscanned.`,
+      );
+    }
     return {
       re,
       aliasSource,
