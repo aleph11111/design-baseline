@@ -17,9 +17,18 @@ export interface PhoneDocument {
 /** The opened document: a PDF address plus its own loading/error state. */
 export interface PhoneOpenDocument {
   title: string;
-  /** Address of the PDF; the browser renders it inline. */
+  /** Address of the PDF; the browser renders it inline and Share sends it. */
   url: string;
-  /** File name for the download fallback. Default: the title plus `.pdf`. */
+  /**
+   * A download address that asks the browser to save the file (the server
+   * answers with an attachment header). Download uses it instead of `url`.
+   * Without it, a cross-origin `url` opens in a new tab rather than saving.
+   */
+  downloadUrl?: string;
+  /**
+   * File name for the download. Default: the title plus `.pdf`. Honoured only
+   * for same-origin or blob addresses; otherwise the server decides the name.
+   */
   filename?: string;
   isLoading?: boolean;
   error?: unknown;
@@ -51,8 +60,10 @@ export interface PhoneDocumentViewProps {
   labels?: PhoneDocumentViewLabels;
 }
 
+type DownloadDoc = Pick<PhoneOpenDocument, "title" | "url" | "downloadUrl" | "filename">;
+
 /** Share the PDF through the Web Share API; download it where sharing is unavailable. */
-export async function shareOrDownload(doc: Pick<PhoneOpenDocument, "title" | "url" | "filename">): Promise<void> {
+export async function shareOrDownload(doc: DownloadDoc): Promise<void> {
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
       await navigator.share({ title: doc.title, url: doc.url });
@@ -64,11 +75,22 @@ export async function shareOrDownload(doc: Pick<PhoneOpenDocument, "title" | "ur
   download(doc);
 }
 
-function download(doc: Pick<PhoneOpenDocument, "title" | "url" | "filename">) {
+function isSameOrigin(href: string): boolean {
+  try {
+    const u = new URL(href, window.location.href);
+    return u.protocol === "blob:" || u.protocol === "data:" || u.origin === window.location.origin;
+  } catch {
+    return true;
+  }
+}
+
+function download(doc: DownloadDoc) {
   const a = document.createElement("a");
-  a.href = doc.url;
-  a.download = doc.filename ?? `${doc.title}.pdf`;
+  a.href = doc.downloadUrl ?? doc.url;
   a.rel = "noopener";
+  // The `download` attribute is ignored cross-origin and the click then navigates the tab: keep the app open.
+  if (!doc.downloadUrl && !isSameOrigin(doc.url)) a.target = "_blank";
+  else a.download = doc.filename ?? `${doc.title}.pdf`;
   a.click();
 }
 

@@ -36,7 +36,11 @@ Pick it over its neighbours (`docs/CHOOSING-A-SURFACE.md`):
 3. **Share and download.** The pinned action bar holds exactly two actions:
    share (primary) and download (secondary). Share uses the platform share
    sheet where one exists and downloads the file where it does not. A person
-   dismissing the share sheet is not an error.
+   dismissing the share sheet is not an error. The page may supply a download
+   address that asks the browser to save the file; download uses it. Without
+   one, a file from another origin opens in a new tab instead of replacing the
+   app. The file name is honoured only for same-origin or blob addresses;
+   otherwise the server's own disposition decides the name.
 4. **Back.** The header back control returns from the open document to the list.
    On the list it leaves the document area, if the page offers that.
 5. **Document loading and error.** While the open document loads the body shows
