@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.91.0
+
+- **Fixed (`design-baseline/testing/invariants`, `actionBar`):** the check queried `[data-slot="phone-action-bar"]`, a slot no component emits, so it matched nothing and never reported a phone action bar leaving the viewport or overlapping `BottomNav`. It now queries `phone-frame-action-bar`, the slot `PhoneFrame` ships; a unit test renders real `PhoneShell`/`PhoneFrame` markup so a rename fails it. Every shipped phone archetype demo passes the now-live check.
+- **Consumer:** none required. A phone-surface page whose action bar is covered by the `BottomNav` or leaves the viewport now fails `actionBar`.
+- **Breaking:** no.
+
 ## v0.90.0
 
 - **Added (`design-baseline/archetypes/phone-task-form`): `PhoneTaskForm`, a `kind: "phone-page"` archetype.** A single-column form whose primary action is pinned in `PhoneFrame`'s sticky action bar above `BottomNav`; the shell owns the `<form>` and the pinned primary submits it. `submit.pending` shows a spinner and the pending label on the button (English default derived from the label; pass `pendingLabel` in other languages); `error` renders the submit failure inline above the bar, which never disappears. `state` (`loading` / `empty` / `error`, the shared state view) replaces the fields for the form's own load; the bar stays with its primary disabled. Contract: `docs/archetypes/phone-task-form.md`.
