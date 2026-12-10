@@ -445,6 +445,20 @@
       "spec": "docs/archetypes/phone-detail-stack.md",
       "primitives_dir": "src/components/archetypes/phone-detail-stack",
       "example": "src/examples/phone-detail-stack-demo.tsx"
+    },
+    {
+      "key": "PTf",
+      "namespace": "baseline",
+      "slug": "phone-task-form",
+      "displayName": "Phone task form",
+      "kind": "phone-page",
+      "version": "1.0",
+      "promoted_from": "brickshop-manager (/mobile/lots/new, /mobile/lots/photos, /box-checker), behandlungskompass (/portal/entscheidung/[strecke])",
+      "promoted_at": "2026-12-10",
+      "source_spec_version": "n/a (no source spec — phone-surface family synthesis, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)",
+      "spec": "docs/archetypes/phone-task-form.md",
+      "primitives_dir": "src/components/archetypes/phone-task-form",
+      "example": "src/examples/phone-task-form-demo.tsx"
     }
   ],
   "_methodology_note": "Cross-archetype methodology docs — the selection/placement/stack/adoption laws the individual archetype specs defer to. Not page shapes; no primitives or demos. `governs` lists the archetype keys each doc's rules bear on. Adopted from the hk-crm 360° audit (2026-07); see docs/adr/0002-adopt-baseline-upstream-methodology.md.",

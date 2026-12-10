@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.90.0
+
+- **Added (`design-baseline/archetypes/phone-task-form`): `PhoneTaskForm`, a `kind: "phone-page"` archetype.** A single-column form whose primary action is pinned in `PhoneFrame`'s sticky action bar above `BottomNav`; the shell owns the `<form>` and the pinned primary submits it. `submit.pending` shows a spinner and the pending label on the button (English default derived from the label; pass `pendingLabel` in other languages); `error` renders the submit failure inline above the bar, which never disappears. `state` (`loading` / `empty` / `error`, the shared state view) replaces the fields for the form's own load; the bar stays with its primary disabled. Contract: `docs/archetypes/phone-task-form.md`.
+- **Fixed (`design-baseline/testing/invariants`, `tapOverlap`):** a control under a bottom bar stacked on another bottom-pinned bar (a phone action bar on top of the fixed `BottomNav`) counts as occluded when the page can scroll it clear, not as a stolen tap.
+- **Added (screenshots):** a phone baseline for `phone-task-form`; desk27/laptop14 baselines re-recorded for the gallery sidebar's longer "Phone archetypes" group.
+- **Consumer:** none required. Phone-surface pages can now render `PhoneTaskForm` (lint `pageShell` picks it up from the MANIFEST).
+
 ## v0.89.0
 
 - **Added (`design-baseline/archetypes/phone-detail-stack`): `PhoneDetailStackShell`, the first `kind: "phone-page"` archetype (Pd).** A read-only record on the phone surface: a stack of cards (title, status chip keyed to the shared workflow tone, label/value facts) through `PhoneFrame`, with an optional single primary action pinned above `BottomNav` (pending on the button, error inline above the bar). Loading, empty and error render through the shared state view; the action bar shows only once the record has loaded. Contract: `docs/archetypes/phone-detail-stack.md`.
