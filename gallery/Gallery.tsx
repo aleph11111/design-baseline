@@ -47,7 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useSidebar } from "@/components/ui/sidebar";
 import { ARCHETYPES, findArchetype, type ArchetypeEntry } from "./registry";
 import { LAYOUT_PRIMS, findLayoutPrim, type LayoutPrim } from "./layout-demos";
-import { PhoneDevice, PhoneRoute } from "./phone-demos";
+import { PHONE_DEMO_STATES, PhoneDevice, PhoneRoute } from "./phone-demos";
 
 // Safe lucide icons (all proven to resolve via the existing demos).
 const ICON_BY_SLUG: Record<string, LucideIcon> = {
@@ -137,7 +137,15 @@ function ArchetypePage() {
   const a = findArchetype(slug);
   if (!a) return <Navigate to="/" replace />;
   // A phone page renders inside PhoneShell, never AppShell: show its phone route at phone width.
-  if (a.kind === "phone-page") return <PhoneDevice slug={a.slug} />;
+  if (a.kind === "phone-page")
+    return (
+      <div className="flex flex-wrap gap-6">
+        <PhoneDevice slug={a.slug} label="live" />
+        {(PHONE_DEMO_STATES[a.slug] ?? []).map((v) => (
+          <PhoneDevice key={v.state} slug={a.slug} state={v.state} label={v.label} />
+        ))}
+      </div>
+    );
   const Demo = a.Demo;
   return (
     // The info bar lives in the header slot (full-bleed); AppShell's <main>

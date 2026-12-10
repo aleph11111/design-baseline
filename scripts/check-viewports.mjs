@@ -687,6 +687,38 @@ for (const slug of PHONE_PAGES) {
       });
       if (unpinned.length) bad.push(`phonePinned: pinned band scrolled away (${unpinned.join("; ")})`);
     }
+    if (slug === "phone-decision-queue") {
+      // Every decision target (the bar's buttons, the up-decision control, Undo) is at least 44px and wholly inside the
+      // viewport above BottomNav, and the page never scrolls vertically — in the live and the undo state.
+      const W = devices.phone.viewport.width;
+      const checkState = async (label) => {
+        const targets = await page.$$eval('[data-slot="phone-frame-action-bar"] button, [data-slot="phone-frame-body"] button', (bs) =>
+          bs.map((b) => { const r = b.getBoundingClientRect(); return { n: (b.textContent ?? "").trim(), h: r.height, w: r.width, t: r.top, b: r.bottom, l: r.left, r: r.right }; }));
+        const nav = await page.$eval('[data-slot="phone-shell"] > nav', (n) => n.getBoundingClientRect().top);
+        if (!targets.some((t) => t.n)) bad.push(`decisionQueue (${label}): no decision target`);
+        for (const t of targets) {
+          if (t.h < 44 || t.w < 44) bad.push(`decisionQueue (${label}): "${t.n}" target ${Math.round(t.w)}x${Math.round(t.h)}px, want >= 44px`);
+          if (t.t < 0 || t.l < 0 || t.r > W || t.b > nav + 0.5) bad.push(`decisionQueue (${label}): "${t.n}" outside the safe area (${Math.round(t.t)}-${Math.round(t.b)}px, nav at ${Math.round(nav)}px)`);
+        }
+        await page.evaluate(() => window.scrollTo(0, 9999));
+        const y = await page.evaluate(() => window.scrollY);
+        if (y > 0) bad.push(`decisionQueue (${label}): the page scrolls vertically (scrollY ${y} after scrollTo 9999)`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        return targets;
+      };
+      await checkState("live");
+      await page.goto(`${gallery.url}/#/phone/${slug}?state=undo`);
+      await page.reload();
+      await page.waitForSelector('[data-slot="phone-shell"] h1');
+      await page.waitForTimeout(300);
+      const undoTargets = await checkState("undo");
+      if (!undoTargets.some((t) => /undo/i.test(t.n))) bad.push("decisionQueue: no Undo control in the undo state");
+      // back to the live queue, so the contact-sheet shot below is the live state
+      await page.goto(`${gallery.url}/#/phone/${slug}`);
+      await page.reload();
+      await page.waitForSelector('[data-slot="phone-shell"] h1');
+      await page.waitForTimeout(300);
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     const file = `${slug.replace(/[^\w-]/g, "_")}--phone.jpg`;
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });

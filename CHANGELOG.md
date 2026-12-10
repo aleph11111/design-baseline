@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.95.0
+
+- **Added (`design-baseline/archetypes/phone-decision-queue`): `PhoneDecisionQueueShell`, the phone decision queue (`kind: "phone-page"`).** One card fills the viewport and is decided by swipe or by tap. Generic over the item type; one to three consumer-defined decisions (`id`, `label`, `swipe` left / right / up; right is the affirmative side, up renders a full-width control under the card), card body as a `renderCard` slot, async `onDecide` (pending on the button, error inline above the bar, card stays), optional `onUndo`, progress line, empty-queue state, and `loading` / `error` rendered through `StateView`. Renders through `PhoneFrame` in its `owned` viewport mode; pointer events only (the pointer is captured only once a drag starts, so a tap on a control inside the card still works), no new dependency. Contract: `docs/archetypes/phone-decision-queue.md`.
+- **Added (gallery, `check:viewports`, screenshots):** the demo shows the live queue plus last-card / undo / empty / loading / error states; `check:viewports` asserts every decision target and the Undo control is at least 44px and inside the safe area; the phone baseline is recorded.
+- **Consumer:** none required; import `design-baseline/archetypes/phone-decision-queue` for a swipe/tap triage page.
+- **Breaking:** no.
+
 ## v0.94.0
 
 - **Added (`design-baseline/archetypes/phone-lookup-list`): `PhoneLookupList`, a `kind: "phone-page"` archetype (MANIFEST `PLk`, contract `docs/archetypes/phone-lookup-list.md`).** A phone page that finds one record by typing: a search band pinned under the `PhoneFrame` header with an optional type filter, a stack of tappable multi-field result cards (label/value fields, chevron, `onSelect`), the derived query states idle / loading / error / no-match / results through the shared state view (`resolveLookupState`), and an optional `fallback` panel below the results in every non-idle state. The consumer owns the fetch and any debounce.
