@@ -59,6 +59,7 @@ export * from "@/components/archetypes/list-with-detail";
 export * from "@/components/archetypes/matrix-grid";
 export * from "@/components/archetypes/native-browser-dialog";
 export * from "@/components/archetypes/overline-typed";
+export * from "@/components/archetypes/phone-task-form";
 export * from "@/components/archetypes/print-statement";
 export * from "@/components/archetypes/phone-detail-stack";
 export * from "@/components/archetypes/raw-input";
