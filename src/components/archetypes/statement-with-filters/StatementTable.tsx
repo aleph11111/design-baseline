@@ -15,6 +15,7 @@ import {
   FigureTable,
   FigureRow,
   statementGridClass,
+  statementTemplateClass,
 } from "../shared";
 
 export type StatementTableProps = {
@@ -36,7 +37,11 @@ export type StatementTableProps = {
   highlightColumns?: readonly number[];
   /** Accessible name of the header dot marker (the legend's wording). Default "Different source than base period". */
   highlightLabel?: string;
-  /** `<StatementRow>` / `<StatementTotalRow>` children. */
+  /**
+   * `<StatementRow>` / `<StatementTotalRow>` children — direct children (a
+   * fragment is fine): each row is a subgrid of the table, so a wrapper element
+   * around rows would collapse into the label column.
+   */
   children: React.ReactNode;
   className?: string;
 };
@@ -98,6 +103,7 @@ export function StatementTable({
       <HighlightContext.Provider value={highlighted}>
         <FigureTable
           grid={grid}
+          template={statementTemplateClass(columns.length - 1)}
           columns={header}
           headerCellClassNames={
             highlighted.size ? columns.map((_, i) => (highlighted.has(i - 1) ? HIGHLIGHT_HEADER : undefined)) : undefined
@@ -358,7 +364,7 @@ export function StatementRow({
     return (
       <div
         className={cn(
-          "flex items-center bg-card",
+          "col-span-full flex items-center bg-card",
           ONE_LINE,
           "border-b border-border/40",
           COL_HEADER_CLASS,

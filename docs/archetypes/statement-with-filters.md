@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.8
+version: 2.9
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,12 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.9 (2026-12-11) — figures never overflow their column (Layer 6).** A
+> figure column is never narrower than its widest figure; when the figures
+> need the room the label column yields first, down to its floor, and only
+> then does the table scroll sideways. Layout is unchanged wherever the
+> figures already fit.
+>
 > **v2.8 (2026-12-11) — highlighted period columns (Layer 6).** A period
 > column whose figures come from a different source than the report's base
 > period is highlighted — a tinted header cell with a dot marker and a tinted
@@ -220,6 +226,13 @@ The toolbar is the archetype's signature layer.
   background matching its row, so scrolled figures never show through it. At a
   laptop-width table (the 14-inch laptop device) twelve month columns plus the
   label column fit without horizontal scrolling.
+- **Figures never overflow their column.** A figure column is never narrower
+  than the widest figure in it, header included, so a figure never paints over
+  its neighbour. When the figures need more room than the quarter-wide label
+  leaves, the label column yields first — narrowing and truncating down to a
+  floor of about 180px (never wider than its quarter share, so a narrow
+  table keeps its narrow label) — and only past that floor does the
+  table scroll sideways.
 - **Zero figures** render as the muted empty-figure dash, not as a literal 0.
 
 - **Disclosure.** A row with children may carry an expand / collapse control

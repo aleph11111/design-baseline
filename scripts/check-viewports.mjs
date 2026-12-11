@@ -84,7 +84,11 @@ const browser = await launchChrome();
 // there) and the loop navigates by URL instead of clicking the strip.
 const TD_VARIANTS = [["Sales order", "transaction-document-order"], ["Shipped, no scan", "transaction-document-shipped", "?variant=shipped"], ["Offer", "transaction-document-offer"], ["Purchase order", "transaction-document-purchase"], ["Compact locks", "transaction-document-compact"], ["Worst-case title", "transaction-document-worst-title", "?variant=worst-title"], ["Locked line, Start picking", "transaction-document-locked-start", "?variant=locked-start"], ["Large amounts", "transaction-document-large-amounts", "?variant=large-amounts"]];
 const failures = [];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + grouped-list work queue
+// statement-with-filters' figure-width worst case (`?variant=federation`): 13 columns of 7-digit
+// figures with decimals and accounting negatives. `figureOverflow` (invariants) must hold — no
+// figure paints over its neighbour; the label column yields first, then the table scrolls.
+const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation"]];
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -830,11 +834,36 @@ for (const slug of PHONE_PAGES) {
   }
 }
 
+for (const [radio, shot, query] of SWF_VARIANTS) {
+  for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) => [`sweep ${d.viewport.width}`, d])]) {
+    const label = `statement-with-filters ${radio} @ ${name}`;
+    let ctx;
+    try {
+      let page;
+      ({ ctx, page } = await open("statement-with-filters", device, query));
+      const triad = name in devices;
+      const knownGaps = { ...KNOWN_GAPS, ...pageGaps("statement-with-filters"), ...(triad ? {} : sweepGaps("statement-with-filters", device.viewport.width)) };
+      const result = await checkPageInvariants(page, device, { knownGaps, column: triad ? columnFor("statement-with-filters", name) : undefined, fullBleed: FULL_BLEED.includes("statement-with-filters") });
+      if (!(await page.$$eval('[data-slot="figure-table-header"] > *', (els) => els.length === 14))) result.failures.push(`${radio}: the variant does not render 13 figure columns`);
+      if (triad) {
+        const file = `${shot}--${name}.jpg`;
+        await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });
+        shots.push({ slug: shot, name, file, problems: [...result.failures, ...result.knownGaps] });
+      }
+      report(label, result);
+    } catch (e) {
+      report(label, fail(e.message.split("\n")[0]));
+    } finally {
+      await ctx?.close();
+    }
+  }
+}
+
 await browser.close();
 gallery.close();
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const rows = [...PAGES, "analytics-dashboard-edit", "matrix-grid-inspector", "matrix-grid-workbench", ...TD_VARIANTS.map(([, shot]) => shot), "grouped-list-work-queue", ...PHONE_PAGES].map((slug) => {
+const rows = [...PAGES, "analytics-dashboard-edit", "matrix-grid-inspector", "matrix-grid-workbench", ...TD_VARIANTS.map(([, shot]) => shot), ...SWF_VARIANTS.map(([, shot]) => shot), "grouped-list-work-queue", ...PHONE_PAGES].map((slug) => {
   const cells = Object.keys(devices).filter((name) => !PHONE_PAGES.includes(slug) || name === "phone").map((name) => {
     const s = shots.find((x) => x.slug === slug && x.name === name);
     if (!s) return `<figure class="bad"><figcaption>${name}: not rendered</figcaption></figure>`;
