@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-10
-status: ready
+status: done
 depends_on: [archetype-gap-phone-grouped-collapsible-list]
 value: normal
 conventional_hours: 8
