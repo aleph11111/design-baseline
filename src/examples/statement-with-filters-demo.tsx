@@ -317,6 +317,9 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         focusing a label shows its full name and account code. In 2026,
         November and December are forecast months: their columns are tinted
         and marked with a dot in the header.
+        The <strong>Federation</strong> entity reports 7-digit figures in
+        accounting style across thirteen columns: no figure crosses into the
+        next column — the label narrows first, then the table scrolls.
       </p>
 
       <StatementWithFiltersShell

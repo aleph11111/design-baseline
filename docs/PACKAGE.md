@@ -655,6 +655,7 @@ deleted or tightened by the MAJOR bumps that shipped in `v0.2.0`:
 | `statement-with-filters` (MANIFEST 2.8, v0.118.0) | `StatementRow.indent` | deprecated, ignored (rows are one line; hierarchy is `tier`) | Replace `indent` with `tier` (`group` / `subgroup` / `leaf`) per the contract's tier keying rule; mark the bottom-line `StatementTotalRow` `tier="grand-total"`; move codes from the label into `code` |
 | `statement-with-filters` (MANIFEST 2.9, v0.119.0) | `StatementRow` `disclosure`, `trailing`, `kind` | added (optional) | Move a chevron button out of `label` into `disclosure`, badges / dots / links / icons into `trailing`, and adjustment / KPI row styling into `kind` |
 | `statement-with-filters` (MANIFEST 2.10, v0.120.0) | `StatementTable` `highlightColumns`, `highlightLabel` | added (optional) | Replace per-cell `className` tints of non-base-period months with `highlightColumns` (indices into `columns`) and pass the legend wording as `highlightLabel` |
+| `statement-with-filters` (MANIFEST 2.11, v0.121.0) | `statementGridClass` (shared) | changed: returns the subgrid row class | Only a direct caller outside `StatementTable` is affected: pass `template={statementTemplateClass(count)}` to the enclosing `FigureTable` |
 
 A consumer carrying any of these should **converge each archetype first**: move its
 call sites to the closed API against its own vendored copy, one archetype per
