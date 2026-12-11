@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-11
-status: needs-enrichment
+status: done
 value: normal
 conventional_hours: 2
 conventional_hours_by: agent
