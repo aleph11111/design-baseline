@@ -142,7 +142,10 @@ function DetailCard({
       className="rounded-lg border border-border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id={headingId} className="min-w-0 flex-1 text-base font-semibold">
+        <h2
+          id={headingId}
+          className="min-w-0 flex-1 break-words text-base font-semibold"
+        >
           {card.collapsible ? (
             <Button
               type="button"
@@ -159,18 +162,14 @@ function DetailCard({
               />
             </Button>
           ) : (
-            <span className="break-words">{card.title}</span>
+            card.title
           )}
         </h2>
-        {status && (
-          <span
-            className={
-              card.collapsible ? "flex min-h-11 items-center" : undefined
-            }
-          >
-            {status}
-          </span>
-        )}
+        {card.collapsible
+          ? status && (
+              <span className="flex min-h-11 items-center">{status}</span>
+            )
+          : status}
       </div>
       <div id={bodyId} hidden={!expanded}>
         {card.facts && card.facts.length > 0 && (
