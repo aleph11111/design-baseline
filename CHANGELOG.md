@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.116.0
+
+- **Added (`PhoneStatusOverviewShell`, contract v1.1):** card actions take an optional `href` and render a real link (44pt target, link role); optional `renderLink` prop for router links, default plain `<a href>`. Disabled/pending `href` actions render non-navigable (`aria-disabled`, no `href`). Demo state `?state=links`.
+- **Consumer:** none required; without `href` the render is unchanged. Pass `renderLink` to use the router's link component.
+- **Breaking:** no.
+
 ## v0.115.0
 
 - **Added (`phone-document-view` v1.2, additive):** an optional `intro` node above the upload form (rendered only with `upload`; plain descriptive text), and an optional `upload.success` node announced via `role="status"` above the pinned action. When `success` and `error` are both set, only `error` shows. Demo state `#/phone/phone-document-view?state=upload-success`. No new MANIFEST slug. Alternative considered: a new archetype — rejected, the page stays one phone-surface archetype (ADR-0019).

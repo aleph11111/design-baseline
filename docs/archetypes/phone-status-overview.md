@@ -2,7 +2,7 @@
 key: Ps
 slug: phone-status-overview
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: see MANIFEST.json entry
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec - single-consumer shape kept under the baseline-first rule)
@@ -35,7 +35,11 @@ and phone-detail-stack (label/value facts of one record, one pinned action).
   card's actions out of view.
 - **Card actions.** A plain card carries zero, one or two actions of its own
   (details, reschedule). Each action is one touch target at or above the phone
-  touch minimum. The consumer routes them.
+  touch minimum. The consumer routes them. An action that
+  navigates carries a destination and is a real link (open in a new tab, link
+  role, long-press menu); an action with only a handler is a button. A disabled
+  or pending destination action is not navigable. The consumer may supply its
+  router's own link for destinations; the default is a plain anchor.
 - **Decision card.** A card may be accented to ask the user one real question;
   an accented card always has a title and exactly one call to action. Accent
   means "a decision is waiting", never decoration.

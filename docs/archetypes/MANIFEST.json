@@ -550,7 +550,7 @@
       "slug": "phone-status-overview",
       "displayName": "Phone status overview",
       "kind": "phone-page",
-      "version": "1.0",
+      "version": "1.1",
       "promoted_from": "behandlungskompass /portal (patient portal home: progress, next-appointment card, decision card, tooth-chart card; archetype-gap ticket)",
       "promoted_at": "2026-12-10",
       "source_spec_version": "n/a (no source spec - single-consumer shape kept under the baseline-first rule)",

@@ -27,17 +27,23 @@ type PhoneStatusCardBase = {
   children?: React.ReactNode;
 };
 
+/** A card action: a button (`onClick`), or a real link when `href` is set. */
+export type PhoneStatusAction = PhoneAction & {
+  /** Navigates here as a link (open-in-new-tab, link role). Disabled or pending, it renders non-navigable. */
+  href?: string;
+};
+
 /** A plain status card: zero, one or two actions (details, reschedule). */
 export type PhoneStatusInfoCard = PhoneStatusCardBase & {
   accent?: false;
-  actions?: readonly [PhoneAction] | readonly [PhoneAction, PhoneAction];
+  actions?: readonly [PhoneStatusAction] | readonly [PhoneStatusAction, PhoneStatusAction];
 };
 
 /** The accented decision card: it asks one real question and carries exactly one CTA. */
 export type PhoneStatusDecisionCard = PhoneStatusCardBase & {
   accent: true;
   title: React.ReactNode;
-  action: PhoneAction;
+  action: PhoneStatusAction;
 };
 
 export type PhoneStatusCard = PhoneStatusInfoCard | PhoneStatusDecisionCard;
@@ -60,25 +66,59 @@ export type PhoneStatusOverviewShellProps = {
   emptyMessage?: string;
   /** Overrides for the state-plane copy. */
   labels?: ListStateLabels;
+  /** Renders a card action's `href` with the router's own link; default a plain `<a href>`. */
+  renderLink?: (href: string, children: React.ReactNode) => React.ReactElement;
 };
 
-function CardAction({ action, variant }: { action: PhoneAction; variant: "default" | "outline" }) {
+const defaultLink = (href: string, children: React.ReactNode) => <a href={href}>{children}</a>;
+
+function CardAction({
+  action,
+  variant,
+  renderLink,
+}: {
+  action: PhoneStatusAction;
+  variant: "default" | "outline";
+  renderLink?: PhoneStatusOverviewShellProps["renderLink"];
+}) {
+  const label = <span className="truncate">{action.label}</span>;
+  const className = "min-w-0 flex-1 px-4";
+  if (action.href == null) {
+    return (
+      <Button
+        type="button"
+        variant={variant}
+        size="lg"
+        className={className}
+        onClick={action.onClick}
+        disabled={action.disabled || action.pending}
+        aria-busy={action.pending || undefined}
+      >
+        {label}
+      </Button>
+    );
+  }
+  const inert = action.disabled || action.pending;
   return (
     <Button
-      type="button"
+      asChild
       variant={variant}
       size="lg"
-      className="min-w-0 flex-1 px-4"
-      onClick={action.onClick}
-      disabled={action.disabled || action.pending}
+      className={cn(className, inert && "pointer-events-none opacity-50")}
       aria-busy={action.pending || undefined}
     >
-      <span className="truncate">{action.label}</span>
+      {inert ? (
+        <a role="link" aria-disabled="true" tabIndex={-1}>
+          {label}
+        </a>
+      ) : (
+        (renderLink ?? defaultLink)(action.href, label)
+      )}
     </Button>
   );
 }
 
-function StatusCard({ card }: { card: PhoneStatusCard }) {
+function StatusCard({ card, renderLink }: { card: PhoneStatusCard; renderLink?: PhoneStatusOverviewShellProps["renderLink"] }) {
   const headingId = React.useId();
   const actions = card.accent ? [card.action] : (card.actions ?? []);
   return (
@@ -109,7 +149,7 @@ function StatusCard({ card }: { card: PhoneStatusCard }) {
       {actions.length > 0 && (
         <div data-slot="phone-status-actions" className="mt-4 flex gap-2">
           {actions.map((a, i) => (
-            <CardAction key={i} action={a} variant={i === actions.length - 1 ? "default" : "outline"} />
+            <CardAction key={i} action={a} renderLink={renderLink} variant={i === actions.length - 1 ? "default" : "outline"} />
           ))}
         </div>
       )}
@@ -135,6 +175,7 @@ export function PhoneStatusOverviewShell({
   onRetry,
   emptyMessage,
   labels,
+  renderLink,
 }: PhoneStatusOverviewShellProps): React.ReactElement {
   const phase = resolveListState({ isLoading, error, isEmpty: cards.length === 0 && !progress });
   return (
@@ -154,7 +195,7 @@ export function PhoneStatusOverviewShell({
             </div>
           )}
           {cards.map((c) => (
-            <StatusCard key={c.id} card={c} />
+            <StatusCard key={c.id} card={c} renderLink={renderLink} />
           ))}
         </div>
       ) : (
