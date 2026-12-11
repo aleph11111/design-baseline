@@ -112,6 +112,29 @@ describe("PhoneDetailStackShell", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("T");
   });
 
+  it("announces a link row's status exactly once, whether or not secondary repeats it", () => {
+    render(
+      <PhoneDetailStackShell
+        title="Plan"
+        cards={[
+          {
+            id: "p",
+            title: "Phase",
+            rows: [
+              { id: "a", label: "Echoed", secondary: <span>Done · Dec 12</span>, status: { label: "Done", tone: "success" }, href: "/a" },
+              { id: "b", label: "Dated", secondary: "Dec 19", status: { label: "Done", tone: "success" }, href: "/b" },
+              { id: "c", label: "Bare", status: { label: "Done", tone: "success" }, href: "/c" },
+            ],
+          },
+        ]}
+      />,
+    );
+    for (const name of [/Echoed/, /Dated/, /Bare/]) {
+      const text = screen.getByRole("link", { name }).textContent ?? "";
+      expect(text.split("Done").length - 1).toBe(1);
+    }
+  });
+
   it("renders link rows with status icons and toggles a collapsible card via aria-expanded", () => {
     const grouped: PhoneDetailCard[] = [
       {

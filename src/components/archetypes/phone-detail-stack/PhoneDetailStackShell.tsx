@@ -24,6 +24,15 @@ export type PhoneDetailFact = {
   value: React.ReactNode;
 };
 
+/** Plain text of a node (strings, numbers, arrays and element children), for de-duplicating announcements. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children);
+  return "";
+}
+
 /**
  * A card's status chip: the record's state as a label plus its attention tone
  * (the shared workflow tone — routine → `default`, a problem to resolve →
@@ -221,7 +230,8 @@ function DetailCard({
                           </span>
                         )}
                       </span>
-                      {r.status && (
+                      {r.status &&
+                        !textOf(r.secondary).includes(r.status.label) && (
                         <span className="sr-only">{r.status.label}</span>
                       )}
                     </span>,

@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.116.1
+
+- **Fixed (`PhoneDetailStackShell` link rows):** a row's status is in its accessible name exactly once. The screen-reader-only status text is now skipped when the visible `secondary` line already contains the status label, so a screen reader no longer reads it twice. A row without that echo (or without `secondary`) still announces its status. Visual render unchanged.
+- **Consumer:** none required. If your `renderLink` adds its own `aria-label` that repeats the status, drop it.
+- **Breaking:** no.
+
 ## v0.116.0
 
 - **Added (`PhoneStatusOverviewShell`, contract v1.1):** card actions take an optional `href` and render a real link (44pt target, link role); optional `renderLink` prop for router links, default plain `<a href>`. Disabled/pending `href` actions render non-navigable (`aria-disabled`, no `href`). Demo state `?state=links`.
