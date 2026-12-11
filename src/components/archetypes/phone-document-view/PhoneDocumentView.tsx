@@ -153,7 +153,14 @@ export function PhoneDocumentView({
   labels,
 }: PhoneDocumentViewProps): React.ReactElement {
   const formId = React.useId();
-  if (open) {
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const chosenFile = upload?.file ?? null;
+  // Controlled file choice: a consumer reset (`file: null`) clears the native input too.
+  React.useEffect(() => {
+    if (!chosenFile && fileRef.current) fileRef.current.value = "";
+  }, [chosenFile]);
+  // A read-only list (no `onOpen`) never shows the viewer, whatever `open` says.
+  if (open && onOpen) {
     const failed = open.error != null;
     const ready = !open.isLoading && !failed;
     return (
@@ -246,6 +253,7 @@ export function PhoneDocumentView({
             <Label htmlFor={`${formId}-file`}>{labels?.uploadFile ?? "File"}</Label>
             <Input
               id={`${formId}-file`}
+              ref={fileRef}
               type="file"
               size="lg"
               disabled={upload.pending}

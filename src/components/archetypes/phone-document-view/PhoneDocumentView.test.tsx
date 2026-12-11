@@ -108,6 +108,20 @@ describe("PhoneDocumentView upload, status, read-only", () => {
     expect(screen.getByText("In review")).toBeTruthy();
   });
 
+  it("clears the native file input when the consumer resets file to null", () => {
+    const { container, rerender } = render(<PhoneDocumentView {...base} upload={up({ category: "lab", file })} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const clear = vi.spyOn(input, "value", "set");
+    rerender(<PhoneDocumentView {...base} upload={up({ category: "", file: null })} />);
+    expect(clear).toHaveBeenCalledWith("");
+  });
+
+  it("a read-only list with open set renders no viewer and no action bar", () => {
+    const { container } = render(<PhoneDocumentView documents={docs} open={open} />);
+    expect(container.querySelector("object")).toBeNull();
+    expect(container.querySelector('[data-slot="phone-frame-action-bar"]')).toBeNull();
+  });
+
   it("without onOpen rows are not tappable", () => {
     render(<PhoneDocumentView documents={docs} />);
     expect(screen.queryByRole("button", { name: /March report/ })).toBeNull();
