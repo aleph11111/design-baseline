@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.123.0
+
+- **Added (`statement-with-filters` 2.13, contract 2.11):** `StatementTotalRow` takes the optional `trailing?: ReactNode` that `StatementRow` has: markers after the label that never truncate, sit outside the tooltip trigger, are not repeated in the tooltip, and take the row's label colour (the light text on the dark grand-total fill). Same `RowLabel` path as `StatementRow`, no second implementation. Demo: an amber "Includes adjusted figures" dot on the subtotal and the grand total that contain the year-end valuation adjustment.
+- **Consumer:** pass the adjusted-figure marker to `StatementTotalRow` `trailing` on total and grand-total lines.
+- **Breaking:** no — omitted, the row is unchanged.
+
 ## v0.122.0
 
 - **Added (`statement-with-filters` 2.12, contract 2.10):** `StatementTable` takes up to 14 figure columns (a rolling 13 months plus a total). `statementTemplateClass(14)` / `statementGridClass(14)` return the 14-column template (`gap-x-2`, `repeat(14,minmax(max-content,1fr))`, label cap `calc(100% - 119rem)`); counts 1–13 emit byte-identical classes; 15 still throws. Demo: Year "Rolling 13 months" (December 2025 first) — with the Federation entity, 14 figure columns (`?variant=rolling`, swept by `check:viewports` with `figureOverflow`).

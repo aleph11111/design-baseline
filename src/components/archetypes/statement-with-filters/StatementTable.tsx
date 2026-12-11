@@ -407,6 +407,13 @@ export type StatementTotalRowProps = {
    * statement, and the total of a flat statement.
    */
   tier?: "total" | "grand-total";
+  /**
+   * Markers after the label (e.g. a dot flagging an adjusted figure), as on
+   * `StatementRow`: they never truncate, are not repeated in the tooltip, and
+   * inherit the row's label colour, so they stay legible on the dark
+   * grand-total fill.
+   */
+  trailing?: React.ReactNode;
   className?: string;
 };
 
@@ -422,6 +429,7 @@ export function StatementTotalRow({
   code,
   cells,
   tier = "total",
+  trailing,
   className,
 }: StatementTotalRowProps): React.ReactElement {
   const grand = tier === "grand-total";
@@ -429,7 +437,7 @@ export function StatementTotalRow({
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
-      label={<RowLabel label={label} code={code} />}
+      label={<RowLabel label={label} code={code} trailing={trailing} />}
       labelClassName={cn("text-[13px] font-semibold", grand ? "text-background" : "text-foreground")}
       cells={figureCells(cells)}
       emphasis={cells.map(() => "strong" as const)}

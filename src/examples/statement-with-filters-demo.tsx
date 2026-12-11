@@ -164,7 +164,7 @@ type Row = {
 
 type Out = Array<
   | { kind: "row"; row: Row }
-  | { kind: "subtotal"; key: string; label: string; values: number[] }
+  | { kind: "subtotal"; key: string; label: string; values: number[]; adjusted: boolean }
 >;
 
 /** Month-end balance of one leaf — deterministic drift around its base. */
@@ -176,6 +176,12 @@ function balance(node: Node, m: number, scale: number): number {
 
 const add = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
 const ZERO = MONTHS.map(() => 0);
+
+/** Whether an adjustment entry sits anywhere under `n` — its total is then an adjusted figure. */
+const hasAdjustment = (n: Node): boolean => !!n.adjustment || !!n.children?.some(hasAdjustment);
+
+/** The amber dot flagging a total that includes adjusted figures. */
+const ADJUSTED_DOT = <span role="img" aria-label="Includes adjusted figures" title="Includes adjusted figures" className="size-2 rounded-full bg-warning" />;
 
 /** The "backend": the statement for the full tuple, pre-computed. */
 function computeStatement({ entity, side, year, structure }: Tuple): {
@@ -225,7 +231,7 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
     if (structure === "groups") return;
     n.children?.forEach((c, i) => walk(c, depth + 1, `${key}.${i}`));
     if (depth === 0 && n.children) {
-      out.push({ kind: "subtotal", key: `${key}-total`, label: `Total ${n.label.replace(/^[A-Z]\. /, "").toLowerCase()}`, values: valuesOf(n) });
+      out.push({ kind: "subtotal", key: `${key}-total`, label: `Total ${n.label.replace(/^[A-Z]\. /, "").toLowerCase()}`, values: valuesOf(n), adjusted: hasAdjustment(n) });
     }
   };
   nodes.forEach((n, i) => walk(n, 0, String(i)));
@@ -395,7 +401,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         >
           {out.map((o) =>
             o.kind === "subtotal" ? (
-              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.key, o.values)} /> : null
+              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.key, o.values)} trailing={o.adjusted ? ADJUSTED_DOT : undefined} /> : null
             ) : hidden(o.row.key) ||
               (!showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0)) ? null : (
               <StatementRow
@@ -436,6 +442,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
             tier="grand-total"
             label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
             cells={cells("total", total)}
+            trailing={(tuple.side === "assets" ? ASSETS : LIABILITIES).some(hasAdjustment) ? ADJUSTED_DOT : undefined}
           />
           {showKpis &&
             kpis.map((k, i) => (

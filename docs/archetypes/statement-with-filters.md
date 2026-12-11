@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.10
+version: 2.11
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,11 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.11 (2026-12-11) — trailing markers on totals (Layer 6).** Total and
+> grand-total rows carry trailing markers like any other row (e.g. a dot
+> flagging a total that includes adjusted figures), legible on the dark
+> grand-total fill. Additive.
+>
 > **v2.10 (2026-12-11) — up to fourteen figure columns (Layer 6).** A
 > statement carries one to fourteen figure columns — a rolling thirteen months
 > plus a total is the widest — with the same layout rules: figures never
@@ -252,7 +257,9 @@ The toolbar is the archetype's signature layer.
   gives up width first — and are not repeated in the tooltip. An interactive
   marker is reachable by keyboard exactly once. The row's tab order is
   disclosure, label, markers; no interactive element nests in another
-  focusable.
+  focusable. Total and grand-total rows carry markers the same way (a total
+  that includes adjusted figures is flagged on its own line); a marker takes
+  the row's label colour, so it stays legible on the dark grand-total fill.
 
 **Tier keying rule.** A row's tier is **derived from where the row sits in the
 computed statement's `group → children` data** — never from the call site's
