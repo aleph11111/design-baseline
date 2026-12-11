@@ -21,8 +21,8 @@ import { ScrollCue } from "./ScrollCue";
  */
 
 /**
- * The statement column template per numeric column count (1–13: up to twelve
- * months plus a year column), set ONCE on the table; the header and every row
+ * The statement column template per numeric column count (1–14: up to a rolling
+ * thirteen months plus a total column), set ONCE on the table; the header and every row
  * are subgrids of it (`STMT_ROW`), so a numeric track is sized by the widest
  * figure in its column across all rows.
  *
@@ -55,6 +55,7 @@ const STMT_GRID: Record<number, string> = {
   11: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_93.5rem)))_repeat(11,minmax(max-content,1fr))]",
   12: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_102rem)))_repeat(12,minmax(max-content,1fr))]",
   13: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_110.5rem)))_repeat(13,minmax(max-content,1fr))]",
+  14: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_119rem)))_repeat(14,minmax(max-content,1fr))]",
 };
 
 /**
@@ -69,7 +70,7 @@ const STMT_ROW =
 
 /**
  * The column template for a statement table with `count` numeric columns
- * (1–13) — set on the table (`FigureTable`'s `template`). Static lookup —
+ * (1–14) — set on the table (`FigureTable`'s `template`). Static lookup —
  * throws past the table's realistic column count rather than emitting an
  * un-scanner-visible runtime class.
  */
@@ -77,14 +78,14 @@ export function statementTemplateClass(count: number): string {
   const grid = STMT_GRID[count];
   if (!grid) {
     throw new Error(
-      `FigureTable: no static grid template for ${count} numeric columns (supported: 1–13)`,
+      `FigureTable: no static grid template for ${count} numeric columns (supported: 1–14)`,
     );
   }
   return grid;
 }
 
 /**
- * The row class for a statement table with `count` numeric columns (1–13): a
+ * The row class for a statement table with `count` numeric columns (1–14): a
  * subgrid of the table's `statementTemplateClass(count)`, so it only lays out
  * inside a `FigureTable` given that `template`. Throws past 13 columns.
  */

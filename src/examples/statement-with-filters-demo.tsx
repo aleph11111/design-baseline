@@ -50,7 +50,8 @@ import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 // ---------------------------------------------------------------------------
 
 type Side = "assets" | "liabilities";
-type Year = "2025" | "2026";
+/** A calendar year, or the rolling thirteen months ending December 2026 (December 2025 first). */
+type Year = "2025" | "2026" | "rolling";
 type Structure = "positions" | "groups";
 /** The reporting entity: the club itself, or the regional federation it belongs to (7-digit figures, accounting negatives, a year-change column). */
 type Entity = "club" | "federation";
@@ -182,7 +183,7 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
   total: number[];
   kpis: Array<{ label: string; values: number[] }>;
 } {
-  const scale = (year === "2026" ? 1 : 0.93) * (entity === "federation" ? 34 : 1);
+  const scale = (year === "2025" ? 0.93 : 1) * (entity === "federation" ? 34 : 1);
   const leafValues = (n: Node) => MONTHS.map((_, m) => balance(n, m, scale));
   const sum = (n: Node): number[] =>
     n.children ? n.children.reduce((acc, c) => add(acc, sum(c)), ZERO) : leafValues(n);
@@ -253,10 +254,17 @@ const DEFAULT_TUPLE: Tuple = { entity: "club", side: "assets", year: "2026", str
  * neighbour; the label column yields first, then the table scrolls.
  */
 const FEDERATION = typeof window !== "undefined" && window.location.hash.includes("variant=federation");
+/**
+ * The widest statement (`?variant=rolling`): the federation over a rolling
+ * thirteen months plus its change column — fourteen figure columns.
+ */
+const ROLLING = typeof window !== "undefined" && window.location.hash.includes("variant=rolling");
 
 export function StatementWithFiltersDemo(): React.ReactElement {
-  const [tuple, setTuple] = React.useState<Tuple>(FEDERATION ? { ...DEFAULT_TUPLE, entity: "federation" } : DEFAULT_TUPLE);
-  const [decimals, setDecimals] = React.useState(FEDERATION);
+  const [tuple, setTuple] = React.useState<Tuple>(
+    ROLLING ? { ...DEFAULT_TUPLE, entity: "federation", year: "rolling" } : FEDERATION ? { ...DEFAULT_TUPLE, entity: "federation" } : DEFAULT_TUPLE,
+  );
+  const [decimals, setDecimals] = React.useState(FEDERATION || ROLLING);
   const [showSubtotals, setShowSubtotals] = React.useState(true);
   const [showZero, setShowZero] = React.useState(false);
   const [showKpis, setShowKpis] = React.useState(true);
@@ -272,17 +280,30 @@ export function StatementWithFiltersDemo(): React.ReactElement {
   const hidden = (key: string) => [...collapsed].some((k) => key.startsWith(`${k}.`));
 
   const { out, total, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
+  // Rolling thirteen months: December 2025 leads, taken from the 2025
+  // statement row by row (same keys; totals and KPI rows by position).
+  const rolling = tuple.year === "rolling";
+  const prior = React.useMemo(() => (rolling ? computeStatement({ ...tuple, year: "2025" }) : null), [rolling, tuple]);
+  const priorDec = React.useMemo(() => {
+    const m = new Map<string, number>();
+    prior?.out.forEach((o) => (o.kind === "row" ? m.set(o.row.key, o.row.values[11] ?? 0) : m.set(o.key, o.values[11] ?? 0)));
+    m.set("total", prior?.total[11] ?? 0);
+    prior?.kpis.forEach((k, i) => m.set(`kpi-${i}`, k.values[11] ?? 0));
+    return m;
+  }, [prior]);
+  const lead = (key: string, values: number[]) => (rolling ? [priorDec.get(key) ?? 0, ...values] : values);
   // Plain ledger decimals (`count` kind, no currency suffix); a zero balance
   // goes to the row as `null`, which the statement renders as the muted dash.
   // The federation reports a 13th column — the change over the year (Dec
   // minus Jan) — and writes negatives in accounting parentheses.
   const federation = tuple.entity === "federation";
-  const withChange = (values: number[]) => (federation ? [...values, (values[11] ?? 0) - (values[0] ?? 0)] : values);
+  const withChange = (values: number[]) =>
+    federation ? [...values, (values[values.length - 1] ?? 0) - (values[0] ?? 0)] : values;
   const figure = (v: number) => {
     const text = formatFigure(Math.abs(v), "count", { decimals: decimals ? 2 : 0 });
     return v >= 0 ? text : federation ? `(${text})` : formatFigure(v, "count", { decimals: decimals ? 2 : 0 });
   };
-  const cells = (values: number[]) => withChange(values).map((v) => (v === 0 ? null : figure(v)));
+  const cells = (key: string, values: number[]) => withChange(lead(key, values)).map((v) => (v === 0 ? null : figure(v)));
 
   const selector = <K extends keyof Tuple>(
     key: K,
@@ -319,7 +340,9 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         and marked with a dot in the header.
         The <strong>Federation</strong> entity reports 7-digit figures in
         accounting style across thirteen columns: no figure crosses into the
-        next column — the label narrows first, then the table scrolls.
+        next column — the label narrows first, then the table scrolls. Its
+        <strong>Rolling 13 months</strong> year adds the prior December: fourteen
+        figure columns.
       </p>
 
       <StatementWithFiltersShell
@@ -328,7 +351,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         // the back link is the page header's, not a bespoke leading control.
         backHref="#"
         backLabel="Finance"
-        subtitle={`${federation ? "Regional beekeeping federation" : "Beekeeping club"} · ${sideLabel} · month-end ${tuple.year}`}
+        subtitle={`${federation ? "Regional beekeeping federation" : "Beekeeping club"} · ${sideLabel} · month-end ${rolling ? "Dec 2025 – Dec 2026" : tuple.year}`}
         actions={{
           primary: { label: "Export", icon: Download },
           secondary: [{ label: "PDF", icon: FileText }],
@@ -337,12 +360,12 @@ export function StatementWithFiltersDemo(): React.ReactElement {
           <>
             {selector("entity", "Entity", [["club", "Club"], ["federation", "Federation"]])}
             {selector("side", "Side", [["assets", "Assets"], ["liabilities", "Equity & liabilities"]])}
-            {selector("year", "Year", [["2025", "2025"], ["2026", "2026"]])}
+            {selector("year", "Year", [["2025", "2025"], ["2026", "2026"], ["rolling", "Rolling 13 months"]])}
             {selector("structure", "Structure", [["positions", "Positions"], ["groups", "Groups only"]])}
           </>
         }
         filterCount={(Object.keys(DEFAULT_TUPLE) as Array<keyof Tuple>).filter((k) => tuple[k] !== DEFAULT_TUPLE[k]).length}
-        filterSummary={`${federation ? "Federation · " : ""}${sideLabel} · ${tuple.year} · ${tuple.structure === "positions" ? "Positions" : "Groups only"}`}
+        filterSummary={`${federation ? "Federation · " : ""}${sideLabel} · ${rolling ? "Rolling 13 months" : tuple.year} · ${tuple.structure === "positions" ? "Positions" : "Groups only"}`}
         onResetFilters={() => setTuple(DEFAULT_TUPLE)}
         viewOptions={
           <>
@@ -362,15 +385,15 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         }
       >
         <StatementTable
-          columns={["Position", ...MONTHS, ...(federation ? ["Change"] : [])]}
+          columns={["Position", ...(rolling ? ["Dec 25"] : []), ...MONTHS, ...(federation ? ["Change"] : [])]}
           // 2026's November and December are forecast months — a different
           // source than the booked base period — so their columns are highlighted.
-          highlightColumns={tuple.year === "2026" ? [11, 12] : undefined}
+          highlightColumns={tuple.year === "2026" ? [11, 12] : rolling ? [12, 13] : undefined}
           highlightLabel="Forecast month, not yet booked"
         >
           {out.map((o) =>
             o.kind === "subtotal" ? (
-              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.values)} /> : null
+              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.key, o.values)} /> : null
             ) : hidden(o.row.key) ||
               (!showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0)) ? null : (
               <StatementRow
@@ -403,23 +426,23 @@ export function StatementWithFiltersDemo(): React.ReactElement {
                     <AlertTriangle role="img" aria-label={o.row.deviation} className="size-3.5 text-warning" />
                   ) : undefined
                 }
-                cells={cells(o.row.values)}
+                cells={cells(o.row.key, o.row.values)}
               />
             ),
           )}
           <StatementTotalRow
             tier="grand-total"
             label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
-            cells={cells(total)}
+            cells={cells("total", total)}
           />
           {showKpis &&
-            kpis.map((k) => (
+            kpis.map((k, i) => (
               <StatementRow
                 key={k.label}
                 kind="kpi"
                 label={k.label}
                 trailing={<Calculator role="img" aria-label="Computed ratio" className="size-3.5 text-muted-foreground" />}
-                cells={withChange(k.values).map((v) => formatFigure(v, "fraction"))}
+                cells={withChange(lead(`kpi-${i}`, k.values)).map((v) => formatFigure(v, "fraction"))}
               />
             ))}
         </StatementTable>

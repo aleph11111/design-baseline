@@ -87,7 +87,8 @@ const failures = [];
 // statement-with-filters' figure-width worst case (`?variant=federation`): 13 columns of 7-digit
 // figures with decimals and accounting negatives. `figureOverflow` (invariants) must hold — no
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
-const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation"]];
+// `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
+const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
 const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
@@ -834,7 +835,7 @@ for (const slug of PHONE_PAGES) {
   }
 }
 
-for (const [radio, shot, query] of SWF_VARIANTS) {
+for (const [radio, shot, query, figureColumns] of SWF_VARIANTS) {
   for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) => [`sweep ${d.viewport.width}`, d])]) {
     const label = `statement-with-filters ${radio} @ ${name}`;
     let ctx;
@@ -844,7 +845,7 @@ for (const [radio, shot, query] of SWF_VARIANTS) {
       const triad = name in devices;
       const knownGaps = { ...KNOWN_GAPS, ...pageGaps("statement-with-filters"), ...(triad ? {} : sweepGaps("statement-with-filters", device.viewport.width)) };
       const result = await checkPageInvariants(page, device, { knownGaps, column: triad ? columnFor("statement-with-filters", name) : undefined, fullBleed: FULL_BLEED.includes("statement-with-filters") });
-      if (!(await page.$$eval('[data-slot="figure-table-header"] > *', (els) => els.length === 14))) result.failures.push(`${radio}: the variant does not render 13 figure columns`);
+      if (!(await page.$$eval('[data-slot="figure-table-header"] > *', (els, n) => els.length === n + 1, figureColumns))) result.failures.push(`${radio}: the variant does not render ${figureColumns} figure columns`);
       if (triad) {
         const file = `${shot}--${name}.jpg`;
         await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });

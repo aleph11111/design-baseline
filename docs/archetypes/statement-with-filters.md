@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.9
+version: 2.10
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,11 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.10 (2026-12-11) — up to fourteen figure columns (Layer 6).** A
+> statement carries one to fourteen figure columns — a rolling thirteen months
+> plus a total is the widest — with the same layout rules: figures never
+> overflow their column, the label yields first, then the table scrolls.
+>
 > **v2.9 (2026-12-11) — figures never overflow their column (Layer 6).** A
 > figure column is never narrower than its widest figure; when the figures
 > need the room the label column yields first, down to its floor, and only
@@ -226,6 +231,8 @@ The toolbar is the archetype's signature layer.
   background matching its row, so scrolled figures never show through it. At a
   laptop-width table (the 14-inch laptop device) twelve month columns plus the
   label column fit without horizontal scrolling.
+- **One to fourteen figure columns.** The widest statement is a rolling
+  thirteen months plus a total column.
 - **Figures never overflow their column.** A figure column is never narrower
   than the widest figure in it, header included, so a figure never paints over
   its neighbour. When the figures need more room than the quarter-wide label
