@@ -438,7 +438,7 @@
       "slug": "phone-detail-stack",
       "displayName": "Phone detail stack",
       "kind": "phone-page",
-      "version": "1.1",
+      "version": "1.2",
       "promoted_from": "fleet synthesis (brickshop-manager /mobile/items/:id, /mobile/lots/:lotId, /mobile/storage/:boxCode; behandlungskompass /portal/plan, /portal/plan/[strecke]/[step]; controlling-app phase-D asset status); v1.1 link rows and collapsible cards (behandlungskompass src/app/(portal)/portal/plan/page.tsx, src/app/(portal)/portal/page.tsx lines 89 and 112, src/app/(portal)/portal/plan/[strecke]/[step]/page.tsx:60, src/app/(portal)/portal/entscheidung/[strecke]/decision-form.tsx:163)",
       "promoted_at": "2026-12-10",
       "source_spec_version": "n/a (fleet synthesis — no single source spec)",

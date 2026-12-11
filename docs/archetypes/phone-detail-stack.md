@@ -2,7 +2,7 @@
 key: Pd
 slug: phone-detail-stack
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_from: fleet synthesis (consumer evidence listed in MANIFEST.json)
 promoted_at: 2026-12-10
 source_spec_version: n/a (fleet synthesis — no single source spec)
@@ -27,6 +27,8 @@ surface's page frame.
 - **Also** for one record seen as groups: a plan of phases, each a card of
   tappable step rows, finished phases collapsed, with a collapsible card of
   changes below.
+- **Also** for a prose explanation: a hint card, headed text, one closed
+  disclosure of long-form text and a cost card, with no action.
 - **Not** for finding a record by typing (the phone lookup list), for editing
   one (the phone task form), or for a record with many columns or side panels
   (that stays on the work surface).
@@ -44,9 +46,15 @@ surface's page frame.
      icon, a label, optional secondary text, and a destination; the icon
      follows the shared status tone, and its state is also given in words for
      assistive tech;
+   - optionally free **content**: consumer-supplied prose (short text with
+     headings), after the facts and rows. It wraps inside the card and never
+     widens the page;
    - optionally **collapsible**: the header is a toggle that shows and hides
      the body and announces its expanded state. A collapsible card is open
-     unless it says otherwise, so a finished group can start closed.
+     unless it says otherwise, so a finished group can start closed. A
+     collapsible card reports each open or close to the consumer, so a
+     **disclosure** of long-form text (a closed collapsible content card) is
+     observable.
 3. **Action bar** (optional) — exactly one primary action, pinned above the
    bottom navigation inside the safe area. No secondary action: a read-only
    record has one next step or none.
