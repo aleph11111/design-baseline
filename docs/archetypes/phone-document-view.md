@@ -2,7 +2,7 @@
 key: Pdv
 slug: phone-document-view
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_from: see MANIFEST.json
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — fleet-synthesis promotion from the phone-surface archetype family design, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
