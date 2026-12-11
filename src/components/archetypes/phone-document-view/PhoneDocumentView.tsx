@@ -42,6 +42,8 @@ export interface PhoneDocumentUpload {
   pending?: boolean;
   /** The submit's error, shown above the action bar. */
   error?: React.ReactNode;
+  /** The submit's success note, announced politely above the action bar. `error` wins when both are set. */
+  success?: React.ReactNode;
 }
 
 /** The opened document: a PDF address plus its own loading/error state. */
@@ -93,6 +95,8 @@ export interface PhoneDocumentViewProps {
   onClose?: () => void;
   /** Optional upload form above the list. */
   upload?: PhoneDocumentUpload;
+  /** Descriptive text above the upload form; shown only with `upload`. Takes no action. */
+  intro?: React.ReactNode;
   /** Back control on the list itself (leaving the document area). */
   onBack?: () => void;
   labels?: PhoneDocumentViewLabels;
@@ -149,6 +153,7 @@ export function PhoneDocumentView({
   onOpen,
   onClose,
   upload,
+  intro,
   onBack,
   labels,
 }: PhoneDocumentViewProps): React.ReactElement {
@@ -216,10 +221,21 @@ export function PhoneDocumentView({
                 disabled: !uploadReady,
               },
               error: upload.error,
+              lead:
+                upload.success && !upload.error ? (
+                  <div role="status" className="text-sm text-status-success-fg">
+                    {upload.success}
+                  </div>
+                ) : undefined,
             }
           : undefined
       }
     >
+      {upload && intro && (
+        <p data-slot="phone-document-intro" className="mb-4 text-sm text-muted-foreground">
+          {intro}
+        </p>
+      )}
       {upload && (
         <form
           id={formId}

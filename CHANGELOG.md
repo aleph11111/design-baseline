@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.115.0
+
+- **Added (`phone-document-view` v1.2, additive):** an optional `intro` node above the upload form (rendered only with `upload`; plain descriptive text), and an optional `upload.success` node announced via `role="status"` above the pinned action. When `success` and `error` are both set, only `error` shows. Demo state `#/phone/phone-document-view?state=upload-success`. No new MANIFEST slug. Alternative considered: a new archetype — rejected, the page stays one phone-surface archetype (ADR-0019).
+- **Consumer:** none required; behandlungskompass `/portal/dokumente` can pass `intro` and `upload.success`.
+- **Breaking:** no.
+
 ## v0.114.0
 
 - **Added (`phone-detail-stack` v1.2, additive):** a `content` prop on a card (consumer-supplied prose, after facts and rows, wraps inside the card) and `onOpenChange(open)` on a collapsible card. A closed collapsible content card (`collapsible`, `defaultOpen: false`) is the disclosure for long-form text; the consumer observes its open event. Demo state `#/phone/phone-detail-stack?state=prose`. No new MANIFEST slug. Alternative considered: a new archetype — rejected, both pages stay in one phone-surface family (ADR-0019).

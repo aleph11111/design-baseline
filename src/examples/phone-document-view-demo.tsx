@@ -6,6 +6,7 @@ import { PhoneDocumentView, type PhoneDocument } from "@/components/archetypes/p
  * state so the gallery and check:viewports can show each: list (default),
  * list-loading, list-error, list-empty, open, open-loading, open-error, plus
  * upload (upload form, status badges in every tone; submit fails, file kept),
+ * upload-success (intro text above the form, success note above the action),
  * upload-pending, and readonly (no open handler: plain rows, no viewer).
  */
 
@@ -46,7 +47,8 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
   const [category, setCategory] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
   const [failed, setFailed] = React.useState(false);
-  const withUploads = state === "upload" || state === "upload-pending" || state === "readonly";
+  const withUploads =
+    state === "upload" || state === "upload-pending" || state === "upload-success" || state === "readonly";
   const doc = DOCS.find((d) => d.id === openId);
   const listProps = {
     isLoading: state === "list-loading",
@@ -55,8 +57,13 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
   return (
     <PhoneDocumentView
       documents={state === "list-empty" ? [] : withUploads ? UPLOADS : DOCS}
+      intro={
+        state === "upload" || state === "upload-success"
+          ? "Your practice reviews every upload before anything is taken over."
+          : undefined
+      }
       upload={
-        state === "upload" || state === "upload-pending"
+        state === "upload" || state === "upload-pending" || state === "upload-success"
           ? {
               categories: CATEGORIES,
               category,
@@ -66,6 +73,7 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
               onSubmit: () => setFailed(true),
               pending: state === "upload-pending",
               error: failed ? "The upload failed. Try again." : undefined,
+              success: state === "upload-success" ? "Uploaded. Your practice will review it." : undefined,
             }
           : undefined
       }
