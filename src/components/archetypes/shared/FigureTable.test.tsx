@@ -165,7 +165,7 @@ describe("FigureTable — shared figure-table signature", () => {
       const template = statementTemplateClass(n);
       // label: floor min(11.25rem,40cqw), grows to about a quarter (or the
       // leftover once every figure track is at 8rem)
-      expect(template).toContain("grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_");
+      expect(template).toContain("grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_");
       // figure tracks: never narrower than their widest figure
       expect(template).toContain(`_repeat(${n},minmax(max-content,1fr))]`);
       // the row is a pinned-label subgrid with the 3.75rem figure floor

@@ -31,7 +31,8 @@ import { ScrollCue } from "./ScrollCue";
  * - Label track: grows first to about a quarter of the table
  *   (`max(7rem,25%)`, capped at `40cqw` so a phone still shows figures), or
  *   into the leftover once every numeric track is at `8rem`; when the figures
- *   need the room it yields down to its floor `min(11.25rem,40cqw)`
+ *   need the room it yields down to its floor `min(11.25rem,max(7rem,25%),40cqw)`
+ *   (never above the old quarter-wide label, so a narrow table keeps its label)
  *   (truncating). Only below that floor do the tracks overflow the table, and
  *   the enclosing `FigureTable` scrolls horizontally — a figure never paints
  *   over its neighbour.
@@ -41,19 +42,19 @@ import { ScrollCue } from "./ScrollCue";
  * Tailwind scanner sees.
  */
 const STMT_GRID: Record<number, string> = {
-  1: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_8.75rem)))_repeat(1,minmax(max-content,1fr))]",
-  2: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_17.5rem)))_repeat(2,minmax(max-content,1fr))]",
-  3: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_26.25rem)))_repeat(3,minmax(max-content,1fr))]",
-  4: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_35rem)))_repeat(4,minmax(max-content,1fr))]",
-  5: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_43.75rem)))_repeat(5,minmax(max-content,1fr))]",
-  6: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_52.5rem)))_repeat(6,minmax(max-content,1fr))]",
-  7: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_59.5rem)))_repeat(7,minmax(max-content,1fr))]",
-  8: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_68rem)))_repeat(8,minmax(max-content,1fr))]",
-  9: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_76.5rem)))_repeat(9,minmax(max-content,1fr))]",
-  10: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_85rem)))_repeat(10,minmax(max-content,1fr))]",
-  11: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_93.5rem)))_repeat(11,minmax(max-content,1fr))]",
-  12: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_102rem)))_repeat(12,minmax(max-content,1fr))]",
-  13: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_110.5rem)))_repeat(13,minmax(max-content,1fr))]",
+  1: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_8.75rem)))_repeat(1,minmax(max-content,1fr))]",
+  2: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_17.5rem)))_repeat(2,minmax(max-content,1fr))]",
+  3: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_26.25rem)))_repeat(3,minmax(max-content,1fr))]",
+  4: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_35rem)))_repeat(4,minmax(max-content,1fr))]",
+  5: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_43.75rem)))_repeat(5,minmax(max-content,1fr))]",
+  6: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_52.5rem)))_repeat(6,minmax(max-content,1fr))]",
+  7: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_59.5rem)))_repeat(7,minmax(max-content,1fr))]",
+  8: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_68rem)))_repeat(8,minmax(max-content,1fr))]",
+  9: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_76.5rem)))_repeat(9,minmax(max-content,1fr))]",
+  10: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_85rem)))_repeat(10,minmax(max-content,1fr))]",
+  11: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_93.5rem)))_repeat(11,minmax(max-content,1fr))]",
+  12: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_102rem)))_repeat(12,minmax(max-content,1fr))]",
+  13: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,max(7rem,25%),40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_110.5rem)))_repeat(13,minmax(max-content,1fr))]",
 };
 
 /**

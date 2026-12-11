@@ -37,7 +37,11 @@ export type StatementTableProps = {
   highlightColumns?: readonly number[];
   /** Accessible name of the header dot marker (the legend's wording). Default "Different source than base period". */
   highlightLabel?: string;
-  /** `<StatementRow>` / `<StatementTotalRow>` children. */
+  /**
+   * `<StatementRow>` / `<StatementTotalRow>` children — direct children (a
+   * fragment is fine): each row is a subgrid of the table, so a wrapper element
+   * around rows would collapse into the label column.
+   */
   children: React.ReactNode;
   className?: string;
 };

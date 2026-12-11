@@ -230,7 +230,8 @@ The toolbar is the archetype's signature layer.
   than the widest figure in it, header included, so a figure never paints over
   its neighbour. When the figures need more room than the quarter-wide label
   leaves, the label column yields first — narrowing and truncating down to a
-  floor of about 180px (less on a phone) — and only past that floor does the
+  floor of about 180px (never wider than its quarter share, so a narrow
+  table keeps its narrow label) — and only past that floor does the
   table scroll sideways.
 - **Zero figures** render as the muted empty-figure dash, not as a literal 0.
 
