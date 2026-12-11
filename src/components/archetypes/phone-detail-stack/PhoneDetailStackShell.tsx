@@ -1,7 +1,19 @@
 "use client";
 import * as React from "react";
-import { PhoneFrame, type PhoneAction, type PhoneFrameProps } from "../../layout/PhoneFrame";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  XCircle,
+} from "lucide-react";
+import {
+  PhoneFrame,
+  type PhoneAction,
+  type PhoneFrameProps,
+} from "../../layout/PhoneFrame";
 import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
 import { resolveListState } from "../shared/resolveListState";
 import type { WorkflowStep, WorkflowTone } from "../shared/workflowStep";
@@ -20,13 +32,35 @@ export type PhoneDetailFact = {
  */
 export type PhoneDetailStatus = Pick<WorkflowStep, "label" | "tone">;
 
-/** One read-only card of the stack. */
+/** One tappable row of a card's link-row body: a status icon, a label, an optional secondary line. */
+export type PhoneDetailRow = {
+  /** Stable key. */
+  id: string;
+  label: React.ReactNode;
+  /** Secondary text under the label. */
+  secondary?: React.ReactNode;
+  /** The row's state: its tone picks the status icon, its label is read by assistive tech (the icon is decorative). */
+  status?: PhoneDetailStatus;
+  /** Where the row navigates. */
+  href: string;
+};
+
+/**
+ * One card of the stack. The body is label/value `facts`, link `rows`, or
+ * both (facts first). `collapsible` turns the header into a toggle.
+ */
 export type PhoneDetailCard = {
   /** Stable key. */
   id: string;
   title: React.ReactNode;
   status?: PhoneDetailStatus;
-  facts: PhoneDetailFact[];
+  facts?: PhoneDetailFact[];
+  /** Link-row body: each row navigates to its `href`. */
+  rows?: PhoneDetailRow[];
+  /** The header toggles the body open and closed. */
+  collapsible?: boolean;
+  /** Initial state of a collapsible card; default open. Ignored when not `collapsible`. */
+  defaultOpen?: boolean;
 };
 
 export type PhoneDetailStackShellProps = {
@@ -52,19 +86,55 @@ export type PhoneDetailStackShellProps = {
   onRetry?: () => void;
   /** Empty-state text. Default: the labels preset's empty line. */
   emptyMessage?: string;
+  /**
+   * Renders a row's link, so a client-routed app keeps its router's navigation
+   * (and prefetch). Default: a plain anchor.
+   */
+  renderLink?: (href: string, children: React.ReactNode) => React.ReactElement;
   /** Overrides for the state-plane copy. */
   labels?: ListStateLabels;
 };
 
-const BADGE: Record<WorkflowTone, "secondary" | "warning" | "destructive" | "success"> = {
+const BADGE: Record<
+  WorkflowTone,
+  "secondary" | "warning" | "destructive" | "success"
+> = {
   default: "secondary",
   warning: "warning",
   danger: "destructive",
   success: "success",
 };
 
-function DetailCard({ card }: { card: PhoneDetailCard }) {
+const ROW_ICON: Record<
+  WorkflowTone,
+  { Icon: typeof Circle; className: string }
+> = {
+  default: { Icon: Circle, className: "text-muted-foreground" },
+  warning: { Icon: AlertTriangle, className: "text-status-warning-fg" },
+  danger: { Icon: XCircle, className: "text-status-danger-fg" },
+  success: { Icon: CheckCircle2, className: "text-status-success-fg" },
+};
+
+const defaultLink = (href: string, children: React.ReactNode) => (
+  <a href={href}>{children}</a>
+);
+
+function DetailCard({
+  card,
+  renderLink,
+}: {
+  card: PhoneDetailCard;
+  renderLink?: PhoneDetailStackShellProps["renderLink"];
+}) {
   const headingId = React.useId();
+  const bodyId = React.useId();
+  const [open, setOpen] = React.useState(card.defaultOpen ?? true);
+  const expanded = !card.collapsible || open;
+  const status = card.status && (
+    <Badge variant={BADGE[card.status.tone ?? "default"]}>
+      {card.status.label}
+    </Badge>
+  );
   return (
     <section
       data-slot="phone-detail-card"
@@ -72,23 +142,85 @@ function DetailCard({ card }: { card: PhoneDetailCard }) {
       className="rounded-lg border border-border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id={headingId} className="min-w-0 break-words text-base font-semibold">
-          {card.title}
+        <h2
+          id={headingId}
+          className="min-w-0 flex-1 break-words text-base font-semibold"
+        >
+          {card.collapsible ? (
+            <Button
+              type="button"
+              variant="ghost"
+              aria-expanded={open}
+              aria-controls={bodyId}
+              onClick={() => setOpen((o) => !o)}
+              className="h-auto min-h-11 w-full justify-between gap-3 whitespace-normal p-0 text-left text-base font-semibold hover:bg-transparent"
+            >
+              <span className="min-w-0 break-words">{card.title}</span>
+              <ChevronDown
+                aria-hidden
+                className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+              />
+            </Button>
+          ) : (
+            card.title
+          )}
         </h2>
-        {card.status && (
-          <Badge variant={BADGE[card.status.tone ?? "default"]}>{card.status.label}</Badge>
+        {card.collapsible
+          ? status && (
+              <span className="flex min-h-11 items-center">{status}</span>
+            )
+          : status}
+      </div>
+      <div id={bodyId} hidden={!expanded}>
+        {card.facts && card.facts.length > 0 && (
+          <dl className="mt-3 divide-y divide-border text-sm">
+            {card.facts.map((f, i) => (
+              <div
+                key={`${i}-${f.label}`}
+                className="flex items-baseline justify-between gap-4 py-2"
+              >
+                <dt className="shrink-0 text-muted-foreground">{f.label}</dt>
+                <dd className="min-w-0 break-words text-right font-medium">
+                  {f.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {card.rows && card.rows.length > 0 && (
+          <ul className="mt-3 divide-y divide-border text-sm">
+            {card.rows.map((r) => {
+              const { Icon, className } = ROW_ICON[r.status?.tone ?? "default"];
+              return (
+                <li key={r.id} className="[&>a]:block">
+                  {(renderLink ?? defaultLink)(
+                    r.href,
+                    <span className="flex min-h-11 items-center gap-3 py-2">
+                      <Icon
+                        aria-hidden
+                        className={`size-5 shrink-0 ${className}`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words font-medium">
+                          {r.label}
+                        </span>
+                        {r.secondary && (
+                          <span className="block break-words text-muted-foreground">
+                            {r.secondary}
+                          </span>
+                        )}
+                      </span>
+                      {r.status && (
+                        <span className="sr-only">{r.status.label}</span>
+                      )}
+                    </span>,
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
-      {card.facts.length > 0 && (
-        <dl className="mt-3 divide-y divide-border text-sm">
-          {card.facts.map((f, i) => (
-            <div key={`${i}-${f.label}`} className="flex items-baseline justify-between gap-4 py-2">
-              <dt className="shrink-0 text-muted-foreground">{f.label}</dt>
-              <dd className="min-w-0 break-words text-right font-medium">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
     </section>
   );
 }
@@ -110,18 +242,27 @@ export function PhoneDetailStackShell({
   onRetry,
   emptyMessage,
   labels,
+  renderLink,
 }: PhoneDetailStackShellProps): React.ReactElement {
-  const phase = resolveListState({ isLoading, error, isEmpty: cards.length === 0 });
+  const phase = resolveListState({
+    isLoading,
+    error,
+    isEmpty: cards.length === 0,
+  });
   return (
     <PhoneFrame
       title={title}
       back={back}
-      actions={action && phase === "content" ? { primary: action, error: actionError } : undefined}
+      actions={
+        action && phase === "content"
+          ? { primary: action, error: actionError }
+          : undefined
+      }
     >
       {phase === "content" ? (
         <div data-slot="phone-detail-stack" className="flex flex-col gap-3">
           {cards.map((c) => (
-            <DetailCard key={c.id} card={c} />
+            <DetailCard key={c.id} card={c} renderLink={renderLink} />
           ))}
         </div>
       ) : (
