@@ -47,7 +47,7 @@ export type PhoneThreadProps = {
     /** Field label (screen readers) and placeholder. Default "Message". */
     label?: string;
     sendLabel?: string;
-    /** An extra control beside the field in the action bar (e.g. a topic select). */
+    /** An extra control beside the field in the action bar (e.g. a topic select); must meet the 44px tap-target floor. */
     extra?: React.ReactNode;
   };
   emptyMessage?: string;
@@ -79,15 +79,34 @@ export function PhoneThread({
 }: PhoneThreadProps): React.ReactElement {
   const L = useLabels();
   const formId = React.useId();
-  const phase = resolveListState({ isLoading, error, isEmpty: messages.length === 0 });
+  const phase = resolveListState({
+    isLoading,
+    error,
+    isEmpty: messages.length === 0,
+  });
   const label = composer.label ?? "Message";
 
   // Keep the newest message in view: scroll the page to its end (the action bar is
   // last in flow, so the end shows the last message just above it).
   React.useEffect(() => {
-    if (phase === "content") window.scrollTo?.({ top: document.documentElement.scrollHeight });
+    if (phase === "content")
+      window.scrollTo?.({ top: document.documentElement.scrollHeight });
   }, [phase, messages.length]);
 
+  const field = (
+    <Textarea
+      form={formId}
+      rows={1}
+      aria-label={label}
+      placeholder={label}
+      value={composer.value}
+      onChange={(e) => composer.onChange(e.target.value)}
+      className={cn(
+        "max-h-32 min-h-11 resize-none",
+        composer.extra ? "min-w-0 flex-1" : undefined,
+      )}
+    />
+  );
   const canSend = composer.value.trim().length > 0 && !composer.pending;
   return (
     <PhoneFrame
@@ -102,19 +121,13 @@ export function PhoneThread({
           disabled: !canSend,
         },
         error: composer.error,
-        lead: (
+        lead: composer.extra ? (
           <div className="flex items-end gap-2">
             {composer.extra}
-            <Textarea
-            form={formId}
-            rows={1}
-            aria-label={label}
-            placeholder={label}
-            value={composer.value}
-            onChange={(e) => composer.onChange(e.target.value)}
-            className="max-h-32 min-h-11 min-w-0 flex-1 resize-none"
-            />
+            {field}
           </div>
+        ) : (
+          field
         ),
       }}
     >
@@ -132,12 +145,24 @@ export function PhoneThread({
           {messages.map((m) => {
             const mine = m.own === true;
             return (
-              <li key={m.id} className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
-                {!mine && m.author && <span className="text-xs text-muted-foreground">{m.author}</span>}
+              <li
+                key={m.id}
+                className={cn(
+                  "flex flex-col gap-1",
+                  mine ? "items-end" : "items-start",
+                )}
+              >
+                {!mine && m.author && (
+                  <span className="text-xs text-muted-foreground">
+                    {m.author}
+                  </span>
+                )}
                 <div
                   className={cn(
                     "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm",
-                    mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                    mine
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground",
                     m.pending && "opacity-60",
                   )}
                 >
@@ -146,10 +171,18 @@ export function PhoneThread({
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   {m.meta}
                   {m.pending && <span>{pendingLabel}</span>}
-                  {m.failed && <span className="text-status-danger-fg">{failedLabel}</span>}
+                  {m.failed && (
+                    <span className="text-status-danger-fg">{failedLabel}</span>
+                  )}
                   {!m.pending && !m.failed && m.sentAt}
                   {m.failed && m.onRetry && (
-                    <Button type="button" variant="ghost" size="sm" className="h-11 px-3" onClick={m.onRetry}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-11 px-3"
+                      onClick={m.onRetry}
+                    >
                       {L.retry}
                     </Button>
                   )}

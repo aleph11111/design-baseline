@@ -49,7 +49,7 @@ export function PhoneThreadDemo(): React.ReactElement {
       composer={{
         extra: (
           <Select value={topic} onValueChange={setTopic}>
-            <SelectTrigger aria-label="Topic" className="w-28 shrink-0">
+            <SelectTrigger aria-label="Topic" className="min-h-11 w-28 shrink-0">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -63,7 +63,7 @@ export function PhoneThreadDemo(): React.ReactElement {
         pending: variant === "send-pending",
         error: variant === "send-error" ? "Message not sent. Check your connection and try again." : undefined,
         onSend: () => {
-          setMessages((m) => [...m, { id: `n${m.length}`, own: true, body: draft.trim(), sentAt: "now", meta: `About: ${topic}` }]);
+          setMessages((m) => [...m, { id: `n${m.length}`, own: true, body: draft.trim(), sentAt: "now", meta: `About: ${topic === "invoice" ? "invoice" : "results"}` }]);
           setDraft("");
         },
       }}
