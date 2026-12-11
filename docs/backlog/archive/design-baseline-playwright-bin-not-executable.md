@@ -1,7 +1,7 @@
 ---
 area: tooling
 opened: 2026-12-10
-status: ready
+status: done
 value: normal
 model: sonnet
 model_reason: "one tracked file mode plus a small mode-assertion test; cause established (bin target tracked as 100644)"
