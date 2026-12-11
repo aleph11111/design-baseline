@@ -76,7 +76,7 @@ content into named slots and the shell decides where each renders:
 - **`actions`** — verbs on the whole document: export, print/PDF, and where
   the statement has one, a page-level action such as a freeze.
 - **body** — the governed statement: a **read-only** table of computed
-  figures with fixed column headers, row grouping/indentation where useful,
+  figures with fixed column headers, row grouping by tier where useful,
   optional totals rows. The statement component owns its columns and cell
   rendering; the page owns the selectors + the fetch. There is no rail, no
   row-action menu, no inline cell editing.
@@ -193,7 +193,7 @@ The toolbar is the archetype's signature layer.
   overline style; row labels in the canonical sans text style.
 - The statement component owns column headers, grouping (by tier), totals
   rows, and horizontal scrolling of the table body.
-- **One line per row.** Every row — data, subtotal and grand total — is exactly
+- **One line per row.** Every row — data, section heading, subtotal and grand total — is exactly
   one line at one fixed row height. A label that does not fit truncates with an
   ellipsis; it never wraps.
 - **Full label and code in a tooltip only.** The row shows no indentation and no
@@ -219,10 +219,14 @@ taste (ADR-0004). The mapping is exhaustive:
 - **leaf** — every other row: every row of a flat statement, and a nested node
   without children. Regular, slightly muted label on the raised surface; the
   only tier with a (subtle) hover tint.
-- **total** — a subtotal inside the statement (e.g. the sum under a group).
-  Semibold label on the light tint, every figure in the foreground colour.
-- **grand total** — the statement's one bottom line (e.g. total assets), at the
-  foot. The dark row: foreground fill, background-coloured text.
+- **total** — every other total: a subtotal inside a tree statement (e.g. the
+  sum under a group), and the total of a flat statement. Semibold label on the
+  light tint, every figure in the foreground colour.
+- **grand total** — the one bottom line of a tree statement (e.g. total
+  assets), at its foot. The dark row: foreground fill, background-coloured text.
+
+The defaults (leaf for a row, total for a totals row) are exactly what this rule
+derives for a flat statement, so a flat statement needs no tier at all.
 
 Figures stay regular weight in every tier (ADR-0009); hierarchy is the label's
 weight, the figure colour and the row background.

@@ -176,7 +176,8 @@ export function StatementRow({
     return (
       <div
         className={cn(
-          "flex items-baseline bg-card py-2.5",
+          "flex items-center bg-card",
+          ONE_LINE,
           "border-b border-border/40",
           COL_HEADER_CLASS,
           className,
@@ -210,9 +211,10 @@ export type StatementTotalRowProps = {
   cells: Array<React.ReactNode>;
   /**
    * Derived from the total's place in the statement (Layer 6, tier keying
-   * rule): `"total"` (default) a subtotal inside the statement, `"grand-total"`
-   * the statement's bottom line in the footer (one per statement — e.g. total
-   * assets), rendered as the dark row.
+   * rule): `"grand-total"` the bottom line of a tree statement (one per
+   * statement, at its foot — e.g. total assets), rendered as the dark row;
+   * `"total"` (default) every other total — a subtotal inside a tree
+   * statement, and the total of a flat statement.
    */
   tier?: "total" | "grand-total";
   className?: string;
