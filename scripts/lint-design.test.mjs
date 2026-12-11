@@ -1499,6 +1499,37 @@ describe("the `pageShell` rule — a page renders one kind:page archetype shell,
     expect(hits[0].message).toContain("archetype-gap");
   });
 
+  describe("follows one local import (server page + client screen)", () => {
+    const files = {
+      "src/app/x/x-screen.tsx": 'import { PhoneDetailStackShell } from "design-baseline/archetypes/phone-detail-stack";\n',
+      "src/app/x/bare-screen.tsx": 'import { Card } from "@/components/ui/card";\n',
+      "src/app/x/two-screen.tsx": pkgShell + 'import { FormPageShell } from "design-baseline/archetypes/form-page";\n',
+      "src/app/x/wrap.tsx": 'import X from "./x-screen";\n',
+    };
+    const readLocalFile = (fileRel, spec) => files[`${fileRel.replace(/[^/]*$/, "")}${spec.replace(/^\.\//, "")}.tsx`] ?? null;
+    const compiledP = compileRules([rule], ["src"], shells, ["phone-detail-stack"]);
+    const scanL = (src) => scanFile("src/app/x/page.tsx", src, compiledP, readLocalFile);
+
+    it("passes a page importing a screen that imports exactly one shell", () => {
+      expect(scanL('import S from "./x-screen";\n')).toEqual([]);
+    });
+    it("passes a screen importing the same shell in two statements", () => {
+      files["src/app/x/twice-screen.tsx"] = 'import { A } from "design-baseline/archetypes/phone-detail-stack";\nimport type { B } from "design-baseline/archetypes/phone-detail-stack/types";\n';
+      expect(scanL('import S from "./twice-screen";\n')).toEqual([]);
+    });
+    it("flags a screen with no shell, a screen with two shells, and an unresolved import", () => {
+      expect(scanL('import S from "./bare-screen";\n')).toHaveLength(1);
+      expect(scanL('import S from "./two-screen";\n')).toHaveLength(1);
+      expect(scanL('import S from "./missing";\n')).toHaveLength(1);
+    });
+    it("does not follow a second level", () => {
+      expect(scanL('import S from "./wrap";\n')).toHaveLength(1);
+    });
+    it("stays off when no resolver is given", () => {
+      expect(scan('import S from "./x-screen";\n')).toHaveLength(1);
+    });
+  });
+
   it("flags a component-kind archetype import as no shell", () => {
     expect(scan('import { CrudDialogSheet } from "design-baseline/archetypes/crud-dialog";\n')).toHaveLength(1);
   });
