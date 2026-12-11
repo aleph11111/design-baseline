@@ -329,3 +329,45 @@ describe("StatementTable — highlighted period columns", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 });
+
+describe("StatementTotalRow — trailing markers", () => {
+  afterEach(cleanup);
+  const LABEL = "Total current assets including the year-end valuation adjustments";
+  for (const tier of ["total", "grand-total"] as const) {
+    it(`renders the marker after the label, never truncating, once, outside the tooltip (${tier})`, async () => {
+      const { container } = render(
+        <StatementTable columns={["Position", "Jan"]}>
+          <StatementTotalRow
+            tier={tier}
+            label={LABEL}
+            code="1999"
+            cells={["1"]}
+            trailing={<span role="img" aria-label="Includes adjusted figures" />}
+          />
+        </StatementTable>,
+      );
+      const trailing = container.querySelector('[data-slot="statement-row-trailing"]') as HTMLElement;
+      expect(trailing.className).toContain("shrink-0");
+      const trigger = screen.getByText(LABEL);
+      expect(trigger.compareDocumentPosition(trailing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      act(() => {
+        trigger.focus();
+      });
+      const tip = await screen.findByRole("tooltip");
+      expect(tip.textContent).toContain("1999");
+      expect(tip.querySelector('[aria-label="Includes adjusted figures"]')).toBeNull();
+      expect(screen.getAllByRole("img", { name: "Includes adjusted figures" })).toHaveLength(1);
+      // the marker inherits the row's label colour: on the dark grand total that is the light text
+      if (tier === "grand-total") expect(trailing.closest(".text-background")).not.toBeNull();
+    });
+  }
+
+  it("renders a total row without trailing unchanged (no marker slot)", () => {
+    const { container } = render(
+      <StatementTable columns={["Position", "Jan"]}>
+        <StatementTotalRow label="Total" cells={["1"]} />
+      </StatementTable>,
+    );
+    expect(container.querySelector('[data-slot="statement-row-trailing"]')).toBeNull();
+  });
+});

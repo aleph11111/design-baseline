@@ -164,7 +164,7 @@ type Row = {
 
 type Out = Array<
   | { kind: "row"; row: Row }
-  | { kind: "subtotal"; key: string; label: string; values: number[] }
+  | { kind: "subtotal"; key: string; label: string; values: number[]; adjusted: boolean }
 >;
 
 /** Month-end balance of one leaf — deterministic drift around its base. */
@@ -177,10 +177,18 @@ function balance(node: Node, m: number, scale: number): number {
 const add = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
 const ZERO = MONTHS.map(() => 0);
 
+/** Whether an adjustment entry sits anywhere under `n` — its total is then an adjusted figure. */
+const hasAdjustment = (n: Node): boolean => !!n.adjustment || !!n.children?.some(hasAdjustment);
+
+/** The amber dot flagging a total that includes adjusted figures. */
+const ADJUSTED_DOT = <span role="img" aria-label="Includes adjusted figures" title="Includes adjusted figures" className="size-2 rounded-full bg-warning" />;
+
 /** The "backend": the statement for the full tuple, pre-computed. */
 function computeStatement({ entity, side, year, structure }: Tuple): {
   out: Out;
   total: number[];
+  /** The bottom line includes adjusted figures (an adjustment entry sits somewhere in the tree). */
+  totalAdjusted: boolean;
   kpis: Array<{ label: string; values: number[] }>;
 } {
   const scale = (year === "2025" ? 0.93 : 1) * (entity === "federation" ? 34 : 1);
@@ -225,7 +233,7 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
     if (structure === "groups") return;
     n.children?.forEach((c, i) => walk(c, depth + 1, `${key}.${i}`));
     if (depth === 0 && n.children) {
-      out.push({ kind: "subtotal", key: `${key}-total`, label: `Total ${n.label.replace(/^[A-Z]\. /, "").toLowerCase()}`, values: valuesOf(n) });
+      out.push({ kind: "subtotal", key: `${key}-total`, label: `Total ${n.label.replace(/^[A-Z]\. /, "").toLowerCase()}`, values: valuesOf(n), adjusted: hasAdjustment(n) });
     }
   };
   nodes.forEach((n, i) => walk(n, 0, String(i)));
@@ -235,6 +243,7 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
   return {
     out,
     total: nodes.reduce((acc, n) => add(acc, valuesOf(n)), ZERO),
+    totalAdjusted: nodes.some(hasAdjustment),
     // KPI rows: ratios computed from other rows, never summed from postings.
     kpis: [
       { label: "Equity ratio (equity as a share of total assets)", values: equity.map((v, i) => v / (assetsTotal[i] || 1)) },
@@ -281,7 +290,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
     });
   const hidden = (key: string) => [...collapsed].some((k) => key.startsWith(`${k}.`));
 
-  const { out, total, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
+  const { out, total, totalAdjusted, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
   // Rolling thirteen months: December 2025 leads, taken from the 2025
   // statement row by row (same keys; totals and KPI rows by position).
   const rolling = tuple.year === "rolling";
@@ -395,7 +404,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         >
           {out.map((o) =>
             o.kind === "subtotal" ? (
-              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.key, o.values)} /> : null
+              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.key, o.values)} trailing={o.adjusted ? ADJUSTED_DOT : undefined} /> : null
             ) : hidden(o.row.key) ||
               (!showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0)) ? null : (
               <StatementRow
@@ -436,6 +445,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
             tier="grand-total"
             label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
             cells={cells("total", total)}
+            trailing={totalAdjusted ? ADJUSTED_DOT : undefined}
           />
           {showKpis &&
             kpis.map((k, i) => (
