@@ -1,7 +1,10 @@
 "use client";
 import * as React from "react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { COL_HEADER_CLASS } from "../../layout/overline";
+import { Button } from "../../ui/button";
+import { useAppDensity } from "../../ui/toolbar-band";
 import {
   Tooltip,
   TooltipContent,
@@ -75,11 +78,33 @@ const TINT_HOVER = "hover:bg-[color-mix(in_oklab,var(--color-muted)_25%,var(--co
  */
 const ONE_LINE = "h-8 py-0 leading-[calc(2rem-2px)] whitespace-nowrap";
 
+/**
+ * Under touch density (phone, coarse-pointer tablet), a 44pt hit area around
+ * each link / button the caller puts in `trailing` — an overhang, so the row
+ * keeps its one 32px height. The disclosure button gets the same overhang from
+ * `Button` itself; under touch its visible box is 16px tall so that, centred in
+ * a 32px row, the overhang of the button in the next row stops short of this
+ * button's edge (no stolen taps between stacked disclosures; a 20px box missed
+ * by half a pixel). Desktop keeps a 24px box and no overhang.
+ */
+const TRAILING_TOUCH =
+  "[&_a]:relative [&_button]:relative [&_a]:after:absolute [&_button]:after:absolute [&_a]:after:left-1/2 [&_button]:after:left-1/2 [&_a]:after:top-1/2 [&_button]:after:top-1/2 [&_a]:after:min-h-11 [&_button]:after:min-h-11 [&_a]:after:min-w-11 [&_button]:after:min-w-11 [&_a]:after:-translate-x-1/2 [&_button]:after:-translate-x-1/2 [&_a]:after:-translate-y-1/2 [&_button]:after:-translate-y-1/2 [&_a]:after:content-[''] [&_button]:after:content-['']";
+
+
 /** Each tier's whole-row background + label weight + figure colour. */
 const TIER = {
   group: { row: "bg-muted border-t border-border", label: "font-bold text-foreground", strong: true },
   subgroup: { row: TINT_LIGHT, label: "font-semibold text-foreground", strong: true },
   leaf: { row: cn("bg-card", TINT_HOVER), label: "font-normal text-muted-foreground", strong: false },
+} as const;
+
+/** Each row kind's override on top of the tier: the adjustment tint (opaque, warning-mixed) and the KPI's italic label. */
+const KIND = {
+  adjustment: {
+    row: "bg-[color-mix(in_oklab,var(--color-warning)_14%,var(--color-card))] hover:bg-[color-mix(in_oklab,var(--color-warning)_20%,var(--color-card))]",
+    label: "",
+  },
+  kpi: { row: "", label: "italic" },
 } as const;
 
 /** Muted dash for a `null` figure cell (a zero or empty value). */
@@ -95,17 +120,42 @@ function figureCells(cells: Array<React.ReactNode>): Array<React.ReactNode> {
   );
 }
 
+/** A row's expand / collapse control — rendered as a chevron button before the label. */
+export type StatementRowDisclosure = {
+  /** Whether the row's children are showing. */
+  expanded: boolean;
+  /** Called on click; the caller flips `expanded` and shows / hides the children. */
+  onToggle: () => void;
+  /** Accessible name of the button — keep it stable (e.g. "Children of Fixed assets"); `aria-expanded` carries the state. */
+  label: string;
+};
+
 /**
- * The one-line label: truncated with an ellipsis, focusable, and carrying the
- * full label plus the account code in a hover / focus tooltip.
+ * The one-line label cell: an optional disclosure button, then the label —
+ * truncated with an ellipsis, focusable, carrying the full label plus the
+ * account code in a hover / focus tooltip — then the optional trailing markers,
+ * which never truncate. The button and the markers sit OUTSIDE the tooltip
+ * trigger and are never repeated in the tooltip, so each interactive node is in
+ * the tab order exactly once and none nests in another focusable.
  */
-function RowLabel({ label, code }: { label: React.ReactNode; code?: string }): React.ReactElement {
-  return (
+function RowLabel({
+  label,
+  code,
+  disclosure,
+  trailing,
+}: {
+  label: React.ReactNode;
+  code?: string;
+  disclosure?: StatementRowDisclosure;
+  trailing?: React.ReactNode;
+}): React.ReactElement {
+  const touch = useAppDensity() === "lg";
+  const text = (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           tabIndex={0}
-          className="block truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="block min-w-0 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {label}
         </span>
@@ -115,6 +165,38 @@ function RowLabel({ label, code }: { label: React.ReactNode; code?: string }): R
         {code ? <span className="ml-2 tabular-nums text-muted-foreground">{code}</span> : null}
       </TooltipContent>
     </Tooltip>
+  );
+  if (!disclosure && trailing == null) return text;
+  return (
+    <span className="flex h-full min-w-0 items-center gap-1">
+      {disclosure ? (
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={disclosure.expanded}
+          aria-label={disclosure.label}
+          onClick={disclosure.onToggle}
+          className={cn(
+            "-ml-1 w-6 shrink-0 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground",
+            touch ? "h-4" : "h-6",
+          )}
+        >
+          <ChevronRight
+            aria-hidden
+            className={cn("size-4 transition-transform", disclosure.expanded && "rotate-90")}
+          />
+        </Button>
+      ) : null}
+      {text}
+      {trailing != null ? (
+        <span
+          data-slot="statement-row-trailing"
+          className={cn("flex shrink-0 items-center gap-1 font-normal not-italic", touch && TRAILING_TOUCH)}
+        >
+          {trailing}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -144,11 +226,35 @@ export type StatementRowProps = {
    */
   tier?: "group" | "subgroup" | "leaf";
   /**
+   * The row's role when it is not an ordinary position — derived from the
+   * row's data, never chosen for looks (Layer 6, row kind rule):
+   * `"adjustment"` a correction / normalisation entry applied on top of the
+   * booked figures (warning-tinted row); `"kpi"` a ratio or indicator computed
+   * from other rows rather than summed from postings (italic label). Omitted
+   * for every other row.
+   */
+  kind?: "adjustment" | "kpi";
+  /**
+   * An expand / collapse control for a row with children: a chevron button
+   * before the label carrying `aria-expanded`. The caller owns the state and
+   * hides / shows the child rows.
+   */
+  disclosure?: StatementRowDisclosure;
+  /**
+   * Markers after the label (a badge, a dot, a link, an icon). They never
+   * truncate — the label shrinks in the remaining width — and are not repeated
+   * in the tooltip. Interactive markers stay in the tab order once.
+   */
+  trailing?: React.ReactNode;
+  /**
    * @deprecated Ignored since v0.118.0 — hierarchy is `tier`, not
    * indentation. Accepted so existing call sites keep compiling; drop it.
    */
   indent?: 0 | 1 | 2;
-  /** Group/section rows render this muted, non-figure label instead of cells. */
+  /**
+   * Group/section rows render this muted, non-figure label instead of cells.
+   * A section row takes no `tier`, `kind`, `disclosure` or `trailing`.
+   */
   section?: boolean;
   className?: string;
 };
@@ -169,6 +275,9 @@ export function StatementRow({
   code,
   cells,
   tier = "leaf",
+  kind,
+  disclosure,
+  trailing,
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
@@ -190,14 +299,15 @@ export function StatementRow({
     );
   }
   const t = TIER[tier];
+  const k = kind ? KIND[kind] : undefined;
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
-      label={<RowLabel label={label} code={code} />}
-      labelClassName={cn("text-[13px]", t.label)}
+      label={<RowLabel label={label} code={code} disclosure={disclosure} trailing={trailing} />}
+      labelClassName={cn("text-[13px]", t.label, k?.label)}
       cells={figureCells(cells)}
       emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
-      className={cn(ONE_LINE, t.row, className)}
+      className={cn(ONE_LINE, t.row, k?.row, className)}
     />
   );
 }

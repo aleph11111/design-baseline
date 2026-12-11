@@ -17,13 +17,18 @@
  *   - body — a `<StatementTable>` of one-line rows: every row tier (group,
  *     subgroup, leaf), the subtotal rows, and the dark grand total. Zero
  *     figures render as the muted dash; codes live only in the label tooltip.
+ *     Rows with children carry a disclosure chevron that collapses their
+ *     subtree; an adjustment row (warning tint) and the KPI rows (italic)
+ *     carry trailing markers — a badge, a rule link, a deviation icon, a KPI
+ *     icon — that stay visible while the label truncates.
  *
  * The page holds no balance math — `computeStatement` (the "backend") returns
  * the statement for the full selector tuple. Types are LOCAL.
  */
 
 import * as React from "react";
-import { Download, FileText } from "lucide-react";
+import { AlertTriangle, Calculator, Download, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import {
   StatementWithFiltersShell,
   StatementTable,
@@ -57,6 +62,10 @@ type Node = {
   code?: string;
   base?: number;
   zeroIn?: number[];
+  /** A correction entry on top of the booked figures (renders as the adjustment row). */
+  adjustment?: boolean;
+  /** Flagged for a deviation the treasurer should look at. */
+  deviation?: string;
   children?: Node[];
 };
 
@@ -98,13 +107,14 @@ const ASSETS: Node[] = [
         children: [
           { label: "1. Trade receivables from honey sales to members, market stalls and the farm shop", code: "1200", base: 2_270 },
           { label: "2. Other assets including grant claims against the regional beekeeping association", code: "1300", base: 1_500, zeroIn: [0, 1, 5, 6, 7, 8, 9, 10, 11] },
+          { label: "3. Year-end valuation adjustment on doubtful receivables from the autumn market", code: "1249", base: -420, zeroIn: [0, 1, 2, 3, 4, 5, 6, 7, 8], adjustment: true },
         ],
       },
       {
         label: "III. Cash on hand and bank balances",
         children: [
           { label: "1. Cash register of the weekend market stall", code: "1000", base: 340, zeroIn: [0, 1, 10, 11] },
-          { label: "2. Club current account at the cooperative bank", code: "1800", base: 9_870 },
+          { label: "2. Club current account at the cooperative bank", code: "1800", base: 9_870, deviation: "Balance moved more than 10 % against the prior month" },
         ],
       },
     ],
@@ -143,6 +153,9 @@ type Row = {
   label: string;
   code?: string;
   tier: "group" | "subgroup" | "leaf";
+  hasChildren: boolean;
+  adjustment?: boolean;
+  deviation?: string;
   values: number[];
 };
 
@@ -165,6 +178,7 @@ const ZERO = MONTHS.map(() => 0);
 function computeStatement({ side, year, structure }: Tuple): {
   out: Out;
   total: number[];
+  kpis: Array<{ label: string; values: number[] }>;
 } {
   const scale = year === "2026" ? 1 : 0.93;
   const leafValues = (n: Node) => MONTHS.map((_, m) => balance(n, m, scale));
@@ -190,7 +204,19 @@ function computeStatement({ side, year, structure }: Tuple): {
   // other row a leaf.
   const walk = (n: Node, depth: number, key: string) => {
     const tier = depth === 0 ? "group" : n.children ? "subgroup" : "leaf";
-    out.push({ kind: "row", row: { key, label: n.label, code: n.code, tier, values: valuesOf(n) } });
+    out.push({
+      kind: "row",
+      row: {
+        key,
+        label: n.label,
+        code: n.code,
+        tier,
+        hasChildren: structure === "positions" && !!n.children,
+        adjustment: n.adjustment,
+        deviation: n.deviation,
+        values: valuesOf(n),
+      },
+    });
     if (structure === "groups") return;
     n.children?.forEach((c, i) => walk(c, depth + 1, `${key}.${i}`));
     if (depth === 0 && n.children) {
@@ -198,7 +224,18 @@ function computeStatement({ side, year, structure }: Tuple): {
     }
   };
   nodes.forEach((n, i) => walk(n, 0, String(i)));
-  return { out, total: nodes.reduce((acc, n) => add(acc, valuesOf(n)), ZERO) };
+  const equity = valuesOf(LIABILITIES[0]!);
+  const current = valuesOf(ASSETS[1]!);
+  const shortTerm = valuesOf(LIABILITIES[2]!);
+  return {
+    out,
+    total: nodes.reduce((acc, n) => add(acc, valuesOf(n)), ZERO),
+    // KPI rows: ratios computed from other rows, never summed from postings.
+    kpis: [
+      { label: "Equity ratio (equity as a share of total assets)", values: equity.map((v, i) => v / (assetsTotal[i] || 1)) },
+      { label: "Current ratio (current assets against short-term liabilities)", values: current.map((v, i) => v / (shortTerm[i] || 1)) },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -212,8 +249,19 @@ export function StatementWithFiltersDemo(): React.ReactElement {
   const [decimals, setDecimals] = React.useState(false);
   const [showSubtotals, setShowSubtotals] = React.useState(true);
   const [showZero, setShowZero] = React.useState(false);
+  const [showKpis, setShowKpis] = React.useState(true);
+  // Collapsed rows by key ("0", "0.1", …); a row hides when any ancestor is collapsed.
+  const [collapsed, setCollapsed] = React.useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const hidden = (key: string) => [...collapsed].some((k) => key.startsWith(`${k}.`));
 
-  const { out, total } = React.useMemo(() => computeStatement(tuple), [tuple]);
+  const { out, total, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
   // Plain ledger decimals (`count` kind, no currency suffix); a zero balance
   // goes to the row as `null`, which the statement renders as the muted dash.
   const cells = (values: number[]) =>
@@ -284,19 +332,48 @@ export function StatementWithFiltersDemo(): React.ReactElement {
             <DropdownMenuCheckboxItem checked={showZero} onCheckedChange={(v) => setShowZero(v === true)}>
               Show zero rows
             </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={showKpis} onCheckedChange={(v) => setShowKpis(v === true)}>
+              Show KPI rows
+            </DropdownMenuCheckboxItem>
           </>
         }
       >
         <StatementTable columns={["Position", ...MONTHS]}>
           {out.map((o) =>
             o.kind === "subtotal" ? (
-              showSubtotals ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.values)} /> : null
-            ) : !showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0) ? null : (
+              showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.values)} /> : null
+            ) : hidden(o.row.key) ||
+              (!showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0)) ? null : (
               <StatementRow
                 key={o.row.key}
                 label={o.row.label}
                 code={o.row.code}
                 tier={o.row.tier}
+                kind={o.row.adjustment ? "adjustment" : undefined}
+                disclosure={
+                  o.row.hasChildren
+                    ? {
+                        expanded: !collapsed.has(o.row.key),
+                        onToggle: () => toggle(o.row.key),
+                        // A stable name: aria-expanded carries the state.
+                        label: `Children of ${o.row.label}`,
+                      }
+                    : undefined
+                }
+                trailing={
+                  o.row.adjustment ? (
+                    <>
+                      <Badge variant="warning">
+                        Adj.
+                      </Badge>
+                      <a href="#" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                        Rule
+                      </a>
+                    </>
+                  ) : o.row.deviation ? (
+                    <AlertTriangle role="img" aria-label={o.row.deviation} className="size-3.5 text-warning" />
+                  ) : undefined
+                }
                 cells={cells(o.row.values)}
               />
             ),
@@ -306,6 +383,16 @@ export function StatementWithFiltersDemo(): React.ReactElement {
             label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
             cells={cells(total)}
           />
+          {showKpis &&
+            kpis.map((k) => (
+              <StatementRow
+                key={k.label}
+                kind="kpi"
+                label={k.label}
+                trailing={<Calculator role="img" aria-label="Computed ratio" className="size-3.5 text-muted-foreground" />}
+                cells={k.values.map((v) => formatFigure(v, "fraction"))}
+              />
+            ))}
         </StatementTable>
       </StatementWithFiltersShell>
     </div>

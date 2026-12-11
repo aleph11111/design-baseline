@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.6
+version: 2.7
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,13 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.7 (2026-12-11) — disclosure, trailing markers, row kinds (Layer 6).**
+> A row with children can carry a disclosure control that collapses its
+> subtree; a row can carry trailing markers (a badge, a dot, a link, an icon)
+> that stay visible while the label truncates; and a row's **kind** —
+> adjustment or KPI — is derived from its data role (the row kind rule).
+> Additive; rows stay one line at the one fixed height.
+>
 > **v2.6 (2026-12-11) — one-line rows, hierarchy by tier (Layer 6).** Every
 > statement row is exactly one line at one fixed row height; the label
 > truncates, and its full text plus the position's internal code show only in
@@ -195,7 +202,9 @@ The toolbar is the archetype's signature layer.
   rows, and horizontal scrolling of the table body.
 - **One line per row.** Every row — data, section heading, subtotal and grand total — is exactly
   one line at one fixed row height. A label that does not fit truncates with an
-  ellipsis; it never wraps.
+  ellipsis; it never wraps. On a touch device the row keeps that height; the
+  disclosure control and any interactive marker get a full touch-target hit
+  area that never reaches a neighbouring row's control.
 - **Full label and code in a tooltip only.** The row shows no indentation and no
   account / position code. Hovering or keyboard-focusing a label shows its full
   text plus the position's code; the label is focusable so the tooltip is
@@ -207,6 +216,18 @@ The toolbar is the archetype's signature layer.
   laptop-width table (the 14-inch laptop device) twelve month columns plus the
   label column fit without horizontal scrolling.
 - **Zero figures** render as the muted empty-figure dash, not as a literal 0.
+
+- **Disclosure.** A row with children may carry an expand / collapse control
+  before its label that announces its expanded state and shows or hides the
+  row's subtree. It sits outside the focusable label, never inside it, and is
+  not repeated in the label's tooltip.
+- **Trailing markers.** Markers that qualify a row (an adjustment badge, a
+  status dot, a link to the rule behind a figure, a deviation icon, a KPI icon)
+  sit after the label in the label column. They never truncate — the label
+  gives up width first — and are not repeated in the tooltip. An interactive
+  marker is reachable by keyboard exactly once. The row's tab order is
+  disclosure, label, markers; no interactive element nests in another
+  focusable.
 
 **Tier keying rule.** A row's tier is **derived from where the row sits in the
 computed statement's `group → children` data** — never from the call site's
@@ -227,6 +248,16 @@ taste (ADR-0004). The mapping is exhaustive:
 
 The defaults (leaf for a row, total for a totals row) are exactly what this rule
 derives for a flat statement, so a flat statement needs no tier at all.
+
+**Row kind rule.** A row's kind is derived from its data role, on top of its
+tier:
+
+- **adjustment** — a correction or normalisation entry applied on top of the
+  booked figures (e.g. a year-end valuation adjustment). The whole row takes the
+  warning-mixed tint.
+- **kpi** — a ratio or indicator computed from other rows rather than summed
+  from postings. The label is set in italics.
+- every other row carries no kind.
 
 Figures stay regular weight in every tier (ADR-0009); hierarchy is the label's
 weight, the figure colour and the row background.
