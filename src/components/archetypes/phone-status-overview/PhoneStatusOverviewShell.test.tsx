@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PhoneStatusOverviewShell, type PhoneStatusCard } from "./index";
@@ -88,3 +89,32 @@ export const tooManyActions: PhoneStatusCard = { id: "x", actions: [a, a, a] };
 export const ctaLessDecision: PhoneStatusCard = { id: "x", accent: true, title: "Q" };
 // @ts-expect-error a decision card carries one `action`, never an `actions` list
 export const decisionWithList: PhoneStatusCard = { id: "x", accent: true, title: "Q", action: a, actions: [a, a] };
+
+describe("PhoneStatusOverviewShell href actions", () => {
+  it("render links via renderLink; disabled/pending ones are not navigable", () => {
+    const renderLink = vi.fn((href: string, children: React.ReactNode) => (
+      <a href={href} data-custom>
+        {children}
+      </a>
+    ));
+    render(
+      <PhoneStatusOverviewShell
+        title="T"
+        renderLink={renderLink}
+        cards={[
+          { id: "a", actions: [{ label: "Open", href: "/x" }, { label: "Later", href: "/y", disabled: true }] },
+          { id: "b", accent: true, title: "Q", action: { label: "Wait", href: "/z", pending: true } },
+        ]}
+      />,
+    );
+    const open = screen.getByRole("link", { name: "Open" });
+    expect(open.getAttribute("href")).toBe("/x");
+    expect(open.hasAttribute("data-custom")).toBe(true);
+    expect(renderLink).toHaveBeenCalledTimes(1);
+    for (const name of ["Later", "Wait"]) {
+      const l = screen.getByRole("link", { name });
+      expect(l.hasAttribute("href")).toBe(false);
+      expect(l.getAttribute("aria-disabled")).toBe("true");
+    }
+  });
+});

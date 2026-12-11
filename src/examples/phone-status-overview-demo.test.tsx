@@ -32,4 +32,9 @@ describe("phone-status-overview demo", () => {
     at("error");
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
+  it("links: an href action is a link, an onClick action stays a button", () => {
+    at("links");
+    expect(screen.getByRole("link", { name: "Consent form" }).getAttribute("href")).toContain("state=links");
+    expect(screen.getByRole("button", { name: "Reminder" })).toBeTruthy();
+  });
 });

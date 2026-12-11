@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button";
  * arch) and a closing info card, so the stack scrolls under the pinned header
  * actions (switch person, sign out). Every documented state loads from the
  * hash: `#/phone/phone-status-overview` (content), `?state=loading`,
- * `?state=empty`, `?state=error`. Actions only report the tap; the consumer routes.
+ * `?state=empty`, `?state=error`, `?state=links` (an `href` action as a link). Actions only report the tap; the consumer routes.
  */
 
-type DemoState = "content" | "loading" | "empty" | "error";
+type DemoState = "content" | "loading" | "empty" | "error" | "links";
 
 function stateFromHash(): DemoState {
   const h = window.location.hash;
-  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : "content";
+  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : h.includes("state=links") ? "links" : "content";
 }
 
 const UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
@@ -77,6 +77,19 @@ export function PhoneStatusOverviewDemo(): React.ReactElement {
             note: "Approved by your insurer on 2 December. Your share: € 412,00.",
             actions: [{ label: "Open cost plan", onClick: tap("costs") }],
           },
+          ...(state === "links"
+            ? [
+                {
+                  id: "links",
+                  title: "Documents",
+                  note: "Actions that navigate are real links next to a button action.",
+                  actions: [
+                    { label: "Consent form", href: "#/phone/phone-status-overview?state=links" },
+                    { label: "Reminder", onClick: tap("reminder") },
+                  ],
+                } as PhoneStatusCard,
+              ]
+            : []),
         ];
   return (
     <>
