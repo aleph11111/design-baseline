@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.112.0
+
+- **Demos (`phone-document-view`, `phone-thread`, `phone-task-form`, `phone-lookup-list`):** each demo honours the shared `?state=loading|empty|error` names (docs/archetypes/README.md) with a distinct view instead of the default; existing `?state=` and `?variant=` names are unchanged. No component change.
+- **Consumer:** none.
+- **Breaking:** no.
+
 ## v0.111.0
 
 - **Docs/tests (`transaction-document`):** the 44pt lock popover trigger and `LedgerTable` figure input are density-keyed, not breakpoint-keyed (ADR-0017). New `LedgerTable.touch.test.tsx` pins it: no provider and `density="default"` keep the default step, `density="touch"` lifts both to 44pt. No runtime change.
