@@ -536,7 +536,7 @@
       "slug": "phone-thread",
       "displayName": "Phone thread",
       "kind": "phone-page",
-      "version": "1.0",
+      "version": "1.1",
       "promoted_from": "behandlungskompass /portal/nachrichten (live); controlling-app plan comments (decided, later)",
       "promoted_at": "2026-12-10",
       "source_spec_version": "1.0",

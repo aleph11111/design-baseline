@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.110.0
+
+- **Added (`PhoneThread`, contract v1.1):** optional `notice` banner above the thread (visible in loading/empty/error), optional `meta` on a message's status row (shown also while pending/failed), and optional `composer.extra` control beside the field in the action bar (e.g. a topic select). A prefilled draft already works through `composer.value`. Demo shows all three.
+- **Consumer:** none required; with none of the new props the render is unchanged.
+- **Breaking:** no.
+
 ## v0.109.0
 
 - **Added (`PhoneDocumentView`, contract v1.1):** optional `upload` (category select, file input, submit pinned in the action bar; `pending`, `error`; a failure keeps the chosen file), optional per-document `status` (`{ label, tone }` badge), and `onOpen`/`onClose` are now optional: without `onOpen` rows are plain, not tappable. New label keys `uploadCategory`, `uploadCategoryPlaceholder`, `uploadFile`, `uploadSubmit`, `uploadPending`. Demo states `upload`, `upload-pending`, `readonly`.
