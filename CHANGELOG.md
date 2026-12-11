@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.113.0
+
+- **Tooling:** `bin/design-baseline-playwright.mjs` is now tracked as `100755`, so `npx design-baseline-playwright` works after a git-tag install without a manual `chmod`. New `scripts/bin-executable.test.mjs` asserts every `package.json` `bin` target is `100755`.
+- **Consumer:** bump to v0.113.0; no other action.
+- **Breaking:** no.
+
 ## v0.112.0
 
 - **Demos (`phone-document-view`, `phone-thread`, `phone-task-form`, `phone-lookup-list`):** each demo honours the shared `?state=loading|empty|error` names (docs/archetypes/README.md) with a distinct view instead of the default; existing `?state=` and `?variant=` names are unchanged. No component change.
