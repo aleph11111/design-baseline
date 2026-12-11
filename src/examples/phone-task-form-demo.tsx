@@ -25,13 +25,14 @@ const FIELDS: [string, string, string?][] = [
 ];
 
 export function PhoneTaskFormDemo(): React.ReactElement {
-  const [load, setLoad] = React.useState<Load>("content");
+  const [load, setLoad] = React.useState<Load>(() => (/[?&]state=(loading|empty|error)/.exec(window.location.hash)?.[1] as Load | undefined) ?? "content");
+  const pinned = React.useRef(load !== "content");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string>();
   const failNext = React.useRef(true);
 
   React.useEffect(() => {
-    if (load !== "loading") return;
+    if (load !== "loading" || pinned.current) return;
     const t = setTimeout(() => setLoad("content"), 1500);
     return () => clearTimeout(t);
   }, [load]);
@@ -76,7 +77,7 @@ export function PhoneTaskFormDemo(): React.ReactElement {
       </div>
       <fieldset className="mt-2 flex flex-col gap-2 rounded-lg border border-dashed p-3">
         <legend className="px-1 text-xs text-muted-foreground">Demo: load states</legend>
-        <Button type="button" variant="outline" onClick={() => setLoad("loading")}>Show loading</Button>
+        <Button type="button" variant="outline" onClick={() => { pinned.current = false; setLoad("loading"); }}>Show loading</Button>
         <Button type="button" variant="outline" onClick={() => setLoad("empty")}>Show empty</Button>
         <Button type="button" variant="outline" onClick={() => setLoad("error")}>Show load error</Button>
       </fieldset>

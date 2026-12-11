@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
  * phone baseline see). Type to drive the states live: clear the field (idle),
  * any other text (loading, then results), "zzz" (no match), "error" (error).
  * Each state is also pinned by a hash variant, like transaction-document's:
- * `#/phone/phone-lookup-list?state=idle|loading|no-match|error|no-fallback`.
+ * `#/phone/phone-lookup-list?state=idle|loading|empty (=no-match)|no-match|error|no-fallback`.
  */
 
 type LotType = "lots" | "boxes";
@@ -41,7 +41,7 @@ function search(query: string, type: LotType): PhoneLookupRow[] {
 
 export function PhoneLookupListDemo(): React.ReactElement {
   const [pinned] = React.useState(() => window.location.hash.match(/[?&]state=([a-z-]+)/)?.[1]);
-  const [query, setQuery] = React.useState(pinned === "idle" ? "" : pinned === "no-match" ? "zzz" : "2x");
+  const [query, setQuery] = React.useState(pinned === "idle" ? "" : (pinned === "no-match" || pinned === "empty") ? "zzz" : "2x");
   const [type, setType] = React.useState<LotType>("lots");
   const [settled, setSettled] = React.useState({ query, type });
   // The fake remote query: each keystroke is in flight for 400ms.
