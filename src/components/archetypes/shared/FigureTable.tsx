@@ -21,34 +21,48 @@ import { ScrollCue } from "./ScrollCue";
  */
 
 /**
- * The statement column grid as a static template per numeric column count —
- * label column first (floored at `7rem` so numeric columns never squeeze it
- * to a character), then fixed `5.5rem` numeric columns, `items-baseline`
- * aligned. `min-w` is the floor + tracks + gaps: below it the enclosing
- * `FigureTable` scrolls horizontally instead of dropping a figure. Keyed by numeric column count (1–6) so the
- * N-column form composes from a static lookup instead of a runtime
- * `grid-cols-[…repeat(N,5.5rem)]` concatenation.
+ * The statement column grid as a static template per numeric column count
+ * (1–13: up to twelve months plus a year column). Label column first, at
+ * about a quarter of the table (`max(7rem,25%)`, capped at `40cqw` so a phone
+ * still shows figures beside the pinned label; it grows into any leftover
+ * width, so a short statement keeps a fluid label), then numeric columns
+ * between `3.75rem` and `8rem`. Past six columns the gap steps down so twelve
+ * months fit a laptop-width (1512px) table. `min-w` is the width where the quarter-wide
+ * label and the numeric floors still fit; below it the enclosing `FigureTable`
+ * scrolls horizontally instead of dropping a figure.
+ *
+ * The label cell is pinned (`sticky left-0`) and takes the row's background
+ * (`bg-inherit`), so every row must carry an OPAQUE background — the grid's
+ * own `bg-card` is the default (the header row keeps it; a statement row
+ * replaces it with its tier tint). Keyed by count so every class is a static
+ * string the Tailwind scanner sees.
  */
 const STMT_GRID: Record<number, string> = {
-  1: "grid min-w-[13.25rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem]",
-  2: "grid min-w-[19.5rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem]",
-  3: "grid min-w-[25.75rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem_5.5rem]",
-  4: "grid min-w-[32rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem_5.5rem_5.5rem]",
-  5: "grid min-w-[38.25rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem_5.5rem_5.5rem_5.5rem]",
-  6:
-    "grid min-w-[44.5rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem_5.5rem_5.5rem_5.5rem_5.5rem]",
+  1: "grid min-w-[11.5rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  2: "grid min-w-[16rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  3: "grid min-w-[20.5rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  4: "grid min-w-[25rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  5: "grid min-w-[30rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  6: "grid min-w-[36rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  7: "grid min-w-[39.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  8: "grid min-w-[45.5rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  9: "grid min-w-[51rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  10: "grid min-w-[56.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  11: "grid min-w-[62.5rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  12: "grid min-w-[68rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  13: "grid min-w-[73.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
 };
 
 /**
  * The grid-template class for a statement table with `count` numeric columns
- * (1–6). Static lookup — throws past the table's realistic column count
+ * (1–13). Static lookup — throws past the table's realistic column count
  * rather than emitting an un-scanner-visible runtime class.
  */
 export function statementGridClass(count: number): string {
   const grid = STMT_GRID[count];
   if (!grid) {
     throw new Error(
-      `FigureTable: no static grid template for ${count} numeric columns (supported: 1–6)`,
+      `FigureTable: no static grid template for ${count} numeric columns (supported: 1–13)`,
     );
   }
   return grid;
@@ -138,6 +152,11 @@ export type FigureRowProps = {
    * is right. The report's `qty` column is centered this way.
    */
   cellAlign?: readonly ("left" | "center" | "right")[];
+  /**
+   * Class applied to every figure cell after the colour recipe — the one way a
+   * row on a dark fill (the statement's grand-total row) recolours its figures.
+   */
+  cellClassName?: string;
   /** Row class overrides (padding, background tint). */
   className?: string;
 };
@@ -155,6 +174,7 @@ export function FigureRow({
   cells,
   emphasis,
   cellAlign,
+  cellClassName,
   className,
 }: FigureRowProps): React.ReactElement {
   const count = cells.length;
@@ -173,6 +193,7 @@ export function FigureRow({
             "text-right text-[13px] tabular-nums text-muted-foreground",
             cellAlign?.[i] && alignClass[cellAlign[i]],
             (emphasis?.[i] === "strong" || i === count - 1) && "text-foreground",
+            cellClassName,
           )}
         >
           {cell}

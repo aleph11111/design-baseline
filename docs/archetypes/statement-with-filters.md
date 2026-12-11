@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.5
+version: 2.6
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,16 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.6 (2026-12-11) — one-line rows, hierarchy by tier (Layer 6).** Every
+> statement row is exactly one line at one fixed row height; the label
+> truncates, and its full text plus the position's internal code show only in
+> a hover / focus tooltip. Hierarchy is no longer indentation: each row takes a
+> **tier** (group, subgroup, leaf, total, grand total) from the tier keying
+> rule, rendered as label weight plus a whole-row background. The label column
+> is about a quarter of the table and stays pinned while the figure columns
+> scroll, so a twelve-month statement fits a laptop-width table. The indent
+> keying rule is retired; a row's indent step is accepted but ignored.
+>
 > **v2.5 (2026-11-05) — back link to the parent page (Layer 3).** A
 > statement page can sit under a parent route: the shell now takes the
 > shared back-link props — `backHref` / `backLabel`, with `renderBackLink`
@@ -66,7 +76,7 @@ content into named slots and the shell decides where each renders:
 - **`actions`** — verbs on the whole document: export, print/PDF, and where
   the statement has one, a page-level action such as a freeze.
 - **body** — the governed statement: a **read-only** table of computed
-  figures with fixed column headers, row grouping/indentation where useful,
+  figures with fixed column headers, row grouping by tier where useful,
   optional totals rows. The statement component owns its columns and cell
   rendering; the page owns the selectors + the fetch. There is no rail, no
   row-action menu, no inline cell editing.
@@ -181,28 +191,56 @@ The toolbar is the archetype's signature layer.
   / `<select>` / `<textarea>` for editing a figure in a cell.
 - Numeric cells right-aligned in the **canonical tabular figure style**; header labels in the canonical table-column-header
   overline style; row labels in the canonical sans text style.
-- The statement component owns column headers, grouping/indentation, totals
+- The statement component owns column headers, grouping (by tier), totals
   rows, and horizontal scrolling of the table body.
+- **One line per row.** Every row — data, section heading, subtotal and grand total — is exactly
+  one line at one fixed row height. A label that does not fit truncates with an
+  ellipsis; it never wraps.
+- **Full label and code in a tooltip only.** The row shows no indentation and no
+  account / position code. Hovering or keyboard-focusing a label shows its full
+  text plus the position's code; the label is focusable so the tooltip is
+  reachable without a pointer.
+- **Pinned label column.** The label column is about a quarter of the table's
+  width (never so wide on a phone that no figure shows beside it) and stays in
+  place while the figure columns scroll sideways; it carries an opaque
+  background matching its row, so scrolled figures never show through it. At a
+  laptop-width table (the 14-inch laptop device) twelve month columns plus the
+  label column fit without horizontal scrolling.
+- **Zero figures** render as the muted empty-figure dash, not as a literal 0.
 
-**Indent keying rule.** A row's indent step is **the row's own depth in the
-statement's `group → children` data**, capped at 2 — derived, not inherited
-(ADR-0004): it follows from where the row sits in the computed statement's tree,
-never from the call site's taste. The mapping is exhaustive:
+**Tier keying rule.** A row's tier is **derived from where the row sits in the
+computed statement's `group → children` data** — never from the call site's
+taste (ADR-0004). The mapping is exhaustive:
 
-- **`0`** — a **top-level row**: a row with no parent group (a flat statement's
-  every row, and a tree statement's outermost group and its sibling rows).
-- **`1`** — a **child of a top-level group**: the first nested tier.
-- **`2`** — a **grandchild or deeper**: the terminal step. A statement nested
-  deeper than three tiers does not keep indenting — depth ≥ 2 renders at `2`, so
-  the label column stays readable and the step set stays closed.
+- **group** — a top-level node of a tree statement (a statement in which any
+  row has children). Bold label on the darker neutral tint, with a top rule.
+- **subgroup** — a nested node that has children. Semibold label on the light
+  neutral tint.
+- **leaf** — every other row: every row of a flat statement, and a nested node
+  without children. Regular, slightly muted label on the raised surface; the
+  only tier with a (subtle) hover tint.
+- **total** — every other total: a subtotal inside a tree statement (e.g. the
+  sum under a group), and the total of a flat statement. Semibold label on the
+  light tint, every figure in the foreground colour.
+- **grand total** — the one bottom line of a tree statement (e.g. total
+  assets), at its foot. The dark row: foreground fill, background-coloured text.
+
+The defaults (leaf for a row, total for a totals row) are exactly what this rule
+derives for a flat statement, so a flat statement needs no tier at all.
+
+Figures stay regular weight in every tier (ADR-0009); hierarchy is the label's
+weight, the figure colour and the row background.
 
 **Allowed variation:**
 - A tree of statement rows (group → children) is permitted where the statement
-  type is hierarchical (a cashflow statement); the table stays read-only. Its
-  rows take their indent from the indent keying rule above, not per row.
+  type is hierarchical (a balance sheet, a cashflow statement); the table stays
+  read-only. Its rows take their tier from the tier keying rule above, not per
+  row.
 
 **Forbidden:**
 - Inline cell editing of any figure.
+- Indenting a row, or printing its code in the row, to show hierarchy.
+- A row that wraps onto a second line.
 - A second selector row rendered inside the statement component (selectors
   belong to `toolbar`).
 - Multiple statements on one route; each statement view is its own page.

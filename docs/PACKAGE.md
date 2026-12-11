@@ -652,6 +652,7 @@ deleted or tightened by the MAJOR bumps that shipped in `v0.2.0`:
 | `form-page` (3.0) | `FormPageHeader`; classic (unframed) layout; Card-wrapped body | deleted; always framed | `<FormPageShell title subtitle backHref …>`; commit actions stay in `FormPageActions` |
 | `tabbed-settings` (3.0) | `SettingsPageHeader`; `children` `<Tabs>` tree; `icon`, `actions`, `breadcrumbs`, `className`; title-less D2 mode | deleted | `tabs: SettingsTab[]` (+ `defaultTab` / `tab` / `onTabChange`, `belowTabs`); breadcrumbs → `subtitle`; D2 → use `SettingsTableShell` directly |
 | `import-wizard` / `report` (3.0) | `kicker`; optional `title` | deleted; required | Fold the kicker into `title` or `subtitle` |
+| `statement-with-filters` (MANIFEST 2.8, v0.118.0) | `StatementRow.indent` | deprecated, ignored (rows are one line; hierarchy is `tier`) | Replace `indent` with `tier` (`group` / `subgroup` / `leaf`) per the contract's tier keying rule; mark the bottom-line `StatementTotalRow` `tier="grand-total"`; move codes from the label into `code` |
 
 A consumer carrying any of these should **converge each archetype first**: move its
 call sites to the closed API against its own vendored copy, one archetype per
