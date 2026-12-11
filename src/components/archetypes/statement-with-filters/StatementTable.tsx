@@ -67,8 +67,13 @@ const ZERO_DASH = "—";
 const TINT_LIGHT = "bg-[color-mix(in_oklab,var(--color-muted)_40%,var(--color-card))]";
 const TINT_HOVER = "hover:bg-[color-mix(in_oklab,var(--color-muted)_25%,var(--color-card))]";
 
-/** One line at one fixed row height; cells stretch to it and centre their text by line height. */
-const ONE_LINE = "h-8 py-0 leading-8 whitespace-nowrap";
+/**
+ * One line at one fixed row height (32px, border-box); cells stretch to it and
+ * centre their text by line height. The line height is 2px short of the row so
+ * the text fits inside the row's hairlines (a group row carries two) — a
+ * full-height line would push the pinned label cell's background over them.
+ */
+const ONE_LINE = "h-8 py-0 leading-[calc(2rem-2px)] whitespace-nowrap";
 
 /** Each tier's whole-row background + label weight + figure colour. */
 const TIER = {
