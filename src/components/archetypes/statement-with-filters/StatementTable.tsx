@@ -118,9 +118,10 @@ const HighlightContext = React.createContext<ReadonlySet<number>>(new Set());
 
 /**
  * The highlighted-column tint: opaque (mixed over the card) so it reads the
- * same on every tier background, and widened by half the column gap.
+ * same on every tier background, and widened leftwards over the column gap
+ * (never rightwards: the last column would overflow the grid and scroll).
  */
-const HIGHLIGHT_TINT = "-mx-1 px-1 bg-[color-mix(in_oklab,var(--color-status-info-bg)_70%,var(--color-card))]";
+const HIGHLIGHT_TINT = "-ml-2 pl-2 bg-[color-mix(in_oklab,var(--color-status-info-bg)_70%,var(--color-card))]";
 const HIGHLIGHT_HEADER = cn(HIGHLIGHT_TINT, "relative -my-2 py-2");
 
 /** Per-cell classes for a row: the tint on highlighted cells (plus dark-row-safe text on the grand total). */
