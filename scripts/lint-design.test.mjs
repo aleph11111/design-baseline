@@ -1513,6 +1513,10 @@ describe("the `pageShell` rule — a page renders one kind:page archetype shell,
     it("passes a page importing a screen that imports exactly one shell", () => {
       expect(scanL('import S from "./x-screen";\n')).toEqual([]);
     });
+    it("passes a screen importing the same shell in two statements", () => {
+      files["src/app/x/twice-screen.tsx"] = 'import { A } from "design-baseline/archetypes/phone-detail-stack";\nimport type { B } from "design-baseline/archetypes/phone-detail-stack/types";\n';
+      expect(scanL('import S from "./twice-screen";\n')).toEqual([]);
+    });
     it("flags a screen with no shell, a screen with two shells, and an unresolved import", () => {
       expect(scanL('import S from "./bare-screen";\n')).toHaveLength(1);
       expect(scanL('import S from "./two-screen";\n')).toHaveLength(1);

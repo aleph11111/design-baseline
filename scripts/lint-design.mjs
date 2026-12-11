@@ -436,8 +436,8 @@ const loadPhoneShells = (root, manifestPath) => loadShellSlugs(root, manifestPat
 // `phoneSurface` globs) add the phone-surface check: a phone file renders exactly one phone
 // shell, no page shell, never `PhoneFrame`; any other file must not import a phone shell.
 // `readLocal(spec)` (optional) returns the text of the local module a relative import names, or
-// null: a work-surface page with no direct shell passes when exactly one of its local imports
-// is a module that itself imports exactly one `kind: "page"` shell (server `page.tsx` + client
+// null: a work-surface page with no direct shell passes when one of its local imports
+// is a module that itself imports exactly one `kind: "page"` / `kind: "phone-page"` shell (server `page.tsx` + client
 // `*-screen.tsx`). One level only, no recursion.
 // ponytail: an import that is not the rendered component still counts. Upgrade path: parse the
 // default export and follow only the component it renders.
@@ -487,10 +487,10 @@ function findPageShellIssues(text, pageShells, phoneShells = [], isPhone = false
   if (phoneImports.size) {
     hits.push({ line: 1, col: 1, problem: `imports a phone archetype on a work-surface page (${[...phoneImports].join(', ')}) — phone shells belong only to \`phoneSurface\` files` });
   }
-  const shellG = new RegExp(`from\\s*['"](?:design-baseline|@/components)/archetypes/(?:${[...pageShells, ...phoneShells].join('|')})(?:/[^'"]*)?['"]`, 'g');
+  const shellG = new RegExp(`from\\s*['"](?:design-baseline|@/components)/archetypes/(${[...pageShells, ...phoneShells].join('|')})(?:/[^'"]*)?['"]`, 'g');
   const viaLocal = readLocal && [...text.matchAll(/\bfrom\s*['"](\.{1,2}\/[^'"]*)['"]/g)].some((m) => {
     const sub = readLocal(m[1]);
-    return sub != null && [...sub.matchAll(shellG)].length === 1;
+    return sub != null && new Set([...sub.matchAll(shellG)].map((x) => x[1])).size === 1;
   });
   if (!shell.test(text) && !viaLocal && !(authCard && !appShell)) {
     hits.unshift({ line: 1, col: 1, problem: `imports no \`kind: "page"\` archetype shell (one of: ${pageShells.join(', ')})` });
