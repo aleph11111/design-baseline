@@ -8,9 +8,9 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
   - `disclosure?: { expanded; onToggle; label }` — a chevron button with `aria-expanded` before the label, outside the tooltip trigger (type `StatementRowDisclosure` exported).
   - `trailing?: ReactNode` — markers after the label that never truncate and are not repeated in the tooltip.
   - `kind?: "adjustment" | "kpi"` — the warning-tinted adjustment row and the italic KPI label, keyed by the Layer 6 row kind rule.
-  - Rows stay one line at one height: 32px, or 44px under touch density (phone, coarse-pointer tablet), so stacked disclosure buttons and trailing links each get a full 44pt target. Demo: collapsible group rows, an adjustment row with a badge and a rule link, a deviation icon and italic KPI rows.
+  - Rows stay one line at the one 32px height on every density; under touch density the disclosure button and trailing links / buttons get a 44pt hit-area overhang that never reaches a neighbouring row's control. Demo: collapsible group rows, an adjustment row with a badge and a rule link, a deviation icon and italic KPI rows.
 - **Consumer:** move disclosure chevrons and markers out of `label` into `disclosure` / `trailing`; set `kind` on adjustment and KPI rows instead of styling them at the call site.
-- **Breaking:** no at the type level. **Visual change under touch density:** every statement row is 44px instead of 32px on a phone and on a coarse-pointer tablet (desktop unchanged), so a touch screen shows fewer rows. Deliberate — 32px rows cannot hold stacked 44pt disclosure targets without one stealing the next one's taps (`check:viewports` `tapOverlap`); same rule as transaction-document's `LedgerTable`.
+- **Breaking:** no.
 
 ## v0.118.0
 

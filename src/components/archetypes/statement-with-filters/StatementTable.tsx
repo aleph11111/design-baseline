@@ -79,25 +79,17 @@ const TINT_HOVER = "hover:bg-[color-mix(in_oklab,var(--color-muted)_25%,var(--co
 const ONE_LINE = "h-8 py-0 leading-[calc(2rem-2px)] whitespace-nowrap";
 
 /**
- * Under touch density (phone, coarse-pointer tablet) the one fixed height is
- * the 44pt touch target instead. Deliberate, not cosmetic: the disclosure
- * buttons of stacked rows are flush neighbours, and a 44pt hit-area overhang
- * inside a 32px row reaches into the neighbouring row's button — the
- * `tapOverlap` invariant `check:viewports` enforces on the tablet (and
- * `TOUCH_TARGET_CLASS`'s own rule: flush targets get a real 44pt box, not an
- * overhang). Same precedent as transaction-document's `LedgerTable`, which
- * grows its rows to 44pt under touch density. Desktop rows stay 32px.
+ * Under touch density (phone, coarse-pointer tablet), a 44pt hit area around
+ * each link / button the caller puts in `trailing` — an overhang, so the row
+ * keeps its one 32px height. The disclosure button gets the same overhang from
+ * `Button` itself; under touch its visible box is 16px tall so that, centred in
+ * a 32px row, the overhang of the button in the next row stops short of this
+ * button's edge (no stolen taps between stacked disclosures; a 20px box missed
+ * by half a pixel). Desktop keeps a 24px box and no overhang.
  */
-const ONE_LINE_TOUCH = "h-11 py-0 leading-[calc(2.75rem-2px)] whitespace-nowrap";
-
-/** Under touch density, a 44pt hit area around each link / button the caller puts in `trailing`. */
 const TRAILING_TOUCH =
   "[&_a]:relative [&_button]:relative [&_a]:after:absolute [&_button]:after:absolute [&_a]:after:left-1/2 [&_button]:after:left-1/2 [&_a]:after:top-1/2 [&_button]:after:top-1/2 [&_a]:after:min-h-11 [&_button]:after:min-h-11 [&_a]:after:min-w-11 [&_button]:after:min-w-11 [&_a]:after:-translate-x-1/2 [&_button]:after:-translate-x-1/2 [&_a]:after:-translate-y-1/2 [&_button]:after:-translate-y-1/2 [&_a]:after:content-[''] [&_button]:after:content-['']";
 
-/** The row-height class for the app's density. */
-function useOneLine(): string {
-  return useAppDensity() === "lg" ? ONE_LINE_TOUCH : ONE_LINE;
-}
 
 /** Each tier's whole-row background + label weight + figure colour. */
 const TIER = {
@@ -184,7 +176,10 @@ function RowLabel({
           aria-expanded={disclosure.expanded}
           aria-label={disclosure.label}
           onClick={disclosure.onToggle}
-          className="-ml-1 h-6 w-6 shrink-0 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+          className={cn(
+            "-ml-1 w-6 shrink-0 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground",
+            touch ? "h-4" : "h-6",
+          )}
         >
           <ChevronRight
             aria-hidden
@@ -286,7 +281,6 @@ export function StatementRow({
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
-  const oneLine = useOneLine();
   if (section) {
     // Section rows span the full grid width with the muted label rung; the
     // label stays pinned while the figures scroll.
@@ -294,7 +288,7 @@ export function StatementRow({
       <div
         className={cn(
           "flex items-center bg-card",
-          oneLine,
+          ONE_LINE,
           "border-b border-border/40",
           COL_HEADER_CLASS,
           className,
@@ -313,7 +307,7 @@ export function StatementRow({
       labelClassName={cn("text-[13px]", t.label, k?.label)}
       cells={figureCells(cells)}
       emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
-      className={cn(oneLine, t.row, k?.row, className)}
+      className={cn(ONE_LINE, t.row, k?.row, className)}
     />
   );
 }
@@ -352,7 +346,6 @@ export function StatementTotalRow({
   tier = "total",
   className,
 }: StatementTotalRowProps): React.ReactElement {
-  const oneLine = useOneLine();
   const grand = tier === "grand-total";
   return (
     <FigureRow
@@ -363,7 +356,7 @@ export function StatementTotalRow({
       emphasis={cells.map(() => "strong" as const)}
       cellClassName={grand ? "text-background" : undefined}
       className={cn(
-        oneLine,
+        ONE_LINE,
         "border-t border-border",
         grand ? "bg-foreground" : TINT_LIGHT,
         className,

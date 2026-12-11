@@ -16,8 +16,7 @@ status: locked
 > subtree; a row can carry trailing markers (a badge, a dot, a link, an icon)
 > that stay visible while the label truncates; and a row's **kind** —
 > adjustment or KPI — is derived from its data role (the row kind rule).
-> Rows stay one line at one height; on a touch device that height is now the
-> touch-target size (desktop unchanged).
+> Additive; rows stay one line at the one fixed height.
 >
 > **v2.6 (2026-12-11) — one-line rows, hierarchy by tier (Layer 6).** Every
 > statement row is exactly one line at one fixed row height; the label
@@ -203,9 +202,9 @@ The toolbar is the archetype's signature layer.
   rows, and horizontal scrolling of the table body.
 - **One line per row.** Every row — data, section heading, subtotal and grand total — is exactly
   one line at one fixed row height. A label that does not fit truncates with an
-  ellipsis; it never wraps. On a touch device the one height is the touch-target
-  size, so stacked disclosure controls and interactive markers each get a full
-  touch target without reaching into the neighbouring row.
+  ellipsis; it never wraps. On a touch device the row keeps that height; the
+  disclosure control and any interactive marker get a full touch-target hit
+  area that never reaches a neighbouring row's control.
 - **Full label and code in a tooltip only.** The row shows no indentation and no
   account / position code. Hovering or keyboard-focusing a label shows its full
   text plus the position's code; the label is focusable so the tooltip is

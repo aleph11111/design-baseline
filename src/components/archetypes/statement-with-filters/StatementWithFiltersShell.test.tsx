@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import * as React from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { StatementWithFiltersShell } from "./StatementWithFiltersShell";
+import { ControlDensityProvider } from "../../ui/toolbar-band";
 import { StatementTable, StatementRow, StatementTotalRow } from "./StatementTable";
 
 afterEach(() => {
@@ -270,5 +271,20 @@ describe("StatementRow — disclosure, trailing markers and row kinds", () => {
     expect(rowOf(container, LONG).className).toContain("var(--color-warning)_14%");
     const kpi = rowOf(container, "Equity ratio");
     expect((kpi.firstElementChild as HTMLElement).className).toContain("italic");
+  });
+
+  it("keeps the one 32px row height under touch density; hit areas overhang instead", () => {
+    const { container } = render(
+      <ControlDensityProvider density="touch">
+        <Harness />
+      </ControlDensityProvider>,
+    );
+    expect(rowOf(container, LONG).className).toContain("h-8");
+    expect(rowOf(container, LONG).className).not.toContain("h-11");
+    const btn = screen.getByRole("button", { name: "Children of B. Current assets" });
+    expect(btn.className).toContain("after:min-h-11");
+    expect(btn.className).toContain("h-4");
+    const trailing = container.querySelector('[data-slot="statement-row-trailing"]') as HTMLElement;
+    expect(trailing.className).toContain("[&_a]:after:min-h-11");
   });
 });
