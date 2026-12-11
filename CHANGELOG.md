@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.117.0
+
+- **Added (`lint:design`, `pageShell` rule):** a page with no direct shell import passes when one of its relative imports is a module that itself imports exactly one `kind: "page"` / `kind: "phone-page"` shell (server `page.tsx` + client `*-screen.tsx`). One level, no recursion; unresolved or zero/several-shell modules keep the error. Pattern documented in `docs/CHOOSING-A-SURFACE.md`.
+- **Consumer:** after bumping, delete `page.tsx` exclusions that only existed because the page renders a local screen. Check any `grandfathered` entry: one that now passes fails with "remove it from `grandfathered`".
+- **Breaking:** no.
+
 ## v0.116.1
 
 - **Fixed (`PhoneDetailStackShell` link rows):** a row's status is in its accessible name exactly once. The screen-reader-only status text is now skipped when the visible `secondary` line already contains the status label, so a screen reader no longer reads it twice. A row without that echo (or without `secondary`) still announces its status. Visual render unchanged.

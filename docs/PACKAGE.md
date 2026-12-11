@@ -476,6 +476,12 @@ gate by adding one rule to its own `_adherence.json`:
   `design-baseline/archetypes/<slug>` or `@/components/archetypes/<slug>`
   (sub-paths allowed). Any `{ PageFrame }` import in a page file is an error,
   even beside a shell import.
+- **Server page + client screen** (Next.js App Router): a page with no direct
+  shell import also passes when one of its relative imports (`./x-screen`,
+  `../x`) is a module that itself imports exactly one `kind: "page"` or
+  `kind: "phone-page"` shell. One level only, no recursion; an unresolved import,
+  or a module with no or several shells, leaves the error. The check is a text
+  match, so an import that is not the rendered component still counts.
 - **`phoneSurface`** (optional) is a list of file globs, e.g.
   `["src/pages/Mobile*.tsx"]`, declaring the phone surface. Such a file must
   import exactly one `kind: "phone-page"` shell (slugs read from the same

@@ -102,8 +102,8 @@
 // and the exit code, and it runs only when the file is the entry point — importing it
 // scans nothing.
 
-import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs';
-import { join, matchesGlob, relative } from 'node:path';
+import { existsSync, globSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, matchesGlob, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // A rule failed to compile (a bad `pattern`, or a rule whose `include` globs are all
@@ -435,7 +435,13 @@ const loadPhoneShells = (root, manifestPath) => loadShellSlugs(root, manifestPat
 // `phoneShells` (the `kind: "phone-page"` slugs) and `isPhone` (the file matches the rule's
 // `phoneSurface` globs) add the phone-surface check: a phone file renders exactly one phone
 // shell, no page shell, never `PhoneFrame`; any other file must not import a phone shell.
-function findPageShellIssues(text, pageShells, phoneShells = [], isPhone = false) {
+// `readLocal(spec)` (optional) returns the text of the local module a relative import names, or
+// null: a work-surface page with no direct shell passes when exactly one of its local imports
+// is a module that itself imports exactly one `kind: "page"` shell (server `page.tsx` + client
+// `*-screen.tsx`). One level only, no recursion.
+// ponytail: an import that is not the rendered component still counts. Upgrade path: parse the
+// default export and follow only the component it renders.
+function findPageShellIssues(text, pageShells, phoneShells = [], isPhone = false, readLocal = null) {
   const lineOf = (index) => text.slice(0, index).split('\n').length;
   const gap = /archetype-gap:[ \t]*(\S*)/.exec(text);
   if (gap) {
@@ -481,7 +487,12 @@ function findPageShellIssues(text, pageShells, phoneShells = [], isPhone = false
   if (phoneImports.size) {
     hits.push({ line: 1, col: 1, problem: `imports a phone archetype on a work-surface page (${[...phoneImports].join(', ')}) — phone shells belong only to \`phoneSurface\` files` });
   }
-  if (!shell.test(text) && !(authCard && !appShell)) {
+  const shellG = new RegExp(`from\\s*['"](?:design-baseline|@/components)/archetypes/(?:${[...pageShells, ...phoneShells].join('|')})(?:/[^'"]*)?['"]`, 'g');
+  const viaLocal = readLocal && [...text.matchAll(/\bfrom\s*['"](\.{1,2}\/[^'"]*)['"]/g)].some((m) => {
+    const sub = readLocal(m[1]);
+    return sub != null && [...sub.matchAll(shellG)].length === 1;
+  });
+  if (!shell.test(text) && !viaLocal && !(authCard && !appShell)) {
     hits.unshift({ line: 1, col: 1, problem: `imports no \`kind: "page"\` archetype shell (one of: ${pageShells.join(', ')})` });
   }
   return hits;
@@ -496,8 +507,8 @@ const FILE_CHECKS = {
   swallowedSlots: (text, rule) =>
     findSwallowedSlots(text, rule.swallowedSlots).map(({ slot, line, col }) => ({ line, col, message: `\`${slot}\` is destructured but never forwarded to PageFrame. ${rule.message}` })),
   toolbarTabs: toolbarCheck(),
-  pageShell: (text, rule, fileRel) => {
-    const issues = findPageShellIssues(text, rule.pageShells, rule.phoneShells, (rule.phoneSurface ?? []).some((g) => matchesGlob(fileRel, g)));
+  pageShell: (text, rule, fileRel, readLocal) => {
+    const issues = findPageShellIssues(text, rule.pageShells, rule.phoneShells, (rule.phoneSurface ?? []).some((g) => matchesGlob(fileRel, g)), readLocal);
     if ((rule.grandfathered ?? []).includes(fileRel)) {
       return issues.length ? [] : [{ line: 1, col: 1, message: `grandfathered page now renders a page shell — remove it from \`grandfathered\` (the list only shrinks). ${rule.message}` }];
     }
@@ -604,7 +615,7 @@ function compileRules(rules, targets, pageShells, phoneShells = []) {
       severity: rule.severity === 'error' ? 'error' : 'warn',
       message: rule.message,
       checkKey,
-      check: checkKey ? (text, fileRel) => FILE_CHECKS[checkKey](text, { ...rule, pageShells, phoneShells, phoneSurface: phoneGlobs }, fileRel) : null,
+      check: checkKey ? (text, fileRel, readLocal) => FILE_CHECKS[checkKey](text, { ...rule, pageShells, phoneShells, phoneSurface: phoneGlobs }, fileRel, readLocal) : null,
       wholeFile: Boolean(rule.wholeFile),
       grandfathered: rule.grandfathered ?? [],
       includes: includes.length ? [...includes, ...phoneGlobs] : includes,
@@ -618,7 +629,7 @@ function compileRules(rules, targets, pageShells, phoneShells = []) {
 // as the include/exclude globs are. One violation per per-line per-match hit:
 // `{ file, line, col, rule, severity, message }`. The scan lives here so the CLI stays a
 // thin caller and the core is unit-testable without a repo tree.
-function scanFile(fileRel, text, compiled) {
+function scanFile(fileRel, text, compiled, readLocalFile = null) {
   const violations = [];
   const lines = text.split('\n');
   // The union-type-alias pre-pass: harvested once per file, and only when some rule asks for
@@ -637,7 +648,7 @@ function scanFile(fileRel, text, compiled) {
     if (aliasSource && !aliases.length) continue;
     let hits;
     if (check) {
-      hits = check(text, fileRel);
+      hits = check(text, fileRel, readLocalFile && ((spec) => readLocalFile(fileRel, spec)));
     } else {
       const re = aliasSource ? new RegExp(aliasSource.replaceAll(ALIAS_TOKEN, aliases.join('|')), 'g') : compiledRe;
       re.lastIndex = 0; // the `g` flag makes `matchAll` index-sensitive — don't leak state
@@ -653,6 +664,19 @@ function scanFile(fileRel, text, compiled) {
     }
   }
   return violations;
+}
+
+// Fs-backed `readLocalFile`: resolves a relative import spec against the importing file.
+function readLocalFromDisk(root) {
+  return (fileRel, spec) => {
+    const base = join(root, dirname(fileRel), spec);
+    for (const c of [base, `${base}.tsx`, `${base}.ts`, join(base, 'index.tsx'), join(base, 'index.ts')]) {
+      try {
+        if (statSync(c).isFile()) return readFileSync(c, 'utf8');
+      } catch {}
+    }
+    return null;
+  };
 }
 
 function main() {
@@ -717,7 +741,7 @@ function main() {
 
   const allViolations = files.map((file) => ({
     fileRel: relative(root, file),
-    violations: scanFile(relative(root, file), readFileSync(file, 'utf8'), compiled),
+    violations: scanFile(relative(root, file), readFileSync(file, 'utf8'), compiled, readLocalFromDisk(root)),
   }));
   const stale = staleGrandfathered(compiled, allViolations.map(({ fileRel }) => fileRel));
   const violations = [...allViolations.flatMap(({ violations }) => violations), ...stale];

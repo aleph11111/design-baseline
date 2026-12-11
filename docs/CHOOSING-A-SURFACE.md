@@ -284,6 +284,28 @@ Template:
 
 ---
 
+## Server page + client screen (Next.js App Router)
+
+A server `page.tsx` cannot import an archetype itself (archetypes need client callbacks such
+as `onBack` and `renderLink`). Keep the page a thin server component that renders a client
+`*-screen.tsx`; the screen imports exactly one archetype shell. The `pageShell` lint follows
+that one local import, so the page needs no exclusion or `grandfathered` entry:
+
+```tsx
+// app/portal/befund/page.tsx (server)
+import { BefundScreen } from "./befund-screen";
+export default async function Page() {
+  return <BefundScreen data={await load()} />;
+}
+
+// app/portal/befund/befund-screen.tsx ("use client")
+import { PhoneDetailStackShell } from "design-baseline/archetypes/phone-detail-stack";
+```
+
+Only one level is followed: a page importing a module that imports the screen still fails.
+
+---
+
 ## What this document does *not* decide
 
 - **Where things go inside a surface** — the placement grammar (title, actions, search,
