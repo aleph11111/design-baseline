@@ -59,8 +59,8 @@ const PLAN_CARDS: PhoneDetailCard[] = [
     collapsible: true,
     defaultOpen: false,
     rows: [
-      { id: "s1", label: "Intake interview", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
-      { id: "s2", label: "Imaging", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
+      { id: "s1", label: "Intake interview", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan&step=1" },
+      { id: "s2", label: "Imaging", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan&step=2" },
     ],
   },
   {
@@ -69,9 +69,9 @@ const PLAN_CARDS: PhoneDetailCard[] = [
     status: { label: "Active", tone: "warning" },
     collapsible: true,
     rows: [
-      { id: "s3", label: "First session", secondary: "Dec 12, 2026", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan" },
-      { id: "s4", label: "Follow-up with a deliberately long step name that must wrap inside its row", secondary: "Dec 19, 2026", status: { label: "Needs attention", tone: "warning" }, href: "#/phone/phone-detail-stack?state=plan" },
-      { id: "s5", label: "Control visit", status: { label: "Upcoming", tone: "default" }, href: "#/phone/phone-detail-stack?state=plan" },
+      { id: "s3", label: "First session", secondary: "Dec 12, 2026", status: { label: "Done", tone: "success" }, href: "#/phone/phone-detail-stack?state=plan&step=3" },
+      { id: "s4", label: "Follow-up with a deliberately long step name that must wrap inside its row", secondary: "Dec 19, 2026", status: { label: "Needs attention", tone: "warning" }, href: "#/phone/phone-detail-stack?state=plan&step=4" },
+      { id: "s5", label: "Control visit", status: { label: "Upcoming", tone: "default" }, href: "#/phone/phone-detail-stack?state=plan&step=5" },
     ],
   },
   {
@@ -99,7 +99,7 @@ export function PhoneDetailStackDemo(): React.ReactElement {
   const [pending, setPending] = React.useState(false);
   return (
     <PhoneDetailStackShell
-      title="Lot 1042"
+      title={state === "plan" ? "Treatment plan" : "Lot 1042"}
       back={{ onBack: () => window.history.back() }}
       cards={state === "empty" ? [] : state === "plan" ? PLAN_CARDS : CARDS}
       isLoading={state === "loading"}
