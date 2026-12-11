@@ -316,7 +316,7 @@ describe("StatementTable — highlighted period columns", () => {
       expect([...row.children].map(tinted)).toEqual(cols.map((_, i) => i === 10));
     }
     // the grand total's dark row keeps a readable figure on the light tint
-    const grand = rows(container)[2].children[10];
+    const grand = rows(container)[2]!.children[10]!;
     expect(grand.className).toContain("text-foreground");
     expect(grand.className).not.toContain("text-background");
   });
