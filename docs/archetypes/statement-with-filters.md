@@ -202,7 +202,9 @@ The toolbar is the archetype's signature layer.
   rows, and horizontal scrolling of the table body.
 - **One line per row.** Every row — data, section heading, subtotal and grand total — is exactly
   one line at one fixed row height. A label that does not fit truncates with an
-  ellipsis; it never wraps.
+  ellipsis; it never wraps. On a touch device the one height is the touch-target
+  size, so stacked disclosure controls and interactive markers each get a full
+  touch target without reaching into the neighbouring row.
 - **Full label and code in a tooltip only.** The row shows no indentation and no
   account / position code. Hovering or keyboard-focusing a label shows its full
   text plus the position's code; the label is focusable so the tooltip is

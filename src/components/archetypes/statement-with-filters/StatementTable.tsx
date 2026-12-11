@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { COL_HEADER_CLASS } from "../../layout/overline";
 import { Button } from "../../ui/button";
+import { useAppDensity } from "../../ui/toolbar-band";
 import {
   Tooltip,
   TooltipContent,
@@ -77,6 +78,23 @@ const TINT_HOVER = "hover:bg-[color-mix(in_oklab,var(--color-muted)_25%,var(--co
  */
 const ONE_LINE = "h-8 py-0 leading-[calc(2rem-2px)] whitespace-nowrap";
 
+/**
+ * Under touch density (phone, coarse-pointer tablet) the one fixed height is
+ * the 44pt touch target instead: the disclosure buttons of stacked rows are
+ * flush neighbours, so each needs a real 44pt box, not an overhang into the
+ * next row.
+ */
+const ONE_LINE_TOUCH = "h-11 py-0 leading-[calc(2.75rem-2px)] whitespace-nowrap";
+
+/** Under touch density, a 44pt hit area around each link / button the caller puts in `trailing`. */
+const TRAILING_TOUCH =
+  "[&_a]:relative [&_button]:relative [&_a]:after:absolute [&_button]:after:absolute [&_a]:after:left-1/2 [&_button]:after:left-1/2 [&_a]:after:top-1/2 [&_button]:after:top-1/2 [&_a]:after:min-h-11 [&_button]:after:min-h-11 [&_a]:after:min-w-11 [&_button]:after:min-w-11 [&_a]:after:-translate-x-1/2 [&_button]:after:-translate-x-1/2 [&_a]:after:-translate-y-1/2 [&_button]:after:-translate-y-1/2 [&_a]:after:content-[''] [&_button]:after:content-['']";
+
+/** The row-height class for the app's density. */
+function useOneLine(): string {
+  return useAppDensity() === "lg" ? ONE_LINE_TOUCH : ONE_LINE;
+}
+
 /** Each tier's whole-row background + label weight + figure colour. */
 const TIER = {
   group: { row: "bg-muted border-t border-border", label: "font-bold text-foreground", strong: true },
@@ -135,6 +153,7 @@ function RowLabel({
   disclosure?: StatementRowDisclosure;
   trailing?: React.ReactNode;
 }): React.ReactElement {
+  const touch = useAppDensity() === "lg";
   const text = (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -171,7 +190,10 @@ function RowLabel({
       ) : null}
       {text}
       {trailing != null ? (
-        <span data-slot="statement-row-trailing" className="flex shrink-0 items-center gap-1 font-normal not-italic">
+        <span
+          data-slot="statement-row-trailing"
+          className={cn("flex shrink-0 items-center gap-1 font-normal not-italic", touch && TRAILING_TOUCH)}
+        >
           {trailing}
         </span>
       ) : null}
@@ -257,6 +279,7 @@ export function StatementRow({
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
+  const oneLine = useOneLine();
   if (section) {
     // Section rows span the full grid width with the muted label rung; the
     // label stays pinned while the figures scroll.
@@ -264,7 +287,7 @@ export function StatementRow({
       <div
         className={cn(
           "flex items-center bg-card",
-          ONE_LINE,
+          oneLine,
           "border-b border-border/40",
           COL_HEADER_CLASS,
           className,
@@ -283,7 +306,7 @@ export function StatementRow({
       labelClassName={cn("text-[13px]", t.label, k?.label)}
       cells={figureCells(cells)}
       emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
-      className={cn(ONE_LINE, t.row, k?.row, className)}
+      className={cn(oneLine, t.row, k?.row, className)}
     />
   );
 }
@@ -322,6 +345,7 @@ export function StatementTotalRow({
   tier = "total",
   className,
 }: StatementTotalRowProps): React.ReactElement {
+  const oneLine = useOneLine();
   const grand = tier === "grand-total";
   return (
     <FigureRow
@@ -332,7 +356,7 @@ export function StatementTotalRow({
       emphasis={cells.map(() => "strong" as const)}
       cellClassName={grand ? "text-background" : undefined}
       className={cn(
-        ONE_LINE,
+        oneLine,
         "border-t border-border",
         grand ? "bg-foreground" : TINT_LIGHT,
         className,
