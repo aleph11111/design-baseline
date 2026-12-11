@@ -1,8 +1,5 @@
 import * as React from "react";
-import {
-  PhoneDocumentView,
-  type PhoneDocument,
-} from "@/components/archetypes/phone-document-view";
+import { PhoneDocumentView, type PhoneDocument } from "@/components/archetypes/phone-document-view";
 
 /**
  * phone-document-view demo — monthly statements. `?state=` picks one documented
@@ -24,36 +21,11 @@ const PDF =
   "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G";
 
 const UPLOADS: PhoneDocument[] = [
-  {
-    id: "u1",
-    title: "Blood test results",
-    meta: "Lab report · 4 Apr",
-    status: { label: "Approved", tone: "success" },
-  },
-  {
-    id: "u2",
-    title: "Referral letter",
-    meta: "Referral · 3 Apr",
-    status: { label: "In review", tone: "info" },
-  },
-  {
-    id: "u3",
-    title: "Insurance card",
-    meta: "Insurance · 2 Apr",
-    status: { label: "Needs a new file", tone: "warning" },
-  },
-  {
-    id: "u4",
-    title: "Prescription scan",
-    meta: "Prescription · 1 Apr",
-    status: { label: "Rejected", tone: "danger" },
-  },
-  {
-    id: "u5",
-    title: "Consent form",
-    meta: "Consent · 30 Mar",
-    status: { label: "Received", tone: "neutral" },
-  },
+  { id: "u1", title: "Blood test results", meta: "Lab report · 4 Apr", status: { label: "Approved", tone: "success" } },
+  { id: "u2", title: "Referral letter", meta: "Referral · 3 Apr", status: { label: "In review", tone: "info" } },
+  { id: "u3", title: "Insurance card", meta: "Insurance · 2 Apr", status: { label: "Needs a new file", tone: "warning" } },
+  { id: "u4", title: "Prescription scan", meta: "Prescription · 1 Apr", status: { label: "Rejected", tone: "danger" } },
+  { id: "u5", title: "Consent form", meta: "Consent · 30 Mar", status: { label: "Received", tone: "neutral" } },
 ];
 
 const CATEGORIES = [
@@ -71,24 +43,16 @@ function initialState(): string {
 
 export function PhoneDocumentViewDemo(): React.ReactElement {
   const state = initialState();
-  const [openId, setOpenId] = React.useState<string | null>(
-    state.startsWith("open") ? "m3" : null,
-  );
+  const [openId, setOpenId] = React.useState<string | null>(state.startsWith("open") ? "m3" : null);
   const [category, setCategory] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
   const [failed, setFailed] = React.useState(false);
   const withUploads =
-    state === "upload" ||
-    state === "upload-pending" ||
-    state === "upload-success" ||
-    state === "readonly";
+    state === "upload" || state === "upload-pending" || state === "upload-success" || state === "readonly";
   const doc = DOCS.find((d) => d.id === openId);
   const listProps = {
     isLoading: state === "list-loading",
-    error:
-      state === "list-error"
-        ? new Error("Could not load documents")
-        : undefined,
+    error: state === "list-error" ? new Error("Could not load documents") : undefined,
   };
   return (
     <PhoneDocumentView
@@ -99,9 +63,7 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
           : undefined
       }
       upload={
-        state === "upload" ||
-        state === "upload-pending" ||
-        state === "upload-success"
+        state === "upload" || state === "upload-pending" || state === "upload-success"
           ? {
               categories: CATEGORIES,
               category,
@@ -111,10 +73,7 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
               onSubmit: () => setFailed(true),
               pending: state === "upload-pending",
               error: failed ? "The upload failed. Try again." : undefined,
-              success:
-                state === "upload-success"
-                  ? "Uploaded. Your practice will review it."
-                  : undefined,
+              success: state === "upload-success" ? "Uploaded. Your practice will review it." : undefined,
             }
           : undefined
       }
@@ -128,10 +87,7 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
               title: String(doc.title),
               url: PDF,
               isLoading: state === "open-loading",
-              error:
-                state === "open-error"
-                  ? new Error("The file could not be loaded")
-                  : undefined,
+              error: state === "open-error" ? new Error("The file could not be loaded") : undefined,
               onRetry: () => {},
             }
           : null
