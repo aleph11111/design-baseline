@@ -53,7 +53,10 @@ Pick it over its neighbours (`docs/CHOOSING-A-SURFACE.md`):
    and one submit action, pinned in the action bar. The submit is disabled until
    both a category and a file are chosen, and while a submit is in flight, where
    it shows its pending state. A failure is shown above the action and keeps the
-   chosen file. Without the form the page is a plain list.
+   chosen file. A success note may be shown in the same place and is announced
+   to assistive technology; when both are set, only the failure shows. The page
+   may also give descriptive text above the form, which takes no action and is
+   not shown without the form. Without the form the page is a plain list.
 8. **Row status (optional).** A row may carry a status badge. Its text names the
    state, so it is never conveyed by colour alone.
 9. **Read-only list (optional).** When the page gives no open handler, rows are

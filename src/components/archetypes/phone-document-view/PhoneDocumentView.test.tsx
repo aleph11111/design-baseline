@@ -91,6 +91,23 @@ describe("PhoneDocumentView upload, status, read-only", () => {
     expect(screen.getByRole("alert").textContent).toBe("Failed");
   });
 
+  it("renders intro only with upload", () => {
+    const { container, rerender } = render(<PhoneDocumentView {...base} upload={up()} intro="Reviewed first" />);
+    expect(container.querySelector('[data-slot="phone-document-intro"]')?.textContent).toBe("Reviewed first");
+    rerender(<PhoneDocumentView {...base} intro="Reviewed first" />);
+    expect(container.querySelector('[data-slot="phone-document-intro"]')).toBeNull();
+  });
+
+  it("shows success as a status, absent when unset, and error wins over success", () => {
+    const { rerender } = render(<PhoneDocumentView {...base} upload={up()} />);
+    expect(screen.queryByRole("status")).toBeNull();
+    rerender(<PhoneDocumentView {...base} upload={up({ success: "Done" })} />);
+    expect(screen.getByRole("status").textContent).toBe("Done");
+    rerender(<PhoneDocumentView {...base} upload={up({ success: "Done", error: "Failed" })} />);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe("Failed");
+  });
+
   it("calls onChange handlers and onSubmit", () => {
     const onSubmit = vi.fn();
     const onCategoryChange = vi.fn();

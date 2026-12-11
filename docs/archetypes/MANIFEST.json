@@ -466,7 +466,7 @@
       "slug": "phone-document-view",
       "displayName": "Phone document view",
       "kind": "phone-page",
-      "version": "1.1",
+      "version": "1.2",
       "promoted_from": "behandlungskompass /portal/dokumente (live); controlling-app report PDFs (decided)",
       "promoted_at": "2026-12-10",
       "source_spec_version": "n/a (no source spec — fleet-synthesis promotion from the phone-surface archetype family design, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)",
