@@ -184,7 +184,9 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
   kpis: Array<{ label: string; values: number[] }>;
 } {
   const scale = (year === "2025" ? 0.93 : 1) * (entity === "federation" ? 34 : 1);
-  const leafValues = (n: Node) => MONTHS.map((_, m) => balance(n, m, scale));
+  // 2025 grew unevenly across positions (not one flat factor), so its ratios differ from 2026's.
+  const leafValues = (n: Node) =>
+    MONTHS.map((_, m) => balance(n, m, year === "2025" ? scale * (1 - (Number(n.code ?? 0) % 7) / 100) : scale));
   const sum = (n: Node): number[] =>
     n.children ? n.children.reduce((acc, c) => add(acc, sum(c)), ZERO) : leafValues(n);
   const assetsTotal = ASSETS.reduce((acc, n) => add(acc, sum(n)), ZERO);
