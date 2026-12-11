@@ -87,7 +87,7 @@ export function statementTemplateClass(count: number): string {
 /**
  * The row class for a statement table with `count` numeric columns (1–14): a
  * subgrid of the table's `statementTemplateClass(count)`, so it only lays out
- * inside a `FigureTable` given that `template`. Throws past 13 columns.
+ * inside a `FigureTable` given that `template`. Throws past 14 columns.
  */
 export function statementGridClass(count: number): string {
   statementTemplateClass(count);

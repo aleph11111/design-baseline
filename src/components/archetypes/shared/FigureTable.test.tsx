@@ -183,6 +183,7 @@ describe("FigureTable — shared figure-table signature", () => {
     expect(statementTemplateClass(14)).toContain("calc(100%_-_119rem)");
     expect(statementTemplateClass(14)).toContain("gap-x-2");
     expect(statementTemplateClass(14)).toContain("_repeat(14,minmax(max-content,1fr))]");
+    expect(statementGridClass(14)).toContain("grid-cols-subgrid");
     expect(() => statementTemplateClass(15)).toThrow(/no static grid template for 15 numeric columns/);
     expect(() => statementGridClass(15)).toThrow(/no static grid template for 15 numeric columns/);
   });
