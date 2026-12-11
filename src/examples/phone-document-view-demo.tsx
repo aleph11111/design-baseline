@@ -4,7 +4,9 @@ import { PhoneDocumentView, type PhoneDocument } from "@/components/archetypes/p
 /**
  * phone-document-view demo — monthly statements. `?state=` picks one documented
  * state so the gallery and check:viewports can show each: list (default),
- * list-loading, list-error, list-empty, open, open-loading, open-error.
+ * list-loading, list-error, list-empty, open, open-loading, open-error, plus
+ * upload (upload form, status badges in every tone; submit fails, file kept),
+ * upload-pending, and readonly (no open handler: plain rows, no viewer).
  */
 
 const DOCS: PhoneDocument[] = [
@@ -17,6 +19,20 @@ const DOCS: PhoneDocument[] = [
 const PDF =
   "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9G";
 
+const UPLOADS: PhoneDocument[] = [
+  { id: "u1", title: "Blood test results", meta: "Lab report · 4 Apr", status: { label: "Approved", tone: "success" } },
+  { id: "u2", title: "Referral letter", meta: "Referral · 3 Apr", status: { label: "In review", tone: "info" } },
+  { id: "u3", title: "Insurance card", meta: "Insurance · 2 Apr", status: { label: "Needs a new file", tone: "warning" } },
+  { id: "u4", title: "Prescription scan", meta: "Prescription · 1 Apr", status: { label: "Rejected", tone: "danger" } },
+  { id: "u5", title: "Consent form", meta: "Consent · 30 Mar", status: { label: "Received", tone: "neutral" } },
+];
+
+const CATEGORIES = [
+  { value: "lab", label: "Lab report" },
+  { value: "referral", label: "Referral" },
+  { value: "insurance", label: "Insurance" },
+];
+
 function initialState(): string {
   const q = window.location.hash.split("?")[1] ?? window.location.search;
   return new URLSearchParams(q).get("state") ?? "list";
@@ -25,6 +41,10 @@ function initialState(): string {
 export function PhoneDocumentViewDemo(): React.ReactElement {
   const state = initialState();
   const [openId, setOpenId] = React.useState<string | null>(state.startsWith("open") ? "m3" : null);
+  const [category, setCategory] = React.useState("");
+  const [file, setFile] = React.useState<File | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const withUploads = state === "upload" || state === "upload-pending" || state === "readonly";
   const doc = DOCS.find((d) => d.id === openId);
   const listProps = {
     isLoading: state === "list-loading",
@@ -32,10 +52,24 @@ export function PhoneDocumentViewDemo(): React.ReactElement {
   };
   return (
     <PhoneDocumentView
-      documents={state === "list-empty" ? [] : DOCS}
+      documents={state === "list-empty" ? [] : withUploads ? UPLOADS : DOCS}
+      upload={
+        state === "upload" || state === "upload-pending"
+          ? {
+              categories: CATEGORIES,
+              category,
+              onCategoryChange: setCategory,
+              file,
+              onFileChange: setFile,
+              onSubmit: () => setFailed(true),
+              pending: state === "upload-pending",
+              error: failed ? "The upload failed. Try again." : undefined,
+            }
+          : undefined
+      }
       {...listProps}
       onRetry={() => {}}
-      onOpen={setOpenId}
+      onOpen={state === "readonly" || withUploads ? undefined : setOpenId}
       onClose={() => setOpenId(null)}
       open={
         doc

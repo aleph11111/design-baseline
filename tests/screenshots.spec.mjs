@@ -55,3 +55,14 @@ test("phone-phone-document-view-open", async ({ page }, testInfo) => {
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("phone-document-view-open.png");
 });
+
+// phone-document-view's upload form and status badges (viewport capture, like the other phone shots).
+test("phone-phone-document-view-upload", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
+  await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
+  await page.goto("/#/phone/phone-document-view?state=upload");
+  await page.waitForSelector('[data-slot="phone-document-upload"]');
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("phone-document-view-upload.png");
+});

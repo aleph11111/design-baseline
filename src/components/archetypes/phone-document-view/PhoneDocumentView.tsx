@@ -4,6 +4,9 @@ import { FileText } from "lucide-react";
 import { PhoneFrame } from "../../layout/PhoneFrame";
 import { StateView } from "../../ui/state-view";
 import { Button } from "../../ui/button";
+import { Badge } from "../../ui/badge";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
 import { resolveListState } from "../shared/resolveListState";
 
@@ -12,6 +15,33 @@ export interface PhoneDocument {
   title: React.ReactNode;
   /** One muted line under the title (date, size, kind). */
   meta?: React.ReactNode;
+  /** A review state shown as a badge. The label names the state; tone only tints it. */
+  status?: { label: string; tone?: PhoneDocumentStatusTone };
+}
+
+export type PhoneDocumentStatusTone = "neutral" | "success" | "warning" | "danger" | "info";
+
+const TONE_VARIANT = {
+  neutral: "secondary",
+  success: "success",
+  warning: "warning",
+  danger: "destructive",
+  info: "info",
+} as const;
+
+/** An upload form above the list: a category choice, a file choice, one submit pinned in the action bar. Controlled. */
+export interface PhoneDocumentUpload {
+  categories: { value: string; label: string }[];
+  /** Selected category value; `""` = none chosen. */
+  category: string;
+  onCategoryChange: (value: string) => void;
+  /** The chosen file; kept by the consumer, so a failed submit does not clear it. */
+  file: File | null;
+  onFileChange: (file: File | null) => void;
+  onSubmit: () => void;
+  pending?: boolean;
+  /** The submit's error, shown above the action bar. */
+  error?: React.ReactNode;
 }
 
 /** The opened document: a PDF address plus its own loading/error state. */
@@ -40,6 +70,11 @@ export interface PhoneDocumentViewLabels extends ListStateLabels {
   download?: string;
   /** Shown inside the viewer when the browser cannot render a PDF inline. */
   openFallback?: string;
+  uploadCategory?: string;
+  uploadCategoryPlaceholder?: string;
+  uploadFile?: string;
+  uploadSubmit?: string;
+  uploadPending?: string;
 }
 
 export interface PhoneDocumentViewProps {
@@ -52,9 +87,12 @@ export interface PhoneDocumentViewProps {
   emptyMessage?: string;
   /** The open document; `null`/omitted shows the list. */
   open?: PhoneOpenDocument | null;
-  onOpen: (id: string) => void;
-  /** Closes the open document (the back control). */
-  onClose: () => void;
+  /** Opens a row. Omit for a read-only list: rows are not tappable and no viewer appears. */
+  onOpen?: (id: string) => void;
+  /** Closes the open document (the back control). Required whenever `open` can be set. */
+  onClose?: () => void;
+  /** Optional upload form above the list. */
+  upload?: PhoneDocumentUpload;
   /** Back control on the list itself (leaving the document area). */
   onBack?: () => void;
   labels?: PhoneDocumentViewLabels;
@@ -110,16 +148,25 @@ export function PhoneDocumentView({
   open,
   onOpen,
   onClose,
+  upload,
   onBack,
   labels,
 }: PhoneDocumentViewProps): React.ReactElement {
-  if (open) {
+  const formId = React.useId();
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const chosenFile = upload?.file ?? null;
+  // Controlled file choice: a consumer reset (`file: null`) clears the native input too.
+  React.useEffect(() => {
+    if (!chosenFile && fileRef.current) fileRef.current.value = "";
+  }, [chosenFile]);
+  // A read-only list (no `onOpen`) never shows the viewer, whatever `open` says.
+  if (open && onOpen) {
     const failed = open.error != null;
     const ready = !open.isLoading && !failed;
     return (
       <PhoneFrame
         title={open.title}
-        back={{ onBack: onClose }}
+        back={{ onBack: onClose ?? (() => {}) }}
         actions={{
           primary: { label: labels?.share ?? "Share", onClick: () => void shareOrDownload(open), disabled: !ready },
           secondary: { label: labels?.download ?? "Download", onClick: () => download(open), disabled: !ready },
@@ -153,28 +200,101 @@ export function PhoneDocumentView({
   }
 
   const phase = resolveListState({ isLoading, error, isEmpty: documents.length === 0 });
+  const uploadReady = !!upload && !!upload.category && !!upload.file && !upload.pending;
   return (
-    <PhoneFrame title={title} back={onBack ? { onBack } : undefined}>
+    <PhoneFrame
+      title={title}
+      back={onBack ? { onBack } : undefined}
+      actions={
+        upload
+          ? {
+              primary: {
+                label: upload.pending ? (labels?.uploadPending ?? "Uploading…") : (labels?.uploadSubmit ?? "Upload"),
+                type: "submit",
+                form: formId,
+                pending: upload.pending,
+                disabled: !uploadReady,
+              },
+              error: upload.error,
+            }
+          : undefined
+      }
+    >
+      {upload && (
+        <form
+          id={formId}
+          data-slot="phone-document-upload"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (uploadReady) upload.onSubmit();
+          }}
+          className="mb-4 flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${formId}-category`}>{labels?.uploadCategory ?? "Category"}</Label>
+            <select
+              id={`${formId}-category`}
+              value={upload.category}
+              onChange={(e) => upload.onCategoryChange(e.target.value)}
+              disabled={upload.pending}
+              className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
+            >
+              <option value="" disabled>
+                {labels?.uploadCategoryPlaceholder ?? "Choose a category"}
+              </option>
+              {upload.categories.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${formId}-file`}>{labels?.uploadFile ?? "File"}</Label>
+            <Input
+              id={`${formId}-file`}
+              ref={fileRef}
+              type="file"
+              size="lg"
+              disabled={upload.pending}
+              onChange={(e) => upload.onFileChange(e.target.files?.[0] ?? null)}
+              className="h-auto min-h-11 py-2"
+            />
+          </div>
+        </form>
+      )}
       {phase !== "content" ? (
         <ListStateView phase={phase} error={error} onRetry={onRetry} labels={labels} emptyMessage={emptyMessage} />
       ) : (
         <ul data-slot="phone-document-list" className="divide-y rounded-lg border bg-card">
-          {documents.map((d) => (
-            <li key={d.id}>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => onOpen(d.id)}
-                className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-4 py-2 text-left font-normal"
-              >
+          {documents.map((d) => {
+            const row = (
+              <>
                 <FileText className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{d.title}</span>
                   {d.meta && <span className="block truncate text-xs text-muted-foreground">{d.meta}</span>}
                 </span>
-              </Button>
-            </li>
-          ))}
+                {d.status && <Badge variant={TONE_VARIANT[d.status.tone ?? "neutral"]}>{d.status.label}</Badge>}
+              </>
+            );
+            return (
+              <li key={d.id}>
+                {onOpen ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => onOpen(d.id)}
+                    className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-4 py-2 text-left font-normal"
+                  >
+                    {row}
+                  </Button>
+                ) : (
+                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">{row}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </PhoneFrame>

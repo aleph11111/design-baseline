@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.109.0
+
+- **Added (`PhoneDocumentView`, contract v1.1):** optional `upload` (category select, file input, submit pinned in the action bar; `pending`, `error`; a failure keeps the chosen file), optional per-document `status` (`{ label, tone }` badge), and `onOpen`/`onClose` are now optional: without `onOpen` rows are plain, not tappable. New label keys `uploadCategory`, `uploadCategoryPlaceholder`, `uploadFile`, `uploadSubmit`, `uploadPending`. Demo states `upload`, `upload-pending`, `readonly`.
+- **Consumer:** none required; with none of the new props the render is unchanged.
+- **Breaking:** no.
+
 ## v0.108.0
 
 - **Added (`phone-detail-stack` v1.1, additive):** a card body of link `rows` (`PhoneDetailRow`: label, `href`, optional secondary text, status icon from the shared tone) as an alternative to or alongside `facts`, and `collapsible` / `defaultOpen` on a card (the header becomes a 44px toggle exposing `aria-expanded`). `facts` is now optional. Demo state `#/phone/phone-detail-stack?state=plan`. No new MANIFEST slug.
