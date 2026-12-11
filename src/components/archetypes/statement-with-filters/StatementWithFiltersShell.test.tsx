@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import * as React from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { StatementWithFiltersShell } from "./StatementWithFiltersShell";
 import { StatementTable, StatementRow, StatementTotalRow } from "./StatementTable";
@@ -193,5 +194,81 @@ describe("StatementTable — one-line rows with tiers", () => {
     const tip = await screen.findByRole("tooltip");
     expect(tip.textContent).toContain(LONG);
     expect(tip.textContent).toContain("0400");
+  });
+});
+
+describe("StatementRow — disclosure, trailing markers and row kinds", () => {
+  const LONG = "3. Year-end valuation adjustment on doubtful receivables from the autumn market";
+
+  function Harness() {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <StatementTable columns={["Position", "Jan"]}>
+        <StatementRow
+          tier="group"
+          label="B. Current assets"
+          disclosure={{ expanded: open, onToggle: () => setOpen((v) => !v), label: "Collapse B. Current assets" }}
+          cells={["10"]}
+        />
+        {open ? (
+          <StatementRow
+            kind="adjustment"
+            label={LONG}
+            code="1249"
+            trailing={<a href="#rule">Rule</a>}
+            cells={["-4"]}
+          />
+        ) : null}
+        <StatementRow kind="kpi" label="Equity ratio" cells={["77 %"]} />
+      </StatementTable>
+    );
+  }
+
+  it("toggles aria-expanded and the child rows through the disclosure button", () => {
+    render(<Harness />);
+    const btn = screen.getByRole("button", { name: "Collapse B. Current assets" });
+    expect(btn.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByText(LONG)).not.toBeNull();
+    act(() => {
+      btn.click();
+    });
+    expect(btn.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText(LONG)).toBeNull();
+  });
+
+  it("keeps the button and the trailing link out of the tooltip and out of the focusable label", async () => {
+    render(<Harness />);
+    const trigger = screen.getByText(LONG);
+    // Tab order: the label trigger contains no interactive descendant.
+    expect(trigger.querySelector("a,button")).toBeNull();
+    act(() => {
+      trigger.focus();
+    });
+    const tip = await screen.findByRole("tooltip");
+    expect(tip.textContent).toContain(LONG);
+    expect(tip.textContent).toContain("1249");
+    expect(tip.textContent).not.toContain("Rule");
+    // Each interactive node exists exactly once in the DOM with the tooltip open.
+    expect(screen.getAllByRole("link", { name: "Rule" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Collapse B. Current assets" })).toHaveLength(1);
+  });
+
+  it("renders the trailing markers after the label, never truncating, on the one-line row", () => {
+    const { container } = render(<Harness />);
+    const trailing = container.querySelector('[data-slot="statement-row-trailing"]') as HTMLElement;
+    expect(trailing.className).toContain("shrink-0");
+    expect(trailing.className).not.toContain("truncate");
+    const label = screen.getByText(LONG);
+    expect(label.className).toContain("truncate");
+    // Order inside the pinned cell: label, then markers.
+    expect(label.compareDocumentPosition(trailing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rowOf(container, LONG).className).toContain("h-8");
+  });
+
+  it("keys the adjustment tint and the KPI italic to the row kind", () => {
+    const { container } = render(<Harness />);
+    expect(rowOf(container, LONG).className).toContain("var(--color-warning)_14%");
+    const kpi = rowOf(container, "Equity ratio");
+    expect((kpi.firstElementChild as HTMLElement).className).toContain("italic");
   });
 });

@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { COL_HEADER_CLASS } from "../../layout/overline";
+import { Button } from "../../ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -82,6 +84,15 @@ const TIER = {
   leaf: { row: cn("bg-card", TINT_HOVER), label: "font-normal text-muted-foreground", strong: false },
 } as const;
 
+/** Each row kind's override on top of the tier: the adjustment tint (opaque, warning-mixed) and the KPI's italic label. */
+const KIND = {
+  adjustment: {
+    row: "bg-[color-mix(in_oklab,var(--color-warning)_14%,var(--color-card))] hover:bg-[color-mix(in_oklab,var(--color-warning)_20%,var(--color-card))]",
+    label: "",
+  },
+  kpi: { row: "", label: "italic" },
+} as const;
+
 /** Muted dash for a `null` figure cell (a zero or empty value). */
 function figureCells(cells: Array<React.ReactNode>): Array<React.ReactNode> {
   return cells.map((cell) =>
@@ -95,17 +106,41 @@ function figureCells(cells: Array<React.ReactNode>): Array<React.ReactNode> {
   );
 }
 
+/** A row's expand / collapse control — rendered as a chevron button before the label. */
+export type StatementRowDisclosure = {
+  /** Whether the row's children are showing. */
+  expanded: boolean;
+  /** Called on click; the caller flips `expanded` and shows / hides the children. */
+  onToggle: () => void;
+  /** Accessible name of the button, e.g. "Expand Fixed assets". */
+  label: string;
+};
+
 /**
- * The one-line label: truncated with an ellipsis, focusable, and carrying the
- * full label plus the account code in a hover / focus tooltip.
+ * The one-line label cell: an optional disclosure button, then the label —
+ * truncated with an ellipsis, focusable, carrying the full label plus the
+ * account code in a hover / focus tooltip — then the optional trailing markers,
+ * which never truncate. The button and the markers sit OUTSIDE the tooltip
+ * trigger and are never repeated in the tooltip, so each interactive node is in
+ * the tab order exactly once and none nests in another focusable.
  */
-function RowLabel({ label, code }: { label: React.ReactNode; code?: string }): React.ReactElement {
-  return (
+function RowLabel({
+  label,
+  code,
+  disclosure,
+  trailing,
+}: {
+  label: React.ReactNode;
+  code?: string;
+  disclosure?: StatementRowDisclosure;
+  trailing?: React.ReactNode;
+}): React.ReactElement {
+  const text = (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           tabIndex={0}
-          className="block truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="block min-w-0 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {label}
         </span>
@@ -115,6 +150,32 @@ function RowLabel({ label, code }: { label: React.ReactNode; code?: string }): R
         {code ? <span className="ml-2 tabular-nums text-muted-foreground">{code}</span> : null}
       </TooltipContent>
     </Tooltip>
+  );
+  if (!disclosure && trailing == null) return text;
+  return (
+    <span className="flex h-full min-w-0 items-center gap-1">
+      {disclosure ? (
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={disclosure.expanded}
+          aria-label={disclosure.label}
+          onClick={disclosure.onToggle}
+          className="-ml-1 h-6 w-6 shrink-0 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+        >
+          <ChevronRight
+            aria-hidden
+            className={cn("size-4 transition-transform", disclosure.expanded && "rotate-90")}
+          />
+        </Button>
+      ) : null}
+      {text}
+      {trailing != null ? (
+        <span data-slot="statement-row-trailing" className="flex shrink-0 items-center gap-1 font-normal not-italic">
+          {trailing}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -144,6 +205,27 @@ export type StatementRowProps = {
    */
   tier?: "group" | "subgroup" | "leaf";
   /**
+   * The row's role when it is not an ordinary position — derived from the
+   * row's data, never chosen for looks (Layer 6, row kind rule):
+   * `"adjustment"` a correction / normalisation entry applied on top of the
+   * booked figures (warning-tinted row); `"kpi"` a ratio or indicator computed
+   * from other rows rather than summed from postings (italic label). Omitted
+   * for every other row.
+   */
+  kind?: "adjustment" | "kpi";
+  /**
+   * An expand / collapse control for a row with children: a chevron button
+   * before the label carrying `aria-expanded`. The caller owns the state and
+   * hides / shows the child rows.
+   */
+  disclosure?: StatementRowDisclosure;
+  /**
+   * Markers after the label (a badge, a dot, a link, an icon). They never
+   * truncate — the label shrinks in the remaining width — and are not repeated
+   * in the tooltip. Interactive markers stay in the tab order once.
+   */
+  trailing?: React.ReactNode;
+  /**
    * @deprecated Ignored since v0.118.0 — hierarchy is `tier`, not
    * indentation. Accepted so existing call sites keep compiling; drop it.
    */
@@ -169,6 +251,9 @@ export function StatementRow({
   code,
   cells,
   tier = "leaf",
+  kind,
+  disclosure,
+  trailing,
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
@@ -190,14 +275,15 @@ export function StatementRow({
     );
   }
   const t = TIER[tier];
+  const k = kind ? KIND[kind] : undefined;
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
-      label={<RowLabel label={label} code={code} />}
-      labelClassName={cn("text-[13px]", t.label)}
+      label={<RowLabel label={label} code={code} disclosure={disclosure} trailing={trailing} />}
+      labelClassName={cn("text-[13px]", t.label, k?.label)}
       cells={figureCells(cells)}
       emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
-      className={cn(ONE_LINE, t.row, className)}
+      className={cn(ONE_LINE, t.row, k?.row, className)}
     />
   );
 }

@@ -10,5 +10,6 @@ export {
 export type {
   StatementTableProps,
   StatementRowProps,
+  StatementRowDisclosure,
   StatementTotalRowProps,
 } from "./StatementTable";
