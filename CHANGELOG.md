@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.111.0
+
+- **Docs/tests (`transaction-document`):** the 44pt lock popover trigger and `LedgerTable` figure input are density-keyed, not breakpoint-keyed (ADR-0017). New `LedgerTable.touch.test.tsx` pins it: no provider and `density="default"` keep the default step, `density="touch"` lifts both to 44pt. No runtime change.
+- **Consumer:** a phone consumer rendering `transaction-document` outside `AppShell` mounts `ControlDensityProvider` (or `density="touch"`) for those 44pt targets; see the v0.99.0 note and `docs/STYLE.md` "App touch density".
+- **Breaking:** no.
+
 ## v0.110.0
 
 - **Added (`PhoneThread`, contract v1.1):** optional `notice` banner above the thread (visible in loading/empty/error), optional `meta` on a message's status row (shown also while pending/failed), and optional `composer.extra` control beside the field in the action bar (e.g. a topic select). A prefilled draft already works through `composer.value`. Demo shows all three.
