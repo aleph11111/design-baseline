@@ -3,6 +3,12 @@ import * as React from "react";
 import { cn } from "../../../lib/utils";
 import { COL_HEADER_CLASS } from "../../layout/overline";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../ui/tooltip";
+import {
   FigureTable,
   FigureRow,
   statementGridClass,
@@ -23,17 +29,18 @@ export type StatementTableProps = {
 /**
  * StatementTable — the read-only governed statement inside a
  * `StatementWithFiltersShell` body. Thin wrapper over the shared figure-table
- * (`FigureTable`): the statement owns the derived N-column grid (label column
- * fluid; numeric columns right-aligned, fixed 5.5rem — the static
- * `statementGridClass` lookup, derived once from the column count so the
- * header row and every data row always share a layout), while the
- * column-header labels and the hairline row dividers are the shared
- * signature, so every statement (BWA/GuV, cashflow, liquidity, variance)
- * shares one table signature.
+ * (`FigureTable`): the statement owns the derived N-column grid
+ * (`statementGridClass`, derived once from the column count so the header row
+ * and every data row share one layout — label column about a quarter of the
+ * table and pinned on horizontal scroll, numeric columns right-aligned), while
+ * the column-header labels and the hairline row dividers are the shared
+ * signature.
  *
- * Rows are caller-composed `<StatementRow>`s (a tree of group → children is
- * expressed as indented rows, not expandable ones — the statement is
- * read-only by construction: there is no cell-editing prop anywhere).
+ * Rows are caller-composed `<StatementRow>`s, one line each at one fixed
+ * height. A tree of group → children is expressed by each row's `tier` (weight
+ * plus a whole-row background), never by indentation — the statement is
+ * read-only by construction: there is no cell-editing prop anywhere. Mounts
+ * the tooltip provider the row labels need.
  */
 export function StatementTable({
   columns,
@@ -43,26 +50,95 @@ export function StatementTable({
   // `columns` is label-first: the numeric grid count is the rest.
   const grid = statementGridClass(columns.length - 1);
   return (
-    <FigureTable grid={grid} columns={columns} className={className}>
-      {children}
-    </FigureTable>
+    <TooltipProvider delayDuration={300}>
+      <FigureTable grid={grid} columns={columns} className={className}>
+        {children}
+      </FigureTable>
+    </TooltipProvider>
   );
 }
 
 StatementTable.displayName = "StatementTable";
 
+/** The house placeholder for a zero / empty figure (same glyph as `formatFigure(null)`). */
+const ZERO_DASH = "—";
+
+/** Opaque tints — the pinned label cell inherits the row background, so a translucent tint would let scrolled figures show through it. */
+const TINT_LIGHT = "bg-[color-mix(in_oklab,var(--color-muted)_40%,var(--color-card))]";
+const TINT_HOVER = "hover:bg-[color-mix(in_oklab,var(--color-muted)_25%,var(--color-card))]";
+
+/** One line at one fixed row height; cells stretch to it and centre their text by line height. */
+const ONE_LINE = "h-8 py-0 leading-8 whitespace-nowrap";
+
+/** Each tier's whole-row background + label weight + figure colour. */
+const TIER = {
+  group: { row: "bg-muted border-t border-border", label: "font-bold text-foreground", strong: true },
+  subgroup: { row: TINT_LIGHT, label: "font-semibold text-foreground", strong: true },
+  leaf: { row: cn("bg-card", TINT_HOVER), label: "font-normal text-muted-foreground", strong: false },
+} as const;
+
+/** Muted dash for a `null` figure cell (a zero or empty value). */
+function figureCells(cells: Array<React.ReactNode>): Array<React.ReactNode> {
+  return cells.map((cell) =>
+    cell === null ? (
+      <span className="text-muted-foreground/60">
+        {ZERO_DASH}
+      </span>
+    ) : (
+      cell
+    ),
+  );
+}
+
+/**
+ * The one-line label: truncated with an ellipsis, focusable, and carrying the
+ * full label plus the account code in a hover / focus tooltip.
+ */
+function RowLabel({ label, code }: { label: React.ReactNode; code?: string }): React.ReactElement {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          tabIndex={0}
+          className="block truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          {label}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" align="start" className="max-w-sm">
+        <span className="font-medium">{label}</span>
+        {code ? <span className="ml-2 tabular-nums text-muted-foreground">{code}</span> : null}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export type StatementRowProps = {
-  /** Row label. Stays sans; right-alignment of figures is the grid's job. */
+  /** Row label — one line, truncated; the full text shows in the tooltip. */
   label: React.ReactNode;
-  /** Value cells, one per numeric column. Pre-formatted by the caller. */
+  /**
+   * The position's internal code (an account number). Never rendered in the
+   * row; it shows next to the full label in the label's tooltip only.
+   */
+  code?: string;
+  /**
+   * Value cells, one per numeric column. Pre-formatted by the caller. Pass
+   * `null` for a zero (or empty) figure: it renders as a muted dash.
+   */
   cells: Array<React.ReactNode>;
   /**
-   * Indent step for a tree statement. Each step adds one tier of horizontal
-   * padding to the label only. Not a per-call-site choice: it is keyed to the
-   * row's own depth in the statement's `group -> children` data, capped at 2
-   * (statement-with-filters.md Layer 6, indent keying rule) — `0` a top-level
-   * row (no parent group), `1` a child of a top-level group, `2` a grandchild
-   * or deeper (the terminal step; depth >= 2 stops indenting).
+   * The row's tier in the statement's `group → children` data — weight plus a
+   * whole-row background, never indentation. Not a per-call-site choice: it is
+   * derived from where the row sits in the computed statement
+   * (statement-with-filters.md Layer 6, tier keying rule): `"group"` a
+   * top-level node with children, `"subgroup"` a nested node with children,
+   * `"leaf"` a node without children (default — every row of a flat
+   * statement). The grand total is `<StatementTotalRow tier="grand-total">`.
+   */
+  tier?: "group" | "subgroup" | "leaf";
+  /**
+   * @deprecated Ignored since v0.118.0 — hierarchy is `tier`, not
+   * indentation. Accepted so existing call sites keep compiling; drop it.
    */
   indent?: 0 | 1 | 2;
   /** Group/section rows render this muted, non-figure label instead of cells. */
@@ -71,45 +147,49 @@ export type StatementRowProps = {
 };
 
 /**
- * StatementRow — one hairline-divided row in a `<StatementTable>`. Numeric
- * cells are `tabular-nums` in the house sans, right-aligned (the terminal
- * column is promoted to `text-foreground`; ADR-0009) via the shared `FigureRow`; the label
- * stays sans. `section` rows render a spanning muted overline label (a
- * group/section header of a tree statement) with no figures.
+ * StatementRow — one row in a `<StatementTable>`, exactly one line at one
+ * fixed height (32px). Numeric cells are `tabular-nums` in the house sans,
+ * right-aligned, regular weight (ADR-0009) via the shared `FigureRow`; the
+ * label truncates with an ellipsis and carries the full text plus `code` in a
+ * tooltip. `tier` sets the label weight and the whole-row background (group:
+ * bold on the muted tint with a top rule; subgroup: semibold on the light tint;
+ * leaf: regular, muted label on the card). The label column is pinned on
+ * horizontal scroll. `section` rows render a spanning muted overline label
+ * with no figures.
  */
 export function StatementRow({
   label,
+  code,
   cells,
-  indent = 0,
+  tier = "leaf",
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
   if (section) {
-    // Section rows span the full grid width with the muted label rung.
+    // Section rows span the full grid width with the muted label rung; the
+    // label stays pinned while the figures scroll.
     return (
       <div
         className={cn(
-          "flex items-baseline py-2.5",
+          "flex items-baseline bg-card py-2.5",
           "border-b border-border/40",
           COL_HEADER_CLASS,
           className,
         )}
       >
-        <div>{label}</div>
+        <div className="sticky left-0">{label}</div>
       </div>
     );
   }
+  const t = TIER[tier];
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
-      label={label}
-      labelClassName={cn(
-        "truncate text-[13px] text-foreground",
-        indent > 0 && "pl-4",
-        indent === 2 && "border-l border-border/40",
-      )}
-      cells={cells}
-      className={className}
+      label={<RowLabel label={label} code={code} />}
+      labelClassName={cn("text-[13px]", t.label)}
+      cells={figureCells(cells)}
+      emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
+      className={cn(ONE_LINE, t.row, className)}
     />
   );
 }
@@ -119,30 +199,49 @@ StatementRow.displayName = "StatementRow";
 export type StatementTotalRowProps = {
   /** Total label. */
   label: React.ReactNode;
-  /** Value cells, one per numeric column. Pre-formatted by the caller. */
+  /** The total's internal code, shown in the label tooltip only. */
+  code?: string;
+  /** Value cells, one per numeric column. Pre-formatted by the caller; `null` renders the muted dash. */
   cells: Array<React.ReactNode>;
+  /**
+   * Derived from the total's place in the statement (Layer 6, tier keying
+   * rule): `"total"` (default) a subtotal inside the statement, `"grand-total"`
+   * the statement's bottom line in the footer (one per statement — e.g. total
+   * assets), rendered as the dark row.
+   */
+  tier?: "total" | "grand-total";
   className?: string;
 };
 
 /**
- * StatementTotalRow — a tinted totals row pinned at the statement's foot.
- * Same grid as a data row; the row background gets the muted tint and every
- * numeric cell is semibold foreground so the totals read as the statement's
- * summary line (the `FigureRow` "strong" emphasis across all cells).
+ * StatementTotalRow — a totals row, one line at the data rows' fixed height.
+ * `"total"`: the light tint, semibold label, every figure promoted to
+ * foreground. `"grand-total"`: the dark row (foreground fill, background-
+ * coloured text) at the statement's foot. Figures stay regular weight
+ * (ADR-0009) — colour, not weight.
  */
 export function StatementTotalRow({
   label,
+  code,
   cells,
+  tier = "total",
   className,
 }: StatementTotalRowProps): React.ReactElement {
+  const grand = tier === "grand-total";
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
-      label={label}
-      labelClassName="truncate text-[13px] font-semibold text-foreground"
-      cells={cells}
+      label={<RowLabel label={label} code={code} />}
+      labelClassName={cn("text-[13px] font-semibold", grand ? "text-background" : "text-foreground")}
+      cells={figureCells(cells)}
       emphasis={cells.map(() => "strong" as const)}
-      className={cn("bg-muted/40 border-t border-border", className)}
+      cellClassName={grand ? "text-background" : undefined}
+      className={cn(
+        ONE_LINE,
+        "border-t border-border",
+        grand ? "bg-foreground" : TINT_LIGHT,
+        className,
+      )}
     />
   );
 }

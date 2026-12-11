@@ -148,26 +148,30 @@ describe("FigureTable — shared figure-table signature", () => {
       );
       // Header + every data/total row share the exact template.
       expect(gridRows.length).toBeGreaterThanOrEqual(minRows);
+      // The layout tokens (min width + column template) are shared exactly;
+      // a statement row may swap the grid's default background for its tier.
+      const layout = grid.split(" ").filter((t) => t.startsWith("min-w-") || t.startsWith("grid-cols-"));
       for (const row of gridRows) {
-        expect(row.className).toContain(grid.replace("grid ", ""));
+        for (const token of layout) expect(row.className).toContain(token);
       }
     }
   });
 
   it("emits only static statement grid templates", () => {
     // Every grid class is a fixed literal the Tailwind scanner sees — one per
-    // column count, no runtime composition.
-    const expected: Record<number, string> = {
-      1: "grid min-w-[13.25rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem]",
-      2: "grid min-w-[19.5rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem]",
-      3: "grid min-w-[25.75rem] items-baseline gap-x-3 grid-cols-[minmax(7rem,1fr)_5.5rem_5.5rem_5.5rem]",
-    };
-    for (const [count, grid] of Object.entries(expected)) {
-      expect(statementGridClass(Number(count))).toBe(grid);
+    // column count (1–13), no runtime composition. Label about a quarter wide
+    // and pinned; twelve months fit at 68rem.
+    for (let n = 1; n <= 13; n++) {
+      const grid = statementGridClass(n);
+      expect(grid).toContain("grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_");
+      expect(grid.match(/minmax\(3\.75rem,8rem\)/g)).toHaveLength(n);
+      expect(grid).toContain("[&>:first-child]:sticky [&>:first-child]:left-0");
     }
+    expect(statementGridClass(12)).toContain("min-w-[68rem] gap-x-2");
+    expect(statementGridClass(3)).toContain("min-w-[20.5rem] gap-x-3");
     // Past the table's realistic width there is no template to emit.
-    expect(() => statementGridClass(7)).toThrow(
-      /no static grid template for 7 numeric columns/,
+    expect(() => statementGridClass(14)).toThrow(
+      /no static grid template for 14 numeric columns/,
     );
   });
 
@@ -180,7 +184,7 @@ describe("FigureTable — shared figure-table signature", () => {
     );
 
     const tinted = Array.from(container.querySelectorAll("div")).find(
-      (el) => typeof el.className === "string" && el.className.includes("bg-muted/40"),
+      (el) => typeof el.className === "string" && el.className.includes("var(--color-muted)_40%"),
     );
     expect(tinted).not.toBeNull();
     const cells = Array.from(tinted!.children).filter(

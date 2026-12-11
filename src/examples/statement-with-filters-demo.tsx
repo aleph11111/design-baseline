@@ -3,21 +3,23 @@
  *
  * Sandbox demo for the F (statement-with-filters) archetype — one read-only
  * statement re-scoped by a set of selectors. Domain: a community beekeeping
- * club's **profit & loss** — a statement shape, with club nouns (honey sales,
- * hive treatment) far from any source project's ledger.
+ * club's **month-end balance sheet**, twelve month columns wide, with long
+ * position names (club nouns, far from any source project's ledger).
  *
  * Every slot of the one page frame (ADR-0008) is shown:
- *   - `title` — "Profit & Loss", the page h1, passed once.
+ *   - `title` — "Balance sheet", the page h1, passed once.
  *   - `actions` — the document verbs: Export, PDF.
- *   - `toolbar` — the scoping selectors (Scenario · Year · Structure); each
+ *   - `toolbar` — the scoping selectors (Side · Year · Structure); each
  *     re-scopes the whole statement. Each carries its label joined to the box
  *     at the band's one control height (STYLE.md "Toolbar field labels").
- *   - `viewOptions` — display-only toggles in the View menu (decimals, KPI
- *     rows, zero rows); they change how the statement shows, not which.
- *   - body — a `<StatementTable>` of section + line rows and a tinted total.
+ *   - `viewOptions` — display-only toggles in the View menu (decimals,
+ *     subtotals, zero rows); they change how the statement shows, not which.
+ *   - body — a `<StatementTable>` of one-line rows: every row tier (group,
+ *     subgroup, leaf), the subtotal rows, and the dark grand total. Zero
+ *     figures render as the muted dash; codes live only in the label tooltip.
  *
- * The page holds no P&L math — `computeStatement` (the "backend") returns the
- * statement for the full selector tuple. Types are LOCAL.
+ * The page holds no balance math — `computeStatement` (the "backend") returns
+ * the statement for the full selector tuple. Types are LOCAL.
  */
 
 import * as React from "react";
@@ -39,94 +41,183 @@ import {
 import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 
 // ---------------------------------------------------------------------------
-// Domain — a beekeeping club's P&L
+// Domain — a beekeeping club's balance sheet, month-end balances
 // ---------------------------------------------------------------------------
 
-type Scenario = "actual" | "budget";
+type Side = "assets" | "liabilities";
 type Year = "2025" | "2026";
-type Structure = "lines" | "sections";
+type Structure = "positions" | "groups";
 
 /** The selector tuple — the single source of "which statement is showing". */
-type Tuple = { scenario: Scenario; year: Year; structure: Structure };
+type Tuple = { side: Side; year: Year; structure: Structure };
 
-type Line = { section: "Revenue" | "Expenses"; name: string; cur: number; prior: number };
+/** A position of the chart: a leaf carries a code and a base balance (`zeroIn`: months it is empty). */
+type Node = {
+  label: string;
+  code?: string;
+  base?: number;
+  zeroIn?: number[];
+  children?: Node[];
+};
 
-const BASE: Line[] = [
-  { section: "Revenue", name: "Honey sales", cur: 18_420, prior: 15_960 },
-  { section: "Revenue", name: "Wax & candles", cur: 2_310, prior: 2_045 },
-  { section: "Revenue", name: "Membership fees", cur: 6_600, prior: 6_300 },
-  { section: "Revenue", name: "Grants", cur: 0, prior: 1_500 },
-  { section: "Expenses", name: "Equipment", cur: -4_870, prior: -6_120 },
-  { section: "Expenses", name: "Feed sugar", cur: -1_940, prior: -1_710 },
-  { section: "Expenses", name: "Varroa treatment", cur: -1_265, prior: -1_180 },
-  { section: "Expenses", name: "Insurance", cur: -980, prior: -950 },
-  { section: "Expenses", name: "Open day", cur: 0, prior: -640 },
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const ASSETS: Node[] = [
+  {
+    label: "A. Fixed assets",
+    children: [
+      {
+        label: "I. Intangible assets",
+        children: [
+          { label: "1. Licences for hive-management software, website domains and similar rights and values", code: "0135", base: 1_240 },
+        ],
+      },
+      {
+        label: "II. Tangible assets",
+        children: [
+          { label: "1. Land, land rights and buildings including the apiary shed on leased allotment land", code: "0200", base: 18_600 },
+          { label: "2. Technical equipment and machinery for honey extraction, filtering and bottling", code: "0400", base: 7_350 },
+          { label: "3. Other equipment, operating and office equipment (hive boxes, frames, protective clothing)", code: "0650", base: 4_920 },
+          { label: "4. Advance payments made and assets under construction for the new teaching apiary", code: "0700", base: 0 },
+        ],
+      },
+    ],
+  },
+  {
+    label: "B. Current assets",
+    children: [
+      {
+        label: "I. Inventories",
+        children: [
+          { label: "1. Raw materials and supplies (feed sugar, foundation wax, jars and lids)", code: "3970", base: 1_860 },
+          { label: "2. Finished goods and merchandise (bottled honey, beeswax candles, gift sets)", code: "7110", base: 3_410 },
+        ],
+      },
+      {
+        label: "II. Receivables and other assets",
+        children: [
+          { label: "1. Trade receivables from honey sales to members, market stalls and the farm shop", code: "1200", base: 2_270 },
+          { label: "2. Other assets including grant claims against the regional beekeeping association", code: "1300", base: 1_500, zeroIn: [0, 1, 5, 6, 7, 8, 9, 10, 11] },
+        ],
+      },
+      {
+        label: "III. Cash on hand and bank balances",
+        children: [
+          { label: "1. Cash register of the weekend market stall", code: "1000", base: 340, zeroIn: [0, 1, 10, 11] },
+          { label: "2. Club current account at the cooperative bank", code: "1800", base: 9_870 },
+        ],
+      },
+    ],
+  },
+  { label: "C. Prepaid expenses for apiary insurance and association dues", code: "1900", base: 610 },
 ];
 
-const HIVES = 14;
+const LIABILITIES: Node[] = [
+  {
+    label: "A. Equity",
+    children: [
+      { label: "I. Club capital paid in by founding and lifetime members", code: "2000", base: 20_000 },
+      // The balancing position — the "backend" plugs it so both sides agree.
+      { label: "II. Retained surplus or deficit carried forward from prior seasons", code: "2970" },
+    ],
+  },
+  {
+    label: "B. Provisions",
+    children: [
+      { label: "1. Other provisions for the annual audit and the swarm-insurance excess", code: "3070", base: 1_150 },
+    ],
+  },
+  {
+    label: "C. Liabilities",
+    children: [
+      { label: "1. Liabilities to banks from the extraction-equipment loan", code: "3150", base: 6_400 },
+      { label: "2. Trade payables to beekeeping-supply wholesalers and the jar printer", code: "3300", base: 1_730 },
+      { label: "3. Other liabilities including members' prepaid honey orders and deposits", code: "3500", base: 890, zeroIn: [0, 1, 2, 11] },
+    ],
+  },
+  { label: "D. Deferred income from membership fees received in advance", code: "3900", base: 2_100 },
+];
+
+type Row = {
+  key: string;
+  label: string;
+  code?: string;
+  tier: "group" | "subgroup" | "leaf";
+  values: number[];
+};
+
+type Out = Array<
+  | { kind: "row"; row: Row }
+  | { kind: "subtotal"; key: string; label: string; values: number[] }
+>;
+
+/** Month-end balance of one leaf — deterministic drift around its base. */
+function balance(node: Node, m: number, scale: number): number {
+  if (node.zeroIn?.includes(m) || !node.base) return 0;
+  const drift = (((m * 7 + Number(node.code ?? 0)) % 11) - 5) / 100;
+  return Math.round(node.base * scale * (1 + drift + m / 200));
+}
+
+const add = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
+const ZERO = MONTHS.map(() => 0);
 
 /** The "backend": the statement for the full tuple, pre-computed. */
-function computeStatement({ scenario, year, structure }: Tuple): {
-  rows: Array<{ label: string; section?: boolean; cur: number; prior: number }>;
-  result: { cur: number; prior: number };
-  kpis: Array<{ label: string; cur: string; prior: string }>;
+function computeStatement({ side, year, structure }: Tuple): {
+  out: Out;
+  total: number[];
 } {
-  const scale = (year === "2026" ? 1 : 0.9) * (scenario === "budget" ? 1.05 : 1);
-  const lines = BASE.map((l) => ({
-    ...l,
-    cur: Math.round(l.cur * scale),
-    prior: Math.round(l.prior * scale),
-  }));
-  const sum = (ls: Line[], k: "cur" | "prior") => ls.reduce((s, l) => s + l[k], 0);
-  const sections = (["Revenue", "Expenses"] as const).map((section) => {
-    const ls = lines.filter((l) => l.section === section);
-    return { section, ls, cur: sum(ls, "cur"), prior: sum(ls, "prior") };
-  });
-  const rows = sections.flatMap(({ section, ls, cur, prior }) =>
-    structure === "sections"
-      ? [{ label: section, cur, prior }]
-      : [
-          { label: section, section: true, cur: 0, prior: 0 },
-          ...ls.map((l) => ({ label: l.name, cur: l.cur, prior: l.prior })),
-        ],
-  );
-  const result = { cur: sum(lines, "cur"), prior: sum(lines, "prior") };
-  const [rev] = sections;
-  // margin is a 0–1 ratio (result / revenue) — the `fraction` kind, one decimal
-  // (the house scale), no-break space before %. Replaces the inline string-built
-  // percent the reference code used to model (dot decimal, no-break space
-  // dropped) — figures go through the one formatter.
-  const pct = (a: number, b: number) => formatFigure(a / b, "fraction");
-  return {
-    rows,
-    result,
-    kpis: [
-      { label: "Margin", cur: pct(result.cur, rev!.cur), prior: pct(result.prior, rev!.prior) },
-      { label: "Result per hive", cur: String(Math.round(result.cur / HIVES)), prior: String(Math.round(result.prior / HIVES)) },
-    ],
+  const scale = year === "2026" ? 1 : 0.93;
+  const leafValues = (n: Node) => MONTHS.map((_, m) => balance(n, m, scale));
+  const sum = (n: Node): number[] =>
+    n.children ? n.children.reduce((acc, c) => add(acc, sum(c)), ZERO) : leafValues(n);
+  const assetsTotal = ASSETS.reduce((acc, n) => add(acc, sum(n)), ZERO);
+
+  // Equity's balancing position = total assets minus every other liability.
+  const plug = (nodes: Node[]): number[] => {
+    const others = nodes.reduce((acc, n) => add(acc, sumExcept(n)), ZERO);
+    return assetsTotal.map((v, i) => v - (others[i] ?? 0));
   };
+  const sumExcept = (n: Node): number[] =>
+    n.code === "2970" ? ZERO : n.children ? n.children.reduce((acc, c) => add(acc, sumExcept(c)), ZERO) : leafValues(n);
+  const plugValues = plug(LIABILITIES);
+  const valuesOf = (n: Node): number[] =>
+    n.code === "2970" ? plugValues : n.children ? n.children.reduce((acc, c) => add(acc, valuesOf(c)), ZERO) : leafValues(n);
+
+  const nodes = side === "assets" ? ASSETS : LIABILITIES;
+  const out: Out = [];
+  // Tier keying rule (contract Layer 6): a top-level node of this tree
+  // statement is a group, a nested node with children a subgroup, every
+  // other row a leaf.
+  const walk = (n: Node, depth: number, key: string) => {
+    const tier = depth === 0 ? "group" : n.children ? "subgroup" : "leaf";
+    out.push({ kind: "row", row: { key, label: n.label, code: n.code, tier, values: valuesOf(n) } });
+    if (structure === "groups") return;
+    n.children?.forEach((c, i) => walk(c, depth + 1, `${key}.${i}`));
+    if (depth === 0 && n.children) {
+      out.push({ kind: "subtotal", key: `${key}-total`, label: `Total ${n.label.replace(/^[A-Z]\. /, "").toLowerCase()}`, values: valuesOf(n) });
+    }
+  };
+  nodes.forEach((n, i) => walk(n, 0, String(i)));
+  return { out, total: nodes.reduce((acc, n) => add(acc, valuesOf(n)), ZERO) };
 }
 
 // ---------------------------------------------------------------------------
 // Demo page
 // ---------------------------------------------------------------------------
 
-const DEFAULT_TUPLE: Tuple = { scenario: "actual", year: "2026", structure: "lines" };
+const DEFAULT_TUPLE: Tuple = { side: "assets", year: "2026", structure: "positions" };
 
 export function StatementWithFiltersDemo(): React.ReactElement {
   const [tuple, setTuple] = React.useState<Tuple>(DEFAULT_TUPLE);
   const [decimals, setDecimals] = React.useState(false);
-  const [showKpis, setShowKpis] = React.useState(true);
+  const [showSubtotals, setShowSubtotals] = React.useState(true);
   const [showZero, setShowZero] = React.useState(false);
 
-  const { rows, result, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
-  // The ledger cells the reference renders are PLAIN decimals (a bare
-  // `Intl.NumberFormat` with no currency suffix — `1.235` / `1.234,56`), so the
-  // `count` kind (plain, no suffix) preserves the reference output exactly:
-  // the View-menu "Show decimals" toggle maps to `decimals` (0 or 2). Money
-  // figures in cells would carry `€`; these are the ledger's bare numbers.
-  const fmt = (v: number) => formatFigure(v, "count", { decimals: decimals ? 2 : 0 });
-  const prior = String(Number(tuple.year) - 1);
+  const { out, total } = React.useMemo(() => computeStatement(tuple), [tuple]);
+  // Plain ledger decimals (`count` kind, no currency suffix); a zero balance
+  // goes to the row as `null`, which the statement renders as the muted dash.
+  const cells = (values: number[]) =>
+    values.map((v) => (v === 0 ? null : formatFigure(v, "count", { decimals: decimals ? 2 : 0 })));
 
   const selector = <K extends keyof Tuple>(
     key: K,
@@ -147,46 +238,48 @@ export function StatementWithFiltersDemo(): React.ReactElement {
     </Select>
   );
 
+  const sideLabel = tuple.side === "assets" ? "Assets" : "Equity & liabilities";
+
   return (
     <div className="space-y-5">
       <p className="max-w-prose text-sm text-muted-foreground">
         The <strong>statement-with-filters</strong> archetype — one read-only
-        statement in one frame. <strong>Scenario</strong>, <strong>Year</strong>{" "}
+        statement in one frame. <strong>Side</strong>, <strong>Year</strong>{" "}
         and <strong>Structure</strong> in the toolbar re-scope the whole
-        statement; the <strong>View</strong> menu only changes how it shows
-        (decimals, KPI rows, zero rows); Export and PDF are the document verbs
-        next to the title. Narrower than 768px the band collapses to one row
-        and the selectors move into the <strong>Filter</strong> sheet.
+        statement; the <strong>View</strong> menu only changes how it shows.
+        Every row is one line: hierarchy is weight plus row tint, the label
+        column stays pinned while the twelve months scroll, and hovering or
+        focusing a label shows its full name and account code.
       </p>
 
       <StatementWithFiltersShell
-        title="Profit & Loss"
+        title="Balance sheet"
         // The statement sits under a parent route (the club's finance section):
         // the back link is the page header's, not a bespoke leading control.
         backHref="#"
         backLabel="Finance"
-        subtitle={`Beekeeping club · ${tuple.scenario === "actual" ? "Actual" : "Budget"} ${tuple.year}`}
+        subtitle={`Beekeeping club · ${sideLabel} · month-end ${tuple.year}`}
         actions={{
           primary: { label: "Export", icon: Download },
           secondary: [{ label: "PDF", icon: FileText }],
         }}
         toolbar={
           <>
-            {selector("scenario", "Scenario", [["actual", "Actual"], ["budget", "Budget"]])}
+            {selector("side", "Side", [["assets", "Assets"], ["liabilities", "Equity & liabilities"]])}
             {selector("year", "Year", [["2025", "2025"], ["2026", "2026"]])}
-            {selector("structure", "Structure", [["lines", "By line"], ["sections", "By section"]])}
+            {selector("structure", "Structure", [["positions", "Positions"], ["groups", "Groups only"]])}
           </>
         }
         filterCount={(Object.keys(DEFAULT_TUPLE) as Array<keyof Tuple>).filter((k) => tuple[k] !== DEFAULT_TUPLE[k]).length}
-        filterSummary={`${tuple.scenario === "actual" ? "Actual" : "Budget"} · ${tuple.year} · ${tuple.structure === "lines" ? "By line" : "By section"}`}
+        filterSummary={`${sideLabel} · ${tuple.year} · ${tuple.structure === "positions" ? "Positions" : "Groups only"}`}
         onResetFilters={() => setTuple(DEFAULT_TUPLE)}
         viewOptions={
           <>
             <DropdownMenuCheckboxItem checked={decimals} onCheckedChange={(v) => setDecimals(v === true)}>
               Show decimals
             </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem checked={showKpis} onCheckedChange={(v) => setShowKpis(v === true)}>
-              Show KPI rows
+            <DropdownMenuCheckboxItem checked={showSubtotals} onCheckedChange={(v) => setShowSubtotals(v === true)}>
+              Show subtotals
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem checked={showZero} onCheckedChange={(v) => setShowZero(v === true)}>
               Show zero rows
@@ -194,29 +287,25 @@ export function StatementWithFiltersDemo(): React.ReactElement {
           </>
         }
       >
-        <StatementTable columns={["Line", tuple.year, prior, "Δ"]}>
-          {rows
-            .filter((r) => r.section || showZero || r.cur !== 0 || r.prior !== 0)
-            .map((r) =>
-              r.section ? (
-                <StatementRow key={r.label} label={r.label} cells={[]} section />
-              ) : (
-                <StatementRow
-                  key={r.label}
-                  label={r.label}
-                  indent={tuple.structure === "lines" ? 1 : 0}
-                  cells={[fmt(r.cur), fmt(r.prior), fmt(r.cur - r.prior)]}
-                />
-              ),
-            )}
+        <StatementTable columns={["Position", ...MONTHS]}>
+          {out.map((o) =>
+            o.kind === "subtotal" ? (
+              showSubtotals ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.values)} /> : null
+            ) : !showZero && o.row.tier === "leaf" && o.row.values.every((v) => v === 0) ? null : (
+              <StatementRow
+                key={o.row.key}
+                label={o.row.label}
+                code={o.row.code}
+                tier={o.row.tier}
+                cells={cells(o.row.values)}
+              />
+            ),
+          )}
           <StatementTotalRow
-            label="Result"
-            cells={[fmt(result.cur), fmt(result.prior), fmt(result.cur - result.prior)]}
+            tier="grand-total"
+            label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
+            cells={cells(total)}
           />
-          {showKpis &&
-            kpis.map((k) => (
-              <StatementRow key={k.label} label={k.label} cells={[k.cur, k.prior, ""]} />
-            ))}
         </StatementTable>
       </StatementWithFiltersShell>
     </div>

@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.118.0
+
+- **Changed (`statement-with-filters` 2.8, contract 2.6):** every `StatementRow` / `StatementTotalRow` is one line at a fixed 32px height. The label truncates; its full text plus the new optional `code` prop show only in a hover / keyboard-focus tooltip (`StatementTable` mounts the tooltip provider). Hierarchy is the new `tier` prop: `StatementRow tier="group" | "subgroup" | "leaf"` (default `leaf`) and `StatementTotalRow tier="total" | "grand-total"` (default `total`), rendered as label weight plus a whole-row background; `grand-total` is the dark row. Figures stay regular weight (ADR-0009). A `null` figure cell renders a muted dash. The label column is about 25% of the table and pinned on horizontal scroll; `statementGridClass` now covers 1–13 numeric columns, and twelve month columns fit a 1512px laptop table.
+- **Deprecated:** `StatementRow.indent` is accepted and ignored (no indentation is rendered).
+- **Consumer:** set `tier` on each row from the tier keying rule (contract Layer 6), drop `indent`, pass `code` instead of printing codes in the label, and pass `null` for zero figures. Existing statements with up to six columns keep working, but every row now renders on one line at one height and the totals row uses an opaque tint.
+- **Breaking:** no (API-compatible; visual change to every statement).
+
 ## v0.117.0
 
 - **Added (`lint:design`, `pageShell` rule):** a page with no direct shell import passes when one of its relative imports is a module that itself imports exactly one `kind: "page"` / `kind: "phone-page"` shell (server `page.tsx` + client `*-screen.tsx`). One level, no recursion; unresolved or zero/several-shell modules keep the error. Pattern documented in `docs/CHOOSING-A-SURFACE.md`.
