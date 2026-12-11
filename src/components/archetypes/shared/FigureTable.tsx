@@ -87,6 +87,8 @@ export type FigureTableProps = {
    * set centers `qty` and right-aligns `unit`/`sum`.
    */
   headerAlign?: readonly ("left" | "center" | "right")[];
+  /** Per-header-cell class (index-aligned with `columns`) — the statement's highlighted-column tint. */
+  headerCellClassNames?: readonly (string | undefined)[];
   /** `FigureRow` / row-wrapper children. */
   children: React.ReactNode;
   className?: string;
@@ -102,6 +104,7 @@ export function FigureTable({
   grid,
   columns,
   headerAlign,
+  headerCellClassNames,
   children,
   className,
 }: FigureTableProps): React.ReactElement {
@@ -115,7 +118,7 @@ export function FigureTable({
     <ScrollCue className={className}>
       <div data-slot="figure-table-header" className={cn(grid, "border-b border-border py-2", COL_HEADER_CLASS)}>
         {columns.map((col, i) => (
-          <div key={i} className={headerCellClass(i)}>
+          <div key={i} className={cn(headerCellClass(i), headerCellClassNames?.[i])}>
             {col}
           </div>
         ))}
@@ -157,6 +160,8 @@ export type FigureRowProps = {
    * row on a dark fill (the statement's grand-total row) recolours its figures.
    */
   cellClassName?: string;
+  /** Per-cell class (index-aligned with `cells`), applied after `cellClassName` — the statement's highlighted-column tint. */
+  cellClassNames?: readonly (string | undefined)[];
   /** Row class overrides (padding, background tint). */
   className?: string;
 };
@@ -175,6 +180,7 @@ export function FigureRow({
   emphasis,
   cellAlign,
   cellClassName,
+  cellClassNames,
   className,
 }: FigureRowProps): React.ReactElement {
   const count = cells.length;
@@ -194,6 +200,7 @@ export function FigureRow({
             cellAlign?.[i] && alignClass[cellAlign[i]],
             (emphasis?.[i] === "strong" || i === count - 1) && "text-foreground",
             cellClassName,
+            cellClassNames?.[i],
           )}
         >
           {cell}

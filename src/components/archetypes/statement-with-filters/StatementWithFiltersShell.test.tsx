@@ -288,3 +288,44 @@ describe("StatementRow — disclosure, trailing markers and row kinds", () => {
     expect(trailing.className).toContain("[&_a]:after:min-h-11");
   });
 });
+
+describe("StatementTable — highlighted period columns", () => {
+  afterEach(cleanup);
+  const cols = ["Position", ...Array.from({ length: 13 }, (_, i) => `M${i + 1}`)];
+  const figs = Array.from({ length: 13 }, (_, i) => `${i + 1}`);
+  const TINT = "var(--color-status-info-bg)";
+  const tinted = (el: Element) => el.className.includes(TINT);
+  function table(highlight?: number[]) {
+    return render(
+      <StatementTable columns={cols} highlightColumns={highlight}>
+        <StatementRow tier="group" label="Group" cells={figs} />
+        <StatementRow label="Leaf" cells={figs} />
+        <StatementTotalRow tier="grand-total" label="Grand total" cells={figs} />
+      </StatementTable>,
+    );
+  }
+  const header = (c: HTMLElement) => c.querySelector('[data-slot="figure-table-header"]')!;
+  const rows = (c: HTMLElement) => [...header(c).nextElementSibling!.children];
+
+  it("tints column 10 in the header and every row, with a labelled dot, and nothing else", () => {
+    const { container } = table([10]);
+    const hcells = [...header(container).children];
+    expect(hcells.map(tinted)).toEqual(cols.map((_, i) => i === 10));
+    expect(screen.getByLabelText("Different source than base period")).toBeTruthy();
+    for (const row of rows(container)) {
+      expect([...row.children].map(tinted)).toEqual(cols.map((_, i) => i === 10));
+    }
+    // the grand total's dark row keeps a readable figure on the light tint
+    const grand = rows(container)[2].children[10];
+    expect(grand.className).toContain("text-foreground");
+    expect(grand.className).not.toContain("text-background");
+  });
+
+  it("ignores index 0 and out-of-range indices, and renders unchanged markup when omitted", () => {
+    const plain = table().container.innerHTML;
+    cleanup();
+    const { container } = table([0, 14, -1, 2.5]);
+    expect(container.innerHTML).toBe(plain);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+});

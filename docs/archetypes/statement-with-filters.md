@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.7
+version: 2.8
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -11,6 +11,11 @@ status: locked
 
 # Archetype F — statement-with-filters
 
+> **v2.8 (2026-12-11) — highlighted period columns (Layer 6).** A period
+> column whose figures come from a different source than the report's base
+> period is highlighted — a tinted header cell with a dot marker and a tinted
+> cell in every row — by the highlighted-column rule. Additive.
+>
 > **v2.7 (2026-12-11) — disclosure, trailing markers, row kinds (Layer 6).**
 > A row with children can carry a disclosure control that collapses its
 > subtree; a row can carry trailing markers (a badge, a dot, a link, an icon)
@@ -258,6 +263,15 @@ tier:
 - **kpi** — a ratio or indicator computed from other rows rather than summed
   from postings. The label is set in italics.
 - every other row carries no kind.
+
+**Highlighted-column rule.** A period column is highlighted exactly when its
+figures come from a different source than the report's base period (a
+fallback, forecast or budget month of a coalesced report). The table declares
+the highlighted columns once; its header cell and its cell in every row —
+totals and the grand total included — take one fixed opaque tint that reads
+the same on every tier background, and the header cell carries a dot marker
+with an accessible name (the legend's wording). The label column is never
+highlighted. No column is highlighted for looks.
 
 Figures stay regular weight in every tier (ADR-0009); hierarchy is the label's
 weight, the figure colour and the row background.
