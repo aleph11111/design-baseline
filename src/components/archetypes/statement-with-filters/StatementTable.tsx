@@ -80,9 +80,13 @@ const ONE_LINE = "h-8 py-0 leading-[calc(2rem-2px)] whitespace-nowrap";
 
 /**
  * Under touch density (phone, coarse-pointer tablet) the one fixed height is
- * the 44pt touch target instead: the disclosure buttons of stacked rows are
- * flush neighbours, so each needs a real 44pt box, not an overhang into the
- * next row.
+ * the 44pt touch target instead. Deliberate, not cosmetic: the disclosure
+ * buttons of stacked rows are flush neighbours, and a 44pt hit-area overhang
+ * inside a 32px row reaches into the neighbouring row's button — the
+ * `tapOverlap` invariant `check:viewports` enforces on the tablet (and
+ * `TOUCH_TARGET_CLASS`'s own rule: flush targets get a real 44pt box, not an
+ * overhang). Same precedent as transaction-document's `LedgerTable`, which
+ * grows its rows to 44pt under touch density. Desktop rows stay 32px.
  */
 const ONE_LINE_TOUCH = "h-11 py-0 leading-[calc(2.75rem-2px)] whitespace-nowrap";
 
@@ -130,7 +134,7 @@ export type StatementRowDisclosure = {
   expanded: boolean;
   /** Called on click; the caller flips `expanded` and shows / hides the children. */
   onToggle: () => void;
-  /** Accessible name of the button, e.g. "Expand Fixed assets". */
+  /** Accessible name of the button — keep it stable (e.g. "Children of Fixed assets"); `aria-expanded` carries the state. */
   label: string;
 };
 
@@ -252,7 +256,10 @@ export type StatementRowProps = {
    * indentation. Accepted so existing call sites keep compiling; drop it.
    */
   indent?: 0 | 1 | 2;
-  /** Group/section rows render this muted, non-figure label instead of cells. */
+  /**
+   * Group/section rows render this muted, non-figure label instead of cells.
+   * A section row takes no `tier`, `kind`, `disclosure` or `trailing`.
+   */
   section?: boolean;
   className?: string;
 };

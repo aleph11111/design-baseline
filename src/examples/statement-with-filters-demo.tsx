@@ -355,14 +355,15 @@ export function StatementWithFiltersDemo(): React.ReactElement {
                     ? {
                         expanded: !collapsed.has(o.row.key),
                         onToggle: () => toggle(o.row.key),
-                        label: `${collapsed.has(o.row.key) ? "Expand" : "Collapse"} ${o.row.label}`,
+                        // A stable name: aria-expanded carries the state.
+                        label: `Children of ${o.row.label}`,
                       }
                     : undefined
                 }
                 trailing={
                   o.row.adjustment ? (
                     <>
-                      <Badge variant="warning" className="px-1.5 py-0 text-[11px] leading-4">
+                      <Badge variant="warning">
                         Adj.
                       </Badge>
                       <a href="#" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">

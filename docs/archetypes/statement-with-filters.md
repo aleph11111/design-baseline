@@ -16,7 +16,8 @@ status: locked
 > subtree; a row can carry trailing markers (a badge, a dot, a link, an icon)
 > that stay visible while the label truncates; and a row's **kind** —
 > adjustment or KPI — is derived from its data role (the row kind rule).
-> Additive; rows stay one line at one height.
+> Rows stay one line at one height; on a touch device that height is now the
+> touch-target size (desktop unchanged).
 >
 > **v2.6 (2026-12-11) — one-line rows, hierarchy by tier (Layer 6).** Every
 > statement row is exactly one line at one fixed row height; the label

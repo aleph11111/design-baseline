@@ -207,7 +207,7 @@ describe("StatementRow — disclosure, trailing markers and row kinds", () => {
         <StatementRow
           tier="group"
           label="B. Current assets"
-          disclosure={{ expanded: open, onToggle: () => setOpen((v) => !v), label: "Collapse B. Current assets" }}
+          disclosure={{ expanded: open, onToggle: () => setOpen((v) => !v), label: "Children of B. Current assets" }}
           cells={["10"]}
         />
         {open ? (
@@ -226,7 +226,7 @@ describe("StatementRow — disclosure, trailing markers and row kinds", () => {
 
   it("toggles aria-expanded and the child rows through the disclosure button", () => {
     render(<Harness />);
-    const btn = screen.getByRole("button", { name: "Collapse B. Current assets" });
+    const btn = screen.getByRole("button", { name: "Children of B. Current assets" });
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     expect(screen.queryByText(LONG)).not.toBeNull();
     act(() => {
@@ -250,7 +250,7 @@ describe("StatementRow — disclosure, trailing markers and row kinds", () => {
     expect(tip.textContent).not.toContain("Rule");
     // Each interactive node exists exactly once in the DOM with the tooltip open.
     expect(screen.getAllByRole("link", { name: "Rule" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Collapse B. Current assets" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Children of B. Current assets" })).toHaveLength(1);
   });
 
   it("renders the trailing markers after the label, never truncating, on the one-line row", () => {
