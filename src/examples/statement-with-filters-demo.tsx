@@ -297,7 +297,9 @@ export function StatementWithFiltersDemo(): React.ReactElement {
         statement; the <strong>View</strong> menu only changes how it shows.
         Every row is one line: hierarchy is weight plus row tint, the label
         column stays pinned while the twelve months scroll, and hovering or
-        focusing a label shows its full name and account code.
+        focusing a label shows its full name and account code. In 2026,
+        November and December are forecast months: their columns are tinted
+        and marked with a dot in the header.
       </p>
 
       <StatementWithFiltersShell
@@ -338,7 +340,13 @@ export function StatementWithFiltersDemo(): React.ReactElement {
           </>
         }
       >
-        <StatementTable columns={["Position", ...MONTHS]}>
+        <StatementTable
+          columns={["Position", ...MONTHS]}
+          // 2026's November and December are forecast months — a different
+          // source than the booked base period — so their columns are highlighted.
+          highlightColumns={tuple.year === "2026" ? [11, 12] : undefined}
+          highlightLabel="Forecast month, not yet booked"
+        >
           {out.map((o) =>
             o.kind === "subtotal" ? (
               showSubtotals && !collapsed.has(o.key.replace(/-total$/, "")) ? <StatementTotalRow key={o.key} label={o.label} cells={cells(o.values)} /> : null

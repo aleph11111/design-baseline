@@ -24,6 +24,18 @@ export type StatementTableProps = {
    * (right-aligned, mono tabular figures).
    */
   columns: readonly string[];
+  /**
+   * Indices into `columns` of the highlighted period columns. Not a per-call-site
+   * choice: a column is highlighted exactly when its figures come from a
+   * different source than the report's base period — a fallback, forecast or
+   * budget month in a coalesced report (statement-with-filters.md Layer 6,
+   * highlighted-column rule). Its header cell and its cell in every row take
+   * one fixed tint, and the header carries a dot marker. Index 0 (the label
+   * column) and out-of-range indices are ignored.
+   */
+  highlightColumns?: readonly number[];
+  /** Accessible name of the header dot marker (the legend's wording). Default "Different source than base period". */
+  highlightLabel?: string;
   /** `<StatementRow>` / `<StatementTotalRow>` children. */
   children: React.ReactNode;
   className?: string;
@@ -47,21 +59,79 @@ export type StatementTableProps = {
  */
 export function StatementTable({
   columns,
+  highlightColumns,
+  highlightLabel = "Different source than base period",
   children,
   className,
 }: StatementTableProps): React.ReactElement {
   // `columns` is label-first: the numeric grid count is the rest.
   const grid = statementGridClass(columns.length - 1);
+  // Valid figure-column indices only, as cell indices (column index - 1).
+  const highlighted = React.useMemo(
+    () =>
+      new Set(
+        (highlightColumns ?? [])
+          .filter((c) => Number.isInteger(c) && c > 0 && c < columns.length)
+          .map((c) => c - 1),
+      ),
+    [highlightColumns, columns.length],
+  );
+  const header = highlighted.size
+    ? columns.map((col, i) =>
+        highlighted.has(i - 1) ? (
+          <>
+            {col}
+            <span
+              role="img"
+              aria-label={highlightLabel}
+              title={highlightLabel}
+              className="absolute bottom-1 right-1 size-1.5 rounded-full bg-status-info-fg"
+            />
+          </>
+        ) : (
+          col
+        ),
+      )
+    : columns;
   return (
     <TooltipProvider delayDuration={300}>
-      <FigureTable grid={grid} columns={columns} className={className}>
-        {children}
-      </FigureTable>
+      <HighlightContext.Provider value={highlighted}>
+        <FigureTable
+          grid={grid}
+          columns={header}
+          headerCellClassNames={
+            highlighted.size ? columns.map((_, i) => (highlighted.has(i - 1) ? HIGHLIGHT_HEADER : undefined)) : undefined
+          }
+          className={className}
+        >
+          {children}
+        </FigureTable>
+      </HighlightContext.Provider>
     </TooltipProvider>
   );
 }
 
 StatementTable.displayName = "StatementTable";
+
+/** Cell indices (column index - 1) of the highlighted period columns, shared by the header and every row. */
+const HighlightContext = React.createContext<ReadonlySet<number>>(new Set());
+
+/**
+ * The highlighted-column tint: opaque (mixed over the card) so it reads the
+ * same on every tier background, and widened leftwards over the column gap
+ * (never rightwards: the last column would overflow the grid and scroll).
+ */
+const HIGHLIGHT_TINT = "-ml-2 pl-2 bg-[color-mix(in_oklab,var(--color-status-info-bg)_70%,var(--color-card))]";
+const HIGHLIGHT_HEADER = cn(HIGHLIGHT_TINT, "relative -my-2 py-2");
+
+/** Per-cell classes for a row: the tint on highlighted cells (plus dark-row-safe text on the grand total). */
+function useHighlightCells(count: number, onDark = false): (string | undefined)[] | undefined {
+  const highlighted = React.useContext(HighlightContext);
+  if (!highlighted.size) return undefined;
+  return Array.from({ length: count }, (_, i) =>
+    highlighted.has(i) ? cn(HIGHLIGHT_TINT, onDark && "text-foreground") : undefined,
+  );
+}
 
 /** The house placeholder for a zero / empty figure (same glyph as `formatFigure(null)`). */
 const ZERO_DASH = "—";
@@ -281,6 +351,7 @@ export function StatementRow({
   section = false,
   className,
 }: StatementRowProps): React.ReactElement {
+  const highlightCells = useHighlightCells(cells.length);
   if (section) {
     // Section rows span the full grid width with the muted label rung; the
     // label stays pinned while the figures scroll.
@@ -307,6 +378,7 @@ export function StatementRow({
       labelClassName={cn("text-[13px]", t.label, k?.label)}
       cells={figureCells(cells)}
       emphasis={t.strong ? cells.map(() => "strong" as const) : undefined}
+      cellClassNames={highlightCells}
       className={cn(ONE_LINE, t.row, k?.row, className)}
     />
   );
@@ -347,6 +419,7 @@ export function StatementTotalRow({
   className,
 }: StatementTotalRowProps): React.ReactElement {
   const grand = tier === "grand-total";
+  const highlightCells = useHighlightCells(cells.length, grand);
   return (
     <FigureRow
       grid={statementGridClass(cells.length)}
@@ -355,6 +428,7 @@ export function StatementTotalRow({
       cells={figureCells(cells)}
       emphasis={cells.map(() => "strong" as const)}
       cellClassName={grand ? "text-background" : undefined}
+      cellClassNames={highlightCells}
       className={cn(
         ONE_LINE,
         "border-t border-border",

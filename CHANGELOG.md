@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.120.0
+
+- **Added (`statement-with-filters` 2.10, contract 2.8):** `StatementTable` `highlightColumns?: readonly number[]` (indices into `columns`) and `highlightLabel?: string`. A highlighted column's header cell and its cell in every `StatementRow` / `StatementTotalRow` (grand total included) take one fixed opaque tint (`--color-status-info-bg` over the card), and the header shows a dot marker named by `highlightLabel` (default "Different source than base period"). Rows read the set from the table, so no per-row prop. Index 0 and out-of-range indices are ignored. Keyed by the Layer 6 highlighted-column rule. Demo: 2026's November and December as forecast months.
+- **Consumer:** pass the non-base-period month indices as `highlightColumns` instead of tinting cells by `className`; use your legend's wording as `highlightLabel`.
+- **Breaking:** no — omitted, the markup is unchanged.
+
 ## v0.119.0
 
 - **Added (`statement-with-filters` 2.9, contract 2.7):** three optional `StatementRow` props.
