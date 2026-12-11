@@ -160,8 +160,8 @@ describe("FigureTable — shared figure-table signature", () => {
 
   it("emits only static statement grid templates", () => {
     // Every class is a fixed literal the Tailwind scanner sees — one template
-    // per column count (1–13), no runtime composition.
-    for (let n = 1; n <= 13; n++) {
+    // per column count (1–14), no runtime composition.
+    for (let n = 1; n <= 14; n++) {
       const template = statementTemplateClass(n);
       // label: floor min(11.25rem,40cqw), grows to about a quarter (or the
       // leftover once every figure track is at 8rem)
@@ -179,8 +179,24 @@ describe("FigureTable — shared figure-table signature", () => {
     expect(statementTemplateClass(3)).toContain("calc(100%_-_26.25rem)");
     expect(statementTemplateClass(3)).toContain("gap-x-3");
     // Past the table's realistic width there is no template to emit.
-    expect(() => statementTemplateClass(14)).toThrow(/no static grid template for 14 numeric columns/);
-    expect(() => statementGridClass(14)).toThrow(/no static grid template for 14 numeric columns/);
+    // a rolling thirteen months plus a total: 14 figure tracks
+    expect(statementTemplateClass(14)).toContain("calc(100%_-_119rem)");
+    expect(statementTemplateClass(14)).toContain("gap-x-2");
+    expect(statementTemplateClass(14)).toContain("_repeat(14,minmax(max-content,1fr))]");
+    expect(statementGridClass(14)).toContain("grid-cols-subgrid");
+    expect(() => statementTemplateClass(15)).toThrow(/no static grid template for 15 numeric columns/);
+    expect(() => statementGridClass(15)).toThrow(/no static grid template for 15 numeric columns/);
+  });
+
+  it("renders a fourteen-column statement (a rolling thirteen months plus a total)", () => {
+    const cols = ["Position", ...Array.from({ length: 13 }, (_, i) => `M${i + 1}`), "Total"];
+    const figs = Array.from({ length: 14 }, (_, i) => `${i + 1}`);
+    const { container } = render(
+      <StatementTable columns={cols}>
+        <StatementRow label="Leaf" cells={figs} />
+      </StatementTable>,
+    );
+    expect(container.querySelector('[data-slot="figure-table-header"]')!.children).toHaveLength(15);
   });
 
   it("promotes every totals-row cell (strong emphasis)", () => {

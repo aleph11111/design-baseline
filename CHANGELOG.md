@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.122.0
+
+- **Added (`statement-with-filters` 2.12, contract 2.10):** `StatementTable` takes up to 14 figure columns (a rolling 13 months plus a total). `statementTemplateClass(14)` / `statementGridClass(14)` return the 14-column template (`gap-x-2`, `repeat(14,minmax(max-content,1fr))`, label cap `calc(100% - 119rem)`); counts 1–13 emit byte-identical classes; 15 still throws. Demo: Year "Rolling 13 months" (December 2025 first) — with the Federation entity, 14 figure columns (`?variant=rolling`, swept by `check:viewports` with `figureOverflow`).
+- **Consumer:** none — a 14-column `StatementTable` that threw now renders.
+- **Breaking:** no.
+
 ## v0.121.0
 
 - **Fixed (`statement-with-filters` 2.11, contract 2.9):** a figure never paints over the neighbouring column. `StatementTable` now sets its column template once on the table (`statementTemplateClass(count)`, new export of `archetypes/shared`) and the header and every row are CSS subgrids of it, so each figure track is at least as wide as its widest figure (and the `3.75rem` floor). The label column takes about a quarter of the table while the figures fit, yields down to `min(11.25rem, max(7rem, 25%), 40cqw)` (truncating; never wider than the old label) when they need the room, and only then does the table scroll sideways. The static per-count `min-w` is gone: the scroll threshold is the figures' own width. `check:viewports` gains the `figureOverflow` invariant (any figure cell of any figure table wider than its track fails, at every device) and the `?variant=federation` demo: 13 columns of 7-digit figures with decimals and accounting negatives (Entity selector "Federation").
