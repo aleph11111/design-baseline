@@ -29,6 +29,7 @@ export {
   FigureTable,
   FigureRow,
   statementGridClass,
+  statementTemplateClass,
   type FigureTableProps,
   type FigureRowProps,
 } from "./FigureTable";

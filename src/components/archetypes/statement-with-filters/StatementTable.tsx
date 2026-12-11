@@ -15,6 +15,7 @@ import {
   FigureTable,
   FigureRow,
   statementGridClass,
+  statementTemplateClass,
 } from "../shared";
 
 export type StatementTableProps = {
@@ -98,6 +99,7 @@ export function StatementTable({
       <HighlightContext.Provider value={highlighted}>
         <FigureTable
           grid={grid}
+          template={statementTemplateClass(columns.length - 1)}
           columns={header}
           headerCellClassNames={
             highlighted.size ? columns.map((_, i) => (highlighted.has(i - 1) ? HIGHLIGHT_HEADER : undefined)) : undefined
@@ -358,7 +360,7 @@ export function StatementRow({
     return (
       <div
         className={cn(
-          "flex items-center bg-card",
+          "col-span-full flex items-center bg-card",
           ONE_LINE,
           "border-b border-border/40",
           COL_HEADER_CLASS,

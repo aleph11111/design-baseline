@@ -21,44 +21,58 @@ import { ScrollCue } from "./ScrollCue";
  */
 
 /**
- * The statement column grid as a static template per numeric column count
- * (1–13: up to twelve months plus a year column). Label column first, at
- * about a quarter of the table (`max(7rem,25%)`, capped at `40cqw` so a phone
- * still shows figures beside the pinned label; it grows into any leftover
- * width, so a short statement keeps a fluid label), then numeric columns
- * between `3.75rem` and `8rem`. Past six columns the gap steps down so twelve
- * months fit a laptop-width (1512px) table. `min-w` is the width where the quarter-wide
- * label and the numeric floors still fit; below it the enclosing `FigureTable`
- * scrolls horizontally instead of dropping a figure.
+ * The statement column template per numeric column count (1–13: up to twelve
+ * months plus a year column), set ONCE on the table; the header and every row
+ * are subgrids of it (`STMT_ROW`), so a numeric track is sized by the widest
+ * figure in its column across all rows.
  *
- * The label cell is pinned (`sticky left-0`) and takes the row's background
- * (`bg-inherit`), so every row must carry an OPAQUE background — the grid's
- * own `bg-card` is the default (the header row keeps it; a statement row
- * replaces it with its tier tint). Keyed by count so every class is a static
- * string the Tailwind scanner sees.
+ * - Numeric tracks: `minmax(max-content, 1fr)` — never narrower than their
+ *   widest figure (and the cell's `3.75rem` floor), sharing what is left.
+ * - Label track: grows first to about a quarter of the table
+ *   (`max(7rem,25%)`, capped at `40cqw` so a phone still shows figures), or
+ *   into the leftover once every numeric track is at `8rem`; when the figures
+ *   need the room it yields down to its floor `min(11.25rem,40cqw)`
+ *   (truncating). Only below that floor do the tracks overflow the table, and
+ *   the enclosing `FigureTable` scrolls horizontally — a figure never paints
+ *   over its neighbour.
+ *
+ * Past six columns the gap steps down so twelve months fit a laptop-width
+ * (1512px) table. Keyed by count so every class is a static string the
+ * Tailwind scanner sees.
  */
 const STMT_GRID: Record<number, string> = {
-  1: "grid min-w-[11.5rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  2: "grid min-w-[16rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  3: "grid min-w-[20.5rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  4: "grid min-w-[25rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  5: "grid min-w-[30rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  6: "grid min-w-[36rem] gap-x-3 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  7: "grid min-w-[39.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  8: "grid min-w-[45.5rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  9: "grid min-w-[51rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  10: "grid min-w-[56.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  11: "grid min-w-[62.5rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  12: "grid min-w-[68rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
-  13: "grid min-w-[73.75rem] gap-x-2 grid-cols-[minmax(min(max(7rem,25%),40cqw),1fr)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)_minmax(3.75rem,8rem)] bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit",
+  1: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_8.75rem)))_repeat(1,minmax(max-content,1fr))]",
+  2: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_17.5rem)))_repeat(2,minmax(max-content,1fr))]",
+  3: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_26.25rem)))_repeat(3,minmax(max-content,1fr))]",
+  4: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_35rem)))_repeat(4,minmax(max-content,1fr))]",
+  5: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_43.75rem)))_repeat(5,minmax(max-content,1fr))]",
+  6: "grid gap-x-3 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_52.5rem)))_repeat(6,minmax(max-content,1fr))]",
+  7: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_59.5rem)))_repeat(7,minmax(max-content,1fr))]",
+  8: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_68rem)))_repeat(8,minmax(max-content,1fr))]",
+  9: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_76.5rem)))_repeat(9,minmax(max-content,1fr))]",
+  10: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_85rem)))_repeat(10,minmax(max-content,1fr))]",
+  11: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_93.5rem)))_repeat(11,minmax(max-content,1fr))]",
+  12: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_102rem)))_repeat(12,minmax(max-content,1fr))]",
+  13: "grid gap-x-2 grid-cols-[minmax(min(11.25rem,40cqw),max(min(max(7rem,25%),40cqw),calc(100%_-_110.5rem)))_repeat(13,minmax(max-content,1fr))]",
 };
 
 /**
- * The grid-template class for a statement table with `count` numeric columns
- * (1–13). Static lookup — throws past the table's realistic column count
- * rather than emitting an un-scanner-visible runtime class.
+ * The statement row: a subgrid spanning the table's tracks. The label cell is
+ * pinned (`sticky left-0`) and takes the row's background (`bg-inherit`), so
+ * every row must carry an OPAQUE background — `bg-card` is the default (the
+ * header row keeps it; a statement row replaces it with its tier tint).
+ * Figure cells keep a `3.75rem` floor.
  */
-export function statementGridClass(count: number): string {
+const STMT_ROW =
+  "col-span-full grid grid-cols-subgrid bg-card [&>:first-child]:sticky [&>:first-child]:left-0 [&>:first-child]:z-10 [&>:first-child]:bg-inherit [&>:not(:first-child)]:min-w-[3.75rem]";
+
+/**
+ * The column template for a statement table with `count` numeric columns
+ * (1–13) — set on the table (`FigureTable`'s `template`). Static lookup —
+ * throws past the table's realistic column count rather than emitting an
+ * un-scanner-visible runtime class.
+ */
+export function statementTemplateClass(count: number): string {
   const grid = STMT_GRID[count];
   if (!grid) {
     throw new Error(
@@ -68,6 +82,16 @@ export function statementGridClass(count: number): string {
   return grid;
 }
 
+/**
+ * The row class for a statement table with `count` numeric columns (1–13): a
+ * subgrid of the table's `statementTemplateClass(count)`, so it only lays out
+ * inside a `FigureTable` given that `template`. Throws past 13 columns.
+ */
+export function statementGridClass(count: number): string {
+  statementTemplateClass(count);
+  return STMT_ROW;
+}
+
 export type FigureTableProps = {
   /**
    * The column grid template (static Tailwind class string) shared by the
@@ -75,6 +99,14 @@ export type FigureTableProps = {
    * Statement: `statementGridClass(count)` for its derived N-column form.
    */
   grid: string;
+  /**
+   * A column template set once on the whole table (static Tailwind class
+   * string); the header row and the body become subgrids of it, so each track
+   * is sized by its content across every row. `grid` is then the subgrid row
+   * class. The statement passes `statementTemplateClass(count)`; the report
+   * passes none (each row is its own grid).
+   */
+  template?: string;
   /**
    * Column header labels, label column first. The header row is rendered
    * automatically from this.
@@ -102,6 +134,7 @@ export type FigureTableProps = {
  */
 export function FigureTable({
   grid,
+  template,
   columns,
   headerAlign,
   headerCellClassNames,
@@ -114,16 +147,28 @@ export function FigureTable({
     if (a === "right" || (i > 0 && a !== "left")) return "text-right";
     return "";
   };
+  const header = (
+    <div data-slot="figure-table-header" className={cn(grid, "border-b border-border py-2", COL_HEADER_CLASS)}>
+      {columns.map((col, i) => (
+        <div key={i} className={cn(headerCellClass(i), headerCellClassNames?.[i])}>
+          {col}
+        </div>
+      ))}
+    </div>
+  );
   return (
     <ScrollCue className={className}>
-      <div data-slot="figure-table-header" className={cn(grid, "border-b border-border py-2", COL_HEADER_CLASS)}>
-        {columns.map((col, i) => (
-          <div key={i} className={cn(headerCellClass(i), headerCellClassNames?.[i])}>
-            {col}
-          </div>
-        ))}
-      </div>
-      <div className="divide-y divide-border/70">{children}</div>
+      {template ? (
+        <div className={template}>
+          {header}
+          <div className="col-span-full grid grid-cols-subgrid divide-y divide-border/70">{children}</div>
+        </div>
+      ) : (
+        <>
+          {header}
+          <div className="divide-y divide-border/70">{children}</div>
+        </>
+      )}
     </ScrollCue>
   );
 }

@@ -285,6 +285,25 @@ describe("page invariants", () => {
     expect(f).toEqual(expect.arrayContaining([expect.stringMatching(/^textClip:.*cut off by overflow/)]));
   });
 
+  it("figureOverflow: a figure wider than its track fails; the label column and figures that fit pass", async () => {
+    const table = (figureWidth: number) => {
+      document.body.innerHTML =
+        '<main><div data-slot="figure-table-header"><div>Position</div><div>Jan</div></div>' +
+        "<div><div><div>A very long label that truncates</div><div>(1.160.736,42)</div></div></div></main>";
+      const cells = [...document.querySelectorAll("main div div div, [data-slot=figure-table-header] > div")];
+      cells.forEach((c, i) => box(c, i * 100, 0, 68, 32));
+      const [label, figure] = [...document.querySelectorAll("main > div + div > div > div")];
+      Object.defineProperty(label!, "scrollWidth", { configurable: true, value: 400 });
+      Object.defineProperty(label!, "clientWidth", { configurable: true, value: 68 });
+      Object.defineProperty(figure!, "scrollWidth", { configurable: true, value: figureWidth });
+      Object.defineProperty(figure!, "clientWidth", { configurable: true, value: 68 });
+    };
+    table(86);
+    expect(await runCheck()).toEqual(expect.arrayContaining([expect.stringMatching(/^figureOverflow:.*86px in a 68px track/)]));
+    table(68);
+    expect((await runCheck()).filter((f) => f.startsWith("figureOverflow"))).toEqual([]);
+  });
+
   it("textClip: the clipping box is the offender when the text sits in a nested element — a <button class=overflow-hidden><span> wider than the button fails", async () => {
     const nested = (wide: boolean) => {
       // the button has NO direct text node; the label lives in the span — the

@@ -648,6 +648,21 @@ function measure({ mobile, touch, column, fullBleed, tap, vw }) {
   }
   for (const { c, w } of figureTables.slice(0, 5))
     problems.push(`figureTable: label column ${Math.round(w)}px, under ~6ch (${Math.round(ch6(c))}px)`);
+  // A figure never paints over its neighbour: every figure cell (header and
+  // body, label column skipped) of a figure table holds its text inside its
+  // own track — the track scrolls with the table, it never shrinks under its
+  // content. One offender per table, capped at five.
+  const overflowing = [];
+  for (const h of document.querySelectorAll('[data-slot="figure-table-header"]')) {
+    const rows = [h, ...(h.nextElementSibling?.children ?? [])];
+    for (const c of rows.flatMap((r) => [...r.children].slice(1))) {
+      if (c.textContent && visible(c) && c.scrollWidth > c.clientWidth + 1) {
+        overflowing.push(`${describe(c)} ${c.scrollWidth}px in a ${c.clientWidth}px track`);
+        break;
+      }
+    }
+  }
+  for (const o of overflowing.slice(0, 5)) problems.push(`figureOverflow: figure ${o} paints over its neighbour`);
   const narrowColumns = [];
   for (const t of document.querySelectorAll("table")) {
     if (!visible(t) || t.closest("[role=dialog]")) continue;
