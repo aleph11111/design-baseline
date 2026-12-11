@@ -46,8 +46,8 @@ export type PhoneDetailRow = {
 };
 
 /**
- * One card of the stack. The body is label/value `facts`, link `rows`, or
- * both (facts first). `collapsible` turns the header into a toggle.
+ * One card of the stack. The body is label/value `facts`, link `rows`, and/or
+ * free `content` (in that order). `collapsible` turns the header into a toggle.
  */
 export type PhoneDetailCard = {
   /** Stable key. */
@@ -57,10 +57,18 @@ export type PhoneDetailCard = {
   facts?: PhoneDetailFact[];
   /** Link-row body: each row navigates to its `href`. */
   rows?: PhoneDetailRow[];
+  /**
+   * Prose body: consumer-supplied content (short text with headings). Wraps
+   * inside the card. With `collapsible` and `defaultOpen: false` it is a
+   * disclosure for long-form text.
+   */
+  content?: React.ReactNode;
   /** The header toggles the body open and closed. */
   collapsible?: boolean;
   /** Initial state of a collapsible card; default open. Ignored when not `collapsible`. */
   defaultOpen?: boolean;
+  /** Called with the new state when the user toggles a collapsible card. */
+  onOpenChange?: (open: boolean) => void;
 };
 
 export type PhoneDetailStackShellProps = {
@@ -152,7 +160,10 @@ function DetailCard({
               variant="ghost"
               aria-expanded={open}
               aria-controls={bodyId}
-              onClick={() => setOpen((o) => !o)}
+              onClick={() => {
+                setOpen(!open);
+                card.onOpenChange?.(!open);
+              }}
               className="h-auto min-h-11 w-full justify-between gap-3 whitespace-normal p-0 text-left text-base font-semibold hover:bg-transparent"
             >
               <span className="min-w-0 break-words">{card.title}</span>
@@ -219,6 +230,9 @@ function DetailCard({
               );
             })}
           </ul>
+        )}
+        {card.content && (
+          <div className="mt-3 min-w-0 break-words text-sm">{card.content}</div>
         )}
       </div>
     </section>

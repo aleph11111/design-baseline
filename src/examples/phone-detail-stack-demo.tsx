@@ -5,7 +5,7 @@ import { PhoneDetailStackShell, type PhoneDetailCard } from "@/components/archet
  * phone-detail-stack demo. The default is the full record with the action
  * bar (the shape `check:viewports` checks strictly at phone). Every other
  * state is a hash variant of the phone route:
- * `#/phone/phone-detail-stack?state=no-action|plan|loading|empty|error`.
+ * `#/phone/phone-detail-stack?state=no-action|plan|prose|loading|empty|error`.
  */
 
 const CARDS: PhoneDetailCard[] = [
@@ -86,12 +86,37 @@ const PLAN_CARDS: PhoneDetailCard[] = [
   },
 ];
 
-type State = "record" | "no-action" | "plan" | "loading" | "empty" | "error";
+/** Prose step explanation (behandlungskompass step shape): hint, headed text, closed disclosure, cost card; no action. */
+const PROSE_CARDS: PhoneDetailCard[] = [
+  { id: "hint", title: "Good to know", content: <p>Bring your insurance card and arrive ten minutes early.</p> },
+  {
+    id: "what",
+    title: "What happens",
+    content: (
+      <>
+        <h3 className="font-semibold">Before</h3>
+        <p className="mb-2">You answer a short questionnaire about your symptoms and any medication you take.</p>
+        <h3 className="font-semibold">During</h3>
+        <p>The session takes about 45 minutes. Averyveryverylongunbrokenwordthatmustwrapinsidethecardwithoutwideningthepage.</p>
+      </>
+    ),
+  },
+  {
+    id: "more",
+    title: "Read the full explanation",
+    collapsible: true,
+    defaultOpen: false,
+    content: <p>Long-form text: the treatment builds on the diagnosis from phase 1, and each session adapts to how the previous one went. Your therapist explains every decision and you may pause at any time.</p>,
+  },
+  { id: "cost", title: "Cost", status: { label: "Covered", tone: "success" }, facts: [{ label: "Your share", value: "€ 0.00" }] },
+];
+
+type State = "record" | "no-action" | "plan" | "prose" | "loading" | "empty" | "error";
 
 function stateFromHash(): State {
   const m = window.location.hash.match(/[?&]state=([a-z-]+)/);
   const s = m?.[1];
-  return s === "no-action" || s === "plan" || s === "loading" || s === "empty" || s === "error" ? s : "record";
+  return s === "no-action" || s === "plan" || s === "prose" || s === "loading" || s === "empty" || s === "error" ? s : "record";
 }
 
 export function PhoneDetailStackDemo(): React.ReactElement {
@@ -99,15 +124,15 @@ export function PhoneDetailStackDemo(): React.ReactElement {
   const [pending, setPending] = React.useState(false);
   return (
     <PhoneDetailStackShell
-      title={state === "plan" ? "Treatment plan" : "Lot 1042"}
+      title={state === "prose" ? "Step 3 · First session" : state === "plan" ? "Treatment plan" : "Lot 1042"}
       back={{ onBack: () => window.history.back() }}
-      cards={state === "empty" ? [] : state === "plan" ? PLAN_CARDS : CARDS}
+      cards={state === "empty" ? [] : state === "prose" ? PROSE_CARDS : state === "plan" ? PLAN_CARDS : CARDS}
       isLoading={state === "loading"}
       error={state === "error" ? new Error("The lot could not be loaded. Check the connection.") : undefined}
       onRetry={() => {}}
       emptyMessage="This lot has no details yet."
       action={
-        state === "no-action" || state === "plan"
+        state === "no-action" || state === "plan" || state === "prose"
           ? undefined
           : {
               label: "Move to another box",

@@ -162,4 +162,34 @@ describe("PhoneDetailStackShell", () => {
     fireEvent.click(open!);
     expect(open!.getAttribute("aria-expanded")).toBe("false");
   });
+
+  it("renders prose content cards and a closed-by-default disclosure that reports open changes", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <PhoneDetailStackShell
+        title="Step"
+        cards={[
+          { id: "hint", title: "Good to know", content: <p>Short hint</p> },
+          {
+            id: "more",
+            title: "Read more",
+            collapsible: true,
+            defaultOpen: false,
+            onOpenChange,
+            content: <p>Long-form text</p>,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Short hint").parentElement!.className).toContain("break-words");
+    const toggle = screen.getByRole("button", { name: "Read more" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByText("Long-form text").closest("[hidden]")).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(screen.getByText("Long-form text").closest("[hidden]")).toBeNull();
+    fireEvent.click(toggle);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
 });
