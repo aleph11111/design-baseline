@@ -136,9 +136,11 @@ export type StatementRowProps = {
    * whole-row background, never indentation. Not a per-call-site choice: it is
    * derived from where the row sits in the computed statement
    * (statement-with-filters.md Layer 6, tier keying rule): `"group"` a
-   * top-level node with children, `"subgroup"` a nested node with children,
-   * `"leaf"` a node without children (default — every row of a flat
-   * statement). The grand total is `<StatementTotalRow tier="grand-total">`.
+   * top-level node of a tree statement (a statement in which any row has
+   * children) — with or without children of its own; `"subgroup"` a nested
+   * node with children; `"leaf"` every other row (default — every row of a
+   * flat statement, and a nested node without children). The grand total is
+   * `<StatementTotalRow tier="grand-total">`.
    */
   tier?: "group" | "subgroup" | "leaf";
   /**
@@ -183,7 +185,7 @@ export function StatementRow({
           className,
         )}
       >
-        <div className="sticky left-0">{label}</div>
+        <div className="sticky left-0 min-w-0 truncate">{label}</div>
       </div>
     );
   }

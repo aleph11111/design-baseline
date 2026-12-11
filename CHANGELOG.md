@@ -8,7 +8,7 @@ One entry per `package.json` version (`## v<version>`), newest first. Each recor
 - **Deprecated:** `StatementRow.indent` is accepted and ignored (no indentation is rendered).
 - **Tree statements flatten until `tier` is set:** without it every row renders as a leaf (no indentation any more), so set `tier` when you bump.
 - **Consumer:** set `tier` on each row from the tier keying rule (contract Layer 6), drop `indent`, pass `code` instead of printing codes in the label, and pass `null` for zero figures. Existing statements with up to six columns keep working, but every row now renders on one line at one height and the totals row uses an opaque tint.
-- **Breaking:** no (API-compatible; visual change to every statement).
+- **Breaking:** no at the type level (API-compatible), but a visual change to every statement — and a `null` figure cell, which used to render nothing, now renders the muted dash (pass `""` to keep a cell blank).
 
 ## v0.117.0
 
