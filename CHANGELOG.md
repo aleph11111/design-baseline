@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.114.0
+
+- **Added (`phone-detail-stack` v1.2, additive):** a `content` prop on a card (consumer-supplied prose, after facts and rows, wraps inside the card) and `onOpenChange(open)` on a collapsible card. A closed collapsible content card (`collapsible`, `defaultOpen: false`) is the disclosure for long-form text; the consumer observes its open event. Demo state `#/phone/phone-detail-stack?state=prose`. No new MANIFEST slug. Alternative considered: a new archetype — rejected, both pages stay in one phone-surface family (ADR-0019).
+- **Consumer:** none required; behandlungskompass `/portal/plan/[strecke]/[step]` can adopt the prose step shape.
+- **Breaking:** no.
+
 ## v0.113.0
 
 - **Tooling:** `bin/design-baseline-playwright.mjs` is now tracked as `100755`, so `npx design-baseline-playwright` works after a git-tag install without a manual `chmod`. New `scripts/bin-executable.test.mjs` asserts every `package.json` `bin` target is `100755`.
