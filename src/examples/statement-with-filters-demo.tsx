@@ -187,6 +187,8 @@ const ADJUSTED_DOT = <span role="img" aria-label="Includes adjusted figures" tit
 function computeStatement({ entity, side, year, structure }: Tuple): {
   out: Out;
   total: number[];
+  /** The bottom line includes adjusted figures (an adjustment entry sits somewhere in the tree). */
+  totalAdjusted: boolean;
   kpis: Array<{ label: string; values: number[] }>;
 } {
   const scale = (year === "2025" ? 0.93 : 1) * (entity === "federation" ? 34 : 1);
@@ -241,6 +243,7 @@ function computeStatement({ entity, side, year, structure }: Tuple): {
   return {
     out,
     total: nodes.reduce((acc, n) => add(acc, valuesOf(n)), ZERO),
+    totalAdjusted: nodes.some(hasAdjustment),
     // KPI rows: ratios computed from other rows, never summed from postings.
     kpis: [
       { label: "Equity ratio (equity as a share of total assets)", values: equity.map((v, i) => v / (assetsTotal[i] || 1)) },
@@ -287,7 +290,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
     });
   const hidden = (key: string) => [...collapsed].some((k) => key.startsWith(`${k}.`));
 
-  const { out, total, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
+  const { out, total, totalAdjusted, kpis } = React.useMemo(() => computeStatement(tuple), [tuple]);
   // Rolling thirteen months: December 2025 leads, taken from the 2025
   // statement row by row (same keys; totals and KPI rows by position).
   const rolling = tuple.year === "rolling";
@@ -442,7 +445,7 @@ export function StatementWithFiltersDemo(): React.ReactElement {
             tier="grand-total"
             label={tuple.side === "assets" ? "Total assets" : "Total equity and liabilities"}
             cells={cells("total", total)}
-            trailing={(tuple.side === "assets" ? ASSETS : LIABILITIES).some(hasAdjustment) ? ADJUSTED_DOT : undefined}
+            trailing={totalAdjusted ? ADJUSTED_DOT : undefined}
           />
           {showKpis &&
             kpis.map((k, i) => (
