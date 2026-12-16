@@ -30,7 +30,7 @@ export type BoardColumnProps = React.HTMLAttributes<HTMLDivElement> & {
  * objects, 6px apart; the lane starts a fresh surface — it resets
  * `RaisedSurfaceContext` to false, so its cards keep their chrome even when the
  * board is nested in another raised surface, ADR-0015 rule 2)
- * with a label-rung `h3` header (title + count + actions) over a vertical stack
+ * with a label-rung `h2` header (title + count + actions) over a vertical stack
  * of `<BoardCard>`s. Drag-agnostic: the outer
  * div forwards its ref and spreads `...rest`, so the consumer attaches its DnD
  * droppable (`ref`, `onDragOver`/`onDrop`, dnd-kit listeners) here.
@@ -56,7 +56,7 @@ export function BoardColumn({
       {...rest}
     >
       <div className="flex items-center gap-2 px-1 py-2">
-        <h3 className={OVERLINE_CLASS}>{title}</h3>
+        <h2 className={OVERLINE_CLASS}>{title}</h2>
         {count !== undefined && (
           <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
         )}
