@@ -29,7 +29,7 @@ The re-skinnable tokens â€” the `:root` / `.dark` HSL triplets plus `--radius` â
 | `primary`             | `222 70% 42%`             | `222 80% 68%`             | The one brand accent: primary action, active nav, progress/selection, focus ring |
 | `secondary`           | `210 40% 96.1%`           | `217.2 32.6% 17.5%`       | Secondary buttons / pills             |
 | `muted`               | `210 40% 96.1%`           | `217.2 32.6% 17.5%`       | Muted backgrounds, disabled rows      |
-| `muted-foreground`    | `215.4 16.3% 46.9%`       | `215 20.2% 65.1%`         | Secondary text, helper text           |
+| `muted-foreground`    | `215.4 16.3% 42%`         | `215 20.2% 65.1%`         | Secondary text, helper text           |
 | `accent`              | `210 40% 96.1%`           | `217.2 32.6% 17.5%`       | Hover states, subtle highlights       |
 | `destructive`         | `0 84.2% 60.2%`           | `0 62.8% 30.6%`           | Errors, danger buttons                |
 | `success`             | `142.4 71.8% 29.2%`       | `141.9 69.2% 58%`         | Positive status, confirmations        |
