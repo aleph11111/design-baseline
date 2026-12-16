@@ -39,3 +39,10 @@ gate:
 - [[sidebar-icon-rail-stays-32px-under-touch]]
 - [[tablet-touch-fails-44pt-tap-targets]]
 - [docs/STYLE.md](/docs/STYLE.md) — token table and overline label contract
+
+## Outcome (v0.123.1)
+
+- Token set to `215.4 16.3% 42%`: 4.93:1 on sidebar `#efeff0`, 5.18:1 on `--muted` (`#f1f5f9`), 5.67:1 on `--background` (computed from WCAG luminance).
+- `impeccable detect --json` on the rebuilt gallery, all 37 `#/a/<slug>` archetype routes: zero contrast findings.
+- All 87 pixel baselines regenerated (the colour shift sat under `maxDiffPixelRatio: 0.001`, so a plain `screenshots:update` left them untouched; the PNGs were deleted and regenerated). `npm run screenshots` 87 passed; `check:viewports` 275/275.
+- Not measured: the dark theme, and the gallery's `#/a/*` routes only (no non-archetype routes).
