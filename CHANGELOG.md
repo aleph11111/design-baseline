@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.124.0
+
+- **Fixed (`kanban-board` 3.9):** `BoardColumn` renders its title as an `h2` (was `h3`), so the board no longer skips a heading level under the page `h1` (WCAG 1.3.1). Visuals unchanged (same label-rung class).
+- **Consumer:** none; update any test that queries the column heading with `level: 3` to `level: 2`.
+- **Breaking:** no — markup level only.
+
 ## v0.123.0
 
 - **Added (`statement-with-filters` 2.13, contract 2.11):** `StatementTotalRow` takes the optional `trailing?: ReactNode` that `StatementRow` has: markers after the label that never truncate, sit outside the tooltip trigger, are not repeated in the tooltip, and take the row's label colour (the light text on the dark grand-total fill). Same `RowLabel` path as `StatementRow`, no second implementation. Demo: an amber "Includes adjusted figures" dot on the subtotal and the grand total that contain the year-end valuation adjustment.

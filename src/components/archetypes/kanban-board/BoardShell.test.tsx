@@ -21,7 +21,7 @@ describe("BoardShell — page frame (ADR-0008)", () => {
     expect(screen.getAllByText("Delivery board")).toHaveLength(1);
     expect(container.querySelector('[data-slot="surface-header"]')).toBeNull();
     expect(screen.getByRole("button", { name: "Add card" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("To do");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("To do");
   });
 });
 
@@ -45,7 +45,7 @@ describe("BoardShell — stack body (ADR-0015)", () => {
     expect(lanes.getAttribute("data-slot")).toBe("board-lanes");
     expect(lanes.className).toContain("overflow-x-auto");
     // The lane is a grouping region, not a card; the board card is raised.
-    const lane = screen.getByRole("heading", { level: 3 }).closest(".w-72") as HTMLElement;
+    const lane = screen.getByRole("heading", { level: 2 }).closest(".w-72") as HTMLElement;
     expect(lane.className).not.toMatch(/\bborder\b|bg-surface-raised/);
     const card = screen.getByText("Card");
     expect(card.className).toMatch(/\bborder\b/);
