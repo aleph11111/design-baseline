@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.124.1
+
+- **Fixed (tokens):** light-theme `--muted-foreground` darkened from `215.4 16.3% 46.9%` to `215.4 16.3% 42%` so secondary text meets WCAG AA (4.5:1): 4.93:1 on the sidebar, 5.18:1 on `--muted`, 5.67:1 on `--background` (was 4.14 / 4.34 / 4.75). Dark theme unchanged.
+- **Consumer:** none. Secondary text is slightly darker in the light theme; a project that overrides `--muted-foreground` itself keeps its own value.
+- **Breaking:** no.
+
 ## v0.124.0
 
 - **Fixed (`kanban-board` 3.9):** `BoardColumn` renders its title as an `h2` (was `h3`), so the board no longer skips a heading level under the page `h1` (WCAG 1.3.1). Visuals unchanged (same label-rung class).
