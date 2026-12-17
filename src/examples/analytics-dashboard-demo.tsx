@@ -119,7 +119,7 @@ function Bars({ data }: { data: { label: string; value: number }[] }) {
             className="w-full rounded-t bg-primary/80"
             style={{ height: `${(d.value / max) * 100}%` }}
           />
-          <span className="truncate text-[10px] text-muted-foreground">{d.label}</span>
+          <span className="truncate text-[11px] text-muted-foreground">{d.label}</span>
         </div>
       ))}
     </div>

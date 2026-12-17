@@ -374,29 +374,29 @@ export function DetailOverviewDemo(): React.ReactElement {
                 title="Line items"
                 actions={<Badge variant="secondary">{o.lineItems.length}</Badge>}
               >
-                <div className={cn("grid grid-cols-[1fr_2.5rem_5rem_5.5rem] gap-x-3 border-b border-border pb-2", COL_HEADER_CLASS)}>
+                <div className={cn("grid grid-cols-[1fr_2.5rem_5.5rem] sm:grid-cols-[1fr_2.5rem_5rem_5.5rem] gap-x-3 border-b border-border pb-2", COL_HEADER_CLASS)}>
                   <div>Item</div>
                   <div className="text-center">Qty</div>
-                  <div className="text-right">Unit</div>
+                  <div className="hidden text-right sm:block">Unit</div>
                   <div className="text-right">Total</div>
                 </div>
                 <div className="divide-y divide-border/70">
                   {o.lineItems.map((li) => (
                     <div
                       key={li.id}
-                      className="grid grid-cols-[1fr_2.5rem_5rem_5.5rem] items-center gap-x-3 py-2.5"
+                      className="grid grid-cols-[1fr_2.5rem_5.5rem] sm:grid-cols-[1fr_2.5rem_5rem_5.5rem] items-center gap-x-3 py-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         {/* Thumbnail — a product image stands here; the placeholder
                             is the catalogue code, ≥40px per the acceptance gate. */}
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-[8px] text-muted-foreground">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted text-[11px] text-muted-foreground">
                           {li.code}
                         </div>
                         <div className="min-w-0">
                           <div className="truncate text-[13px] font-medium text-foreground">
                             {li.name}
                           </div>
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="truncate text-[11px] text-muted-foreground sm:whitespace-normal">
                             {li.note}
                           </div>
                         </div>
@@ -404,7 +404,7 @@ export function DetailOverviewDemo(): React.ReactElement {
                       <div className="text-center text-[13px] tabular-nums text-muted-foreground">
                         {li.qty}
                       </div>
-                      <div className="text-right text-[13px] tabular-nums text-muted-foreground">
+                      <div className="hidden text-right text-[13px] tabular-nums text-muted-foreground sm:block">
                         {fmtEUR(li.unitPrice)}
                       </div>
                       <div className="text-right text-[13px] tabular-nums text-foreground">
@@ -493,7 +493,7 @@ export function DetailOverviewDemo(): React.ReactElement {
                       <span className="flex-1 truncate text-[11.5px] font-medium text-foreground">
                         {d.name}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {d.kind}
                       </span>
                     </a>
