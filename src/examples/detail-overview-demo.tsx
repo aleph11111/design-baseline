@@ -330,7 +330,7 @@ export function DetailOverviewDemo(): React.ReactElement {
                     <div className="text-[13px] font-medium text-foreground">
                       {o.customer.name}
                     </div>
-                    <div className="truncate text-[11px] text-muted-foreground">
+                    <div className="text-[11px] text-muted-foreground">
                       {o.customer.sub}
                     </div>
                   </div>
@@ -389,14 +389,14 @@ export function DetailOverviewDemo(): React.ReactElement {
                       <div className="flex min-w-0 items-center gap-3">
                         {/* Thumbnail — a product image stands here; the placeholder
                             is the catalogue code, ≥40px per the acceptance gate. */}
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-[11px] text-muted-foreground">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted text-[11px] text-muted-foreground">
                           {li.code}
                         </div>
                         <div className="min-w-0">
                           <div className="truncate text-[13px] font-medium text-foreground">
                             {li.name}
                           </div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          <div className="truncate text-[11px] text-muted-foreground sm:whitespace-normal">
                             {li.note}
                           </div>
                         </div>
