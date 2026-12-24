@@ -11,7 +11,8 @@
  *   ●━━━━●━━━━◉────○        dot + connector per stage
  *   done  done cur  pend
  *   - done    : filled `bg-primary` dot, `bg-primary` connector
- *   - current : `bg-primary` dot ring (hollow center), `border` connector ahead
+ *   - current : `marker` dot ring (hollow center; `--primary` until a project
+ *               sets `--marker`, ADR-0020), `border` connector ahead
  *   - pending : `bg-background` dot w/ `border-input`, `border` connector
  *   label: `text-sm font-medium` (pending → `text-muted-foreground`); a label
  *          with no break point wraps inside its column instead of painting
@@ -65,7 +66,7 @@ export function ProgressTracker({
                 className={cn(
                   "h-3 w-3 shrink-0 rounded-full border-2",
                   done && "border-primary bg-primary",
-                  current && "border-primary bg-primary/25",
+                  current && "border-marker bg-marker/25",
                   s.state === "pending" && "border-input bg-background",
                 )}
               />
