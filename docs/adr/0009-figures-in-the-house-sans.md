@@ -1,6 +1,6 @@
 # 0009 — Figures in the house sans: Inter, tabular, regular weight
 
-- **Status:** Accepted
+- **Status:** Accepted (§1 amended by [ADR 0020](0020-one-lead-per-page-character-per-app.md): optional display face)
 - **Date:** 2026-10-06
 - **Supersedes:** STYLE.md House style B's face and figure rule ("Plex Ledger", 2026-06-21): IBM Plex Sans + every figure in IBM Plex Mono.
 - **Extends:** [ADR 0007](0007-fleet-house-look-fixed-vs-brand-roles.md) — the house face is a donor-fixed role.

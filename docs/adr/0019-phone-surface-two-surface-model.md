@@ -1,6 +1,6 @@
 # 0019 — Two surfaces: a work surface and a phone surface
 
-- **Status:** Accepted
+- **Status:** Accepted (§2 and §4 amended by [ADR 0020](0020-one-lead-per-page-character-per-app.md): the phone surface from `md` up)
 - **Date:** 2026-12-10
 - **Closes:** backlog `phone-surface-phone-shell` (roadmap `phone-surface-archetype-family`)
 - **Amends:** `docs/RULES.md` hard rule 12 (one shell per page now names the surface it belongs to).
