@@ -11,9 +11,9 @@ Architecture Decision Records for design-baseline. One file per decision:
 | [0004](0004-appearance-locality-derived-vs-inherited.md) | Appearance locality: global or fixed in the component; per-call-site only when derived | Accepted |
 | [0005](0005-adoption-quality-scan-zero-dep-donor-script.md) | The adoptionQuality (Axis-C) scan ships as a zero-dep donor script, not a consumer-local scanner | Accepted |
 | [0006](0006-consumer-measured-use-client-leaves.md) | "use client" is consumer-measured per leaf, not barrel-only — with `verify-exports` invariant 7 | Accepted |
-| [0007](0007-fleet-house-look-fixed-vs-brand-roles.md) | The fleet house look: donor-fixed roles vs brand-overridable roles | Accepted (§3 superseded by 0015) |
-| [0008](0008-one-page-frame-slot-owned-placement.md) | One page frame, slot-owned placement — one title, one untitled frame, fixed slots | Accepted (§3 superseded by 0015) |
-| [0009](0009-figures-in-the-house-sans.md) | Figures in the house sans: Inter, tabular, regular weight; mono for code only | Accepted |
+| [0007](0007-fleet-house-look-fixed-vs-brand-roles.md) | The fleet house look: donor-fixed roles vs brand-overridable roles | Accepted (§3 superseded by 0015; §3–§4 amended by 0020) |
+| [0008](0008-one-page-frame-slot-owned-placement.md) | One page frame, slot-owned placement — one title, one untitled frame, fixed slots | Accepted (§3 superseded by 0015; §1 amended by 0020) |
+| [0009](0009-figures-in-the-house-sans.md) | Figures in the house sans: Inter, tabular, regular weight; mono for code only | Accepted (§1 amended by 0020) |
 | [0010](0010-detail-overlay-sizes-to-content.md) | The list-with-detail overlay sizes to its content; a detail that cannot fit gets its own route | Accepted |
 | [0011](0011-analytics-dashboard-edit-mode.md) | An editable dashboard tile layout is an edit mode of analytics-dashboard, not a new archetype | Accepted |
 | [0012](0012-structure-builder-page-archetype.md) | The report-structure builder is its own `kind: page` archetype (structure-builder, Sb) | Accepted |
@@ -23,4 +23,5 @@ Architecture Decision Records for design-baseline. One file per decision:
 | [0016](0016-quiet-sentence-case-type-hierarchy.md) | Retire the uppercase overline for a quiet sentence-case hierarchy (amends ADR 0007 §2) | Accepted |
 | [0017](0017-compact-density-step.md) | A compact density step for desktop surfaces (tables, stat tiles, key-value rows, header, sidebar); touch keeps 44pt | Accepted |
 | [0018](0018-matrix-grid-inspector-edge-overlay.md) | The matrix-grid inspector is the standard edge overlay over a backdrop, not a docked panel (amends ADR 0013 §2) | Accepted |
-| [0019](0019-phone-surface-two-surface-model.md) | Two surfaces: a work surface (`AppShell` + `PageFrame` + `kind: page`) and a phone surface (`PhoneShell` + `PhoneFrame` + `kind: phone-page`) | Accepted |
+| [0019](0019-phone-surface-two-surface-model.md) | Two surfaces: a work surface (`AppShell` + `PageFrame` + `kind: page`) and a phone surface (`PhoneShell` + `PhoneFrame` + `kind: phone-page`) | Accepted (§2, §4 amended by 0020) |
+| [0020](0020-one-lead-per-page-character-per-app.md) | One lead per page, one character per app: optional brand roles, a typed lead slot, progress as a path, the phone surface from `md` up | Accepted |
