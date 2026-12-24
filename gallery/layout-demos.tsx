@@ -4,6 +4,7 @@
  * way archetype demos do. Gallery-only — not part of the shipped baseline.
  */
 
+import { DetailOverviewLeadDemo, GroupedListLeadDemo } from "@/examples/lead-demo";
 import * as React from "react";
 import { Bell, Box, FileQuestion, Inbox, LogIn, Plus, Settings, ShieldX, User } from "lucide-react";
 import {
@@ -1307,6 +1308,15 @@ function FeedbackButtonDemo() {
   );
 }
 
+function PageLeadDemo() {
+  return (
+    <div className="space-y-16">
+      <GroupedListLeadDemo />
+      <DetailOverviewLeadDemo />
+    </div>
+  );
+}
+
 export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "button-sizes", displayName: "Button sizes", Demo: ButtonSizesDemo },
   { slug: "page-frame", displayName: "PageFrame", Demo: PageFrameDemo },
@@ -1333,6 +1343,7 @@ export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "app-header-phone", displayName: "AppHeader (phone width)", Demo: AppHeaderPhoneDemo },
   { slug: "control-density", displayName: "Control density (AppShell density)", Demo: ControlDensityDemo },
   { slug: "phone-frame", displayName: "PhoneShell / PhoneFrame (phone surface)", Demo: PhoneFrameLayoutDemo },
+  { slug: "page-lead", displayName: "Page lead (grouped-list · detail-overview)", Demo: PageLeadDemo },
 ];
 
 export function findLayoutPrim(slug: string | undefined): LayoutPrim | undefined {

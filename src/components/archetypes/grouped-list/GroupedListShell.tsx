@@ -3,6 +3,7 @@ import * as React from "react";
 import { ListStateView, resolveListState, type ListStateLabels } from "../shared";
 import { SectionCard } from "../../layout/SectionCard";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
+import type { PageLead } from "../../layout/LeadPanel";
 import type { ListWithDetailBodyProps } from "../list-with-detail";
 import { DetailOverlay, useDetailOverlay } from "../list-with-detail/DetailOverlay";
 
@@ -49,6 +50,12 @@ export type GroupedListShellProps = Pick<
   emptyMessage?: string;
   /** Overrides for the page-level state-plane copy (loading, error title, retry). */
   labels?: GroupedListShellLabels;
+  /**
+   * The page's one lead (ADR-0020 §2): the one thing that counts now, between
+   * the page header and the section cards. Never a collection of metrics.
+   * Not rendered under a parent page.
+   */
+  lead?: PageLead;
   /** `<GroupedListSection>` instances. */
   children?: React.ReactNode;
 };

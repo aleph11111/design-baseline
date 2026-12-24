@@ -15,6 +15,7 @@ import {
   type ListColumn,
 } from "@/components/archetypes/list-with-detail";
 import { KeyValueList, KeyValueRow } from "@/components/archetypes/detail-overview";
+import { GroupedListLeadDemo } from "./lead-demo";
 import { Badge } from "@/components/ui/badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
@@ -94,9 +95,12 @@ const TOOLBAR_MODES = ["full", "header-only"] as const;
 const VARIANTS = ["taxonomy", "work-queue"] as const;
 
 export function GroupedListDemo() {
+  // `?variant=lead` (a hash variant, like detail-overview's): the page with a lead.
+  const lead = typeof window !== "undefined" && window.location.hash.includes("variant=lead");
   // Variant switch: taxonomy groups (the default) or the work-queue variant
   // (groups keyed by workflow step).
   const [variant, setVariant] = useState<(typeof VARIANTS)[number]>("taxonomy");
+  if (lead) return <GroupedListLeadDemo />;
   return (
     <div className="space-y-5">
       <SegmentedControl

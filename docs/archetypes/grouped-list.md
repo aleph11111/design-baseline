@@ -2,7 +2,7 @@
 key: K
 slug: grouped-list
 kind: page
-version: 4.7
+version: 4.8
 promoted_from: hk-crm
 promoted_at: 2026-05-22
 source_spec_version: 1.6
@@ -10,6 +10,11 @@ status: locked
 ---
 
 # Archetype K — Grouped list
+
+> **v4.8 (2026-12-24) — page lead (ADR-0020).** The shell takes one optional
+> `lead`: the one thing that counts now, on a surface filled with the brand
+> accent, between the page header and the first section card (Layer 3).
+> Additive; a page without `lead` renders unchanged.
 
 > **v4.7 (2026-11-30) — page-level detail.** The shell takes one optional
 > `detail` for the page: one selected row shared by every section, one detail
@@ -80,6 +85,11 @@ K **inherits A's table contract**. Layers 6–10 (table, empty states, data, typ
 - **`subtitle`** / **`badges`** — compact metadata and read-only status next to the title.
 - **`actions`** — verbs on the whole page, most commonly the single Add action (primary). Independent of `toolbar`: omitting the toolbar never orphans the Add action.
 - **Back link (optional): back to the parent page** — only when the grouped-list route sits under a parent. `backHref` / `backLabel`, with `renderBackLink` injecting the router link. Never a bespoke leading control beside the title.
+- **Lead (optional): `lead`** — the **one thing that counts now** on this page (the next appointment, the order that waits longest), on a surface filled with the brand accent between the page header and the first section card. It holds a short `line`, a `title` (a name, a time or one number), free `content` and at most one `action`. The page title stays above it; the toolbar stays on the first card. With a lead `action`, the header's primary action renders as a secondary one, so the page keeps one filled button. Under a parent page there is no lead.
+
+**Forbidden:**
+- A lead that collects metrics, repeats the page title, or is always the same whatever the data says. If nothing counts more than the rest, omit it.
+- A second filled surface beside the lead, or a lead built by hand.
 
 ---
 
@@ -328,7 +338,8 @@ Use the work-queue variant when the rows are documents moving through a workflow
 ---
 
 ## Version log
-- **4.7** — Page-level detail: the shell takes `list-with-detail`'s detail props
+
+- **4.8 (2026-12-24)** — optional page `lead` between the header and the section cards (ADR-0020 §2). Additive.- **4.7** — Page-level detail: the shell takes `list-with-detail`'s detail props
   and renders one detail overlay for the selected row from whichever section
   holds it. Forbidden #5 narrows to a detail inside a section. Additive.
 - **4.6** — Work-queue variant: step-keyed groups with a toned count and one

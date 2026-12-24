@@ -89,7 +89,7 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length); // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -745,6 +745,39 @@ for (const { surface, url, device, want } of ROLE_PAGES) {
         return got === value ? [] : [`${role}: ${selector} ${prop} is ${got}, want ${value}`];
       }), want);
       report(label, { failures: bad, knownGaps: [] });
+    } catch (e) {
+      report(label, fail(e.message.split("\n")[0]));
+    } finally {
+      await ctx?.close();
+    }
+  }
+}
+
+// The page lead (ADR-0020 §2) on both archetypes that have it: one lead, one h1 (inside the lead on
+// detail-overview, above it on grouped-list), and never beside a second filled surface.
+for (const slug of ["grouped-list", "detail-overview"]) {
+  for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) => [`sweep ${d.viewport.width}`, d])]) {
+    const label = `${slug} lead @ ${name}`;
+    let ctx;
+    try {
+      let page;
+      ({ ctx, page } = await open(slug, device, "?variant=lead"));
+      const triad = name in devices;
+      const result = await checkPageInvariants(page, device, { knownGaps: KNOWN_GAPS, column: triad ? columnFor(slug, name) : undefined, fullBleed: false });
+      const bad = [...result.failures];
+      const { leads, h1s, h1Inside } = await page.evaluate(() => ({
+        leads: document.querySelectorAll('.db-content-column [data-slot="page-lead"]').length,
+        h1s: document.querySelectorAll(".db-content-column h1").length,
+        h1Inside: document.querySelectorAll('[data-slot="page-lead"] h1').length,
+      }));
+      const want = slug === "detail-overview" ? 1 : 0;
+      if (leads !== 1 || h1s !== 1 || h1Inside !== want) bad.push(`lead: ${leads} lead(s), ${h1s} h1, ${h1Inside} inside it; want 1, 1, ${want}`);
+      if (triad) {
+        const file = `${slug}-lead--${name}.jpg`;
+        await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });
+        shots.push({ slug: `${slug}-lead`, name, file, problems: [...bad, ...result.knownGaps] });
+      }
+      report(label, { failures: bad, knownGaps: result.knownGaps });
     } catch (e) {
       report(label, fail(e.message.split("\n")[0]));
     } finally {

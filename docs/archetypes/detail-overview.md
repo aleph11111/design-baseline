@@ -2,7 +2,7 @@
 key: C
 slug: detail-overview
 kind: page
-version: 4.6
+version: 4.7
 promoted_from: hk-crm
 promoted_at: 2026-05-23
 source_spec_version: 1.6
@@ -10,6 +10,11 @@ status: locked
 ---
 
 # Archetype C — Detail Overview
+
+> **v4.7 (2026-12-24) — page lead (ADR-0020).** With the optional `lead` the
+> record's header moves onto a surface filled with the brand accent, with a
+> line above the title and free content below it (Layer 3 "Lead"). Ships in
+> manifest 4.12. Additive; a page without `lead` renders unchanged.
 
 > **v4.6 (2026-11-19) — compact key-value rows (ADR-0017).** Off touch
 > density the key-value list is unruled, ~28px per row; under touch density
@@ -432,6 +437,18 @@ page's only title.
 - Back link (optional): only on an entity route with no breadcrumb or section
   nav of its own — `backHref` / `backLabel`, with `renderBackLink` injecting
   the router link. Never a bespoke leading control beside the title.
+
+**Lead (optional, `lead`).** One surface filled with the brand accent that
+holds the record's header plus the **one thing that counts now** about it,
+usually its progress.
+- It holds a short `line` above the title, the header's own `title` and
+  `badges`, and free `content` below. The page still has exactly one top-level
+  title, now inside the lead. The back link stays above it.
+- The primary action stays visible in the lead; every other action goes behind
+  `⋯`.
+- Under a parent page there is no lead: the nested heading renders as usual.
+- Never a collection of metrics (those are `stats`), never cards or tiles
+  inside it, never a second filled surface beside it.
 
 **Nested (derived, not chosen).** When a parent route layout already owns the
 page — it renders the entity title and any tab nav (a tabbed sub-route like

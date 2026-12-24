@@ -75,6 +75,16 @@ export function splitHeaderActions({ primary, secondary = [], menu = [] }: Heade
   };
 }
 
+/** Beside a lead with its own action the header has no filled button: its primary leads the secondaries (one primary per page). */
+export function demotePrimary({ primary, secondary = [], ...rest }: HeaderActions): HeaderActions {
+  return { ...rest, secondary: primary ? [primary, ...secondary] : secondary };
+}
+
+/** On a record's lead only the primary stays inline; the secondaries head the `⋯` menu (ADR-0020 §2). */
+export function collapseSecondary({ secondary = [], menu = [], ...rest }: HeaderActions): HeaderActions {
+  return { ...rest, menu: [...secondary, ...menu] };
+}
+
 const defaultRenderLink = (href: string, children: React.ReactNode) => (
   <a href={href}>{children}</a>
 );
