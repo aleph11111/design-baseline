@@ -23,14 +23,14 @@ ADR 0020 §2 gives a page one optional lead: a surface in `--primary` that holds
 
 ## What to do
 
-- [ ] Add `LeadPanel` to `src/components/layout/`: small line, title or headline number, free content, at most one action, radius `--radius-surface`, no colour or variant prop.
-- [ ] `GroupedListShell`: render `lead` between the page header and the section stack, outside the stack, so the toolbar band stays on the first card.
-- [ ] `DetailOverviewShell`: with `lead`, render the record's title, badges and actions inside the panel; the back link stays above it; the primary action stays inline and every other action goes to the `⋯` menu.
-- [ ] Render no lead when the shell is nested under a parent page.
-- [ ] Make focus rings and buttons visible on the filled surface.
-- [ ] State in both contracts what belongs in a lead (the one thing that counts now, never a collection of metrics) and update `docs/PLACEMENT.md`.
-- [ ] Add a demo state with a lead per archetype, checked at the four devices, with its own screenshot baselines.
-- [ ] Bump `package.json`, both contract versions and both MANIFEST entries.
+- [x] Add `LeadPanel` to `src/components/layout/`: small line, title or headline number, free content, at most one action, radius `--radius-surface`, no colour or variant prop.
+- [x] `GroupedListShell`: render `lead` between the page header and the section stack, outside the stack, so the toolbar band stays on the first card.
+- [x] `DetailOverviewShell`: with `lead`, render the record's title, badges and actions inside the panel; the back link stays above it; the primary action stays inline and every other action goes to the `⋯` menu.
+- [x] Render no lead when the shell is nested under a parent page.
+- [x] Make focus rings and buttons visible on the filled surface.
+- [x] State in both contracts what belongs in a lead (the one thing that counts now, never a collection of metrics) and update `docs/PLACEMENT.md`.
+- [x] Add a demo state with a lead per archetype, checked at the four devices, with its own screenshot baselines.
+- [x] Bump `package.json`, both contract versions and both MANIFEST entries.
 
 ## Acceptance
 
