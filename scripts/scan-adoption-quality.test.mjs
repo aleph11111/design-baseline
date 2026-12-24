@@ -523,6 +523,12 @@ describe("compileBrandSignals (ADR-0007)", () => {
     expect(at("/* --ring: retired */\n:root {\n  --ring-offset: 2px;\n  --sidebar-foreground: 0 0% 10%;\n}\n")).toBe(null);
   });
 
+  it("accepts the optional brand roles of ADR-0020", () => {
+    const roles = ["brand-canvas", "brand-chrome", "sidebar-muted-foreground", "sidebar-marker", "attention", "attention-foreground", "marker", "font-display", "radius-surface"];
+    const { test } = byId["brand-tokens-retired-role"];
+    for (const role of roles) expect(test(`:root {\n  --${role}: x;\n}\n`), role).toBe(null);
+  });
+
   it("flags a dark --primary off the light hue or desaturated, passes a same-hue chromatic one", () => {
     const { test } = byId["brand-tokens-dark-primary-off-hue"];
     const at = (src) => lineAt(src, test(src));

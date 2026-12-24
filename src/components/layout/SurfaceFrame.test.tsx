@@ -5,7 +5,7 @@ import { SurfaceFrame } from "./SurfaceFrame";
 // The canonical frame chrome — House style B: flat bounded card, no shadow
 // (the detail-overview `shadow-sm` it used to carry was copy drift, retired
 // with the extraction).
-const CHROME = ["overflow-clip", "rounded-lg", "bg-surface-raised"];
+const CHROME = ["overflow-clip", "rounded-surface", "bg-surface-raised"];
 
 afterEach(() => {
   cleanup();

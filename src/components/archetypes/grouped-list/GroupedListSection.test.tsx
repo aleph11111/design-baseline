@@ -40,7 +40,7 @@ describe("GroupedListSection inside the page frame", () => {
     expect(cards).toHaveLength(2);
     cards.forEach((c) => {
       expect(c.className).toMatch(/\bborder\b/);
-      expect(c.className).toContain("rounded-lg");
+      expect(c.className).toContain("rounded-surface");
     });
     expect(getByText("Group A")).toBeTruthy();
     expect(getByText("Group B")).toBeTruthy();

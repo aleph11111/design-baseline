@@ -56,7 +56,7 @@ export function StatTile({
   return (
     <div className={cn(compact ? "px-4 py-2" : "px-5 py-4", className)}>
       <div className={OVERLINE_CLASS}>{label}</div>
-      <div className={cn(compact ? "mt-1 text-2xl" : "mt-1.5 text-display-stat", "leading-none text-foreground tabular-nums")}>
+      <div className={cn(compact ? "mt-1 text-2xl" : "mt-1.5 text-display-stat", "font-display leading-none text-foreground tabular-nums")}>
         {value}
       </div>
       {hint && (

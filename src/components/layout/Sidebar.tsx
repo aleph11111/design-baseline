@@ -219,11 +219,11 @@ export function AppSidebar({
             >
               <SidebarGroup>
                 <SidebarGroupLabel asChild>
-                  <CollapsibleTrigger className={cn(OVERLINE_CLASS, "group/label flex w-full select-none items-center justify-between transition-colors hover:text-foreground")}>
+                  <CollapsibleTrigger className={cn(OVERLINE_CLASS, "group/label flex w-full select-none items-center justify-between text-sidebar-muted-foreground transition-colors hover:text-[hsl(var(--sidebar-muted-foreground,var(--foreground)))]")}>
                     <span
                       className={cn(
                         hasActiveChild &&
-                          "group-data-[state=closed]/collapsible:text-primary",
+                          "group-data-[state=closed]/collapsible:text-sidebar-primary",
                       )}
                     >
                       {group.label}

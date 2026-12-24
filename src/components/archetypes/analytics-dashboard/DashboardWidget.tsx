@@ -176,7 +176,7 @@ export function DashboardWidget({
         if (Number.isInteger(from) && from !== edit.index) edit.onMove(from, edit.index);
       }}
       className={cn(
-        "cursor-grab rounded-lg",
+        "cursor-grab rounded-surface",
         dropTarget && "ring-2 ring-ring/40",
         SPAN_MAP[span],
         className,

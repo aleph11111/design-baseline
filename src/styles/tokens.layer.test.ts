@@ -25,3 +25,44 @@ describe("tokens.layer.css chart palette", () => {
     expect(layer).not.toMatch(/var\(--chart-/);
   });
 });
+
+// ADR-0020 §1: a project that sets no optional role sees today's look, in both
+// themes. The layer reads each role with a fallback and never declares one.
+describe("tokens.layer.css optional brand roles", () => {
+  const MIX = (step: number) => `color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) ${step}%)`;
+
+  it("falls back to today's canvas in both themes", () => {
+    expect(block(":root")).toContain(`--db-surface-canvas: var(--brand-canvas, ${MIX(3)});`);
+    expect(block("\\.dark")).toContain(`--db-surface-canvas: var(--brand-canvas, ${MIX(4)});`);
+  });
+
+  it.each([
+    ["--color-surface-page", "var(--brand-canvas, hsl(var(--background)))"],
+    ["--color-sidebar", "var(--brand-chrome, var(--db-surface-sunken))"],
+    ["--color-sidebar-muted-foreground", "hsl(var(--sidebar-muted-foreground, var(--muted-foreground)))"],
+    ["--color-sidebar-primary", "hsl(var(--sidebar-marker, var(--primary)))"],
+    ["--color-sidebar-ring", "hsl(var(--sidebar-marker, var(--primary)))"],
+    ["--color-attention", "hsl(var(--attention, var(--primary) / 0.05))"],
+    ["--color-attention-border", "hsl(var(--attention, var(--primary) / 0.4))"],
+    ["--color-attention-foreground", "hsl(var(--attention-foreground, var(--card-foreground)))"],
+    ["--color-marker", "hsl(var(--marker, var(--primary)))"],
+    ["--radius-surface", "var(--radius)"],
+    ["--font-display", "var(--font-sans)"],
+  ])("%s falls back to today's value", (role, value) => {
+    expect(layer).toContain(`${role}: ${value};`);
+  });
+
+  it("never reads a role without a fallback and never declares one", () => {
+    const role = "--(?:brand-[a-z-]+|attention|attention-foreground|marker|sidebar-marker|sidebar-muted-foreground)";
+    expect(layer).not.toMatch(new RegExp(`var\\(${role}\\)`));
+    expect(layer).not.toMatch(new RegExp(`^\\s*${role}:`, "m"));
+  });
+
+  // `inline` would compile `rounded-surface` to `var(--radius)` and ignore the
+  // brand file's `--radius-surface`.
+  it("keeps the two theme-key roles out of the inline theme block", () => {
+    const inline = layer.match(/@theme inline static \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(inline).not.toBe("");
+    expect(inline).not.toMatch(/--radius-surface|--font-display/);
+  });
+});

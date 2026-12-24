@@ -21,6 +21,7 @@ The evidence (RULES.md rule 1) is one consumer, behandlungskompass: its practice
 |---|---|---|
 | `--brand-canvas` | page background, both surfaces | work surface: the 3% / 4% mix; phone surface and app header band: `--background` |
 | `--brand-chrome` | sidebar background | the sunken step |
+| `--sidebar-muted-foreground`, `--sidebar-marker` | group labels; focus ring and active group on the sidebar | `--muted-foreground`, `--primary` |
 | `--brand-header`, `--brand-header-foreground`, `--brand-header-radius` | the phone header surface | `--background`, `--foreground`, `0` |
 | `--attention`, `--attention-foreground` | "someone is needed here" | the accented phone card: `--primary` at 5%, border at 40%, `--card-foreground` |
 | `--marker` | the dot on the current step | `--primary` |
@@ -30,7 +31,7 @@ The evidence (RULES.md rule 1) is one consumer, behandlungskompass: its practice
 - `--brand-canvas`, `--brand-chrome` and `--brand-header` are complete CSS colours. Every other colour role stays an HSL triplet.
 - **Both themes or neither.** A colour role set only in `:root` also applies in `.dark`, so a project declares it in both blocks.
 - The layer reads these roles with `var(--role, fallback)` and never declares them in `:root` or `.dark`; those blocks hold `--db-*` only. `--db-*` stays reserved.
-- Sidebar text and active-item colours already have roles (`--sidebar-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`). No second set.
+- Sidebar text and active-item colours already have roles (`--sidebar-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`). Group labels, the focus ring and the active group followed the page's own ink, which vanishes on a dark chrome, so they get the two roles above.
 - **Cost:** sunken < canvas < raised no longer holds under every palette. A project that sets a surface role owns its contrast.
 
 ### 2. One lead per page

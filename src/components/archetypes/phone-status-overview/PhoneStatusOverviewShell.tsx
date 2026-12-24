@@ -127,7 +127,7 @@ function StatusCard({ card, renderLink }: { card: PhoneStatusCard; renderLink?: 
       data-accent={card.accent || undefined}
       aria-labelledby={card.title != null ? headingId : undefined}
       className={cn(
-        "rounded-lg border p-4 text-card-foreground",
+        "rounded-surface border p-4 text-card-foreground",
         card.accent ? "border-primary/40 bg-primary/5" : "border-border bg-card",
       )}
     >

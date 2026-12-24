@@ -98,7 +98,7 @@ export function PhoneFrame({ title, back, headerActions, actions, viewport = "sc
             <ChevronLeft className="h-5 w-5" />
           </Button>
         )}
-        <h1 className={cn("min-w-0 flex-1 truncate text-lg font-semibold tracking-tight", !back && "px-2")}>
+        <h1 className={cn("min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-tight", !back && "px-2")}>
           {title}
         </h1>
         {headerActions != null && (

@@ -49,7 +49,7 @@ describe("BoardShell — stack body (ADR-0015)", () => {
     expect(lane.className).not.toMatch(/\bborder\b|bg-surface-raised/);
     const card = screen.getByText("Card");
     expect(card.className).toMatch(/\bborder\b/);
-    expect(card.className).toContain("rounded-lg");
+    expect(card.className).toContain("rounded-surface");
     expect(card.className).toContain("bg-surface-raised");
   });
 

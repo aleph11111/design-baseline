@@ -55,7 +55,7 @@ export function StatTileRow({
       <div
         data-surface="raised"
         className={cn(
-          "h-full overflow-hidden rounded-lg text-card-foreground",
+          "h-full overflow-hidden rounded-surface text-card-foreground",
           chrome,
           "grid grid-cols-1 divide-y divide-border @4xl:divide-x @4xl:divide-y-0",
           XL_COLS_MAP[columns],

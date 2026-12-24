@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.125.0
+
+- **Added (tokens, ADR-0020 §1):** optional brand roles `--brand-canvas`, `--brand-chrome` (with `--sidebar-muted-foreground` and `--sidebar-marker` for the ink on it), `--attention` / `--attention-foreground`, `--marker`, `--font-display` and `--radius-surface`. The layer reads each with today's value as the fallback. New utilities: `bg-surface-page`, `*-attention`, `*-attention-border`, `*-attention-foreground`, `*-marker`, `font-display`, `rounded-surface`.
+- **Changed:** cards and framed surfaces use `rounded-surface` (was `rounded-lg`), the page title and the `StatTile` value carry `font-display`, and the `AppShell` header slot and `PhoneShell` use `bg-surface-page` (was `bg-background`). Same pixels while no role is set. Touches the primitives of `detail-overview` 4.11, `list-with-detail` 4.15, `analytics-dashboard` 4.10, `kanban-board` 3.10, `phone-status-overview` 1.2, `phone-detail-stack` 1.3, `phone-document-view` 1.3 and `phone-lookup-list` 1.1.
+- **Consumer:** none. To use a role, set it in `tokens.css` for both themes or neither (docs/STYLE.md "Optional brand roles"). A test that looks for `rounded-lg` on a baseline card must look for `rounded-surface`.
+- **Breaking:** no.
+
 ## v0.124.1
 
 - **Fixed (tokens):** light-theme `--muted-foreground` darkened from `215.4 16.3% 46.9%` to `215.4 16.3% 42%` so secondary text meets WCAG AA (4.5:1): 4.93:1 on the sidebar, 5.18:1 on `--muted`, 5.67:1 on `--background` (was 4.14 / 4.34 / 4.75). Dark theme unchanged.

@@ -215,7 +215,7 @@ describe("PageHeader", () => {
       HEADING_ROW_CLASSES.actions,
     );
     expect(heading.className).toBe(
-      "text-display-title font-semibold leading-tight tracking-tight text-foreground",
+      "text-display-title font-display font-semibold leading-tight tracking-tight text-foreground",
     );
   });
 

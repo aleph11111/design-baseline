@@ -108,6 +108,15 @@
 
   --color-rating: hsl(var(--rating));
 
+  /* Optional brand roles (ADR-0020 §1). The layer only reads them, always with
+     today's look as the fallback, and never declares them: a declaration here
+     would win over the brand file. `attention` is "someone is needed here";
+     `marker` is the current step on a path. */
+  --color-attention: hsl(var(--attention, var(--primary) / 0.05));
+  --color-attention-border: hsl(var(--attention, var(--primary) / 0.4));
+  --color-attention-foreground: hsl(var(--attention-foreground, var(--card-foreground)));
+  --color-marker: hsl(var(--marker, var(--primary)));
+
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
 
@@ -125,18 +134,24 @@
   --color-surface-sunken: var(--db-surface-sunken);
   --color-surface-canvas: var(--db-surface-canvas);
   --color-surface-raised: var(--db-surface-raised);
+  /* The page behind raised surfaces where that is `--background` until a
+     project sets a canvas: AppShell's header slot and the phone surface. */
+  --color-surface-page: var(--brand-canvas, hsl(var(--background)));
 
   --color-card: var(--db-surface-raised);
   --color-card-foreground: hsl(var(--card-foreground));
 
-  --color-sidebar: var(--db-surface-sunken);
+  --color-sidebar: var(--brand-chrome, var(--db-surface-sunken));
   --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-primary: hsl(var(--primary));
+  /* A project that fills `--brand-chrome` needs its own label and marker ink on
+     it (ADR-0020 §1); unset, both are the page's. */
+  --color-sidebar-muted-foreground: hsl(var(--sidebar-muted-foreground, var(--muted-foreground)));
+  --color-sidebar-primary: hsl(var(--sidebar-marker, var(--primary)));
   --color-sidebar-primary-foreground: hsl(var(--primary-foreground));
   --color-sidebar-accent: hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
   --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-ring: hsl(var(--primary));
+  --color-sidebar-ring: hsl(var(--sidebar-marker, var(--primary)));
 
   /* Chart palette (ADR-0007 §8) — fixed series order. `chart-1` is the brand
      accent; `chart-2..6` are donor hues (`--db-chart-*` below), so a brand-file
@@ -175,6 +190,15 @@
   }
 }
 
+/* Optional brand roles whose names are Tailwind theme keys (ADR-0020 §1). Not
+   `inline`: `rounded-surface` / `font-display` compile to these variables, so a
+   `--radius-surface` / `--font-display` in the brand file's `:root` overrides
+   them. Unset, both equal the house radius and the house sans. */
+@theme static {
+  --radius-surface: var(--radius);
+  --font-display: var(--font-sans);
+}
+
 /* Donor-fixed per-theme values (ADR-0007). The `--db-` prefix is reserved:
    a brand `tokens.css` declaring any `--db-*` is an adoption-quality hit.
    Unlayered on purpose — a layered brand override loses to these. The
@@ -189,7 +213,7 @@
   /* The document column (ADR-0015): no wide-desk steps. */
   --db-document-max: 896px;
   --db-surface-sunken: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 6%);
-  --db-surface-canvas: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 3%);
+  --db-surface-canvas: var(--brand-canvas, color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 3%));
   --db-surface-raised: hsl(var(--background));
   --db-chart-2: hsl(25 85% 28%);   /* rust */
   --db-chart-3: hsl(270 55% 64%);  /* violet */
@@ -213,7 +237,7 @@
 
 .dark {
   --db-surface-sunken: hsl(var(--background));
-  --db-surface-canvas: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 4%);
+  --db-surface-canvas: var(--brand-canvas, color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 4%));
   --db-surface-raised: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 9%);
   --db-chart-2: hsl(25 95% 34%);
   --db-chart-3: hsl(270 75% 55%);

@@ -88,6 +88,21 @@
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
+
+    /* ---- OPTIONAL BRAND ROLES (ADR-0020) — unset, the house look applies ----
+       Set each one in `:root` AND `.dark`, or in neither: a `:root` value alone
+       also reaches the dark theme. `--brand-*` take a complete CSS colour, the
+       others an HSL triplet like the tokens above. docs/STYLE.md "Optional
+       brand roles" says what each one paints.
+    --brand-canvas: #eaf3f4;
+    --brand-chrome: #0a3f4d;
+    --sidebar-muted-foreground: 190 38% 82%;
+    --sidebar-marker: 25 100% 81%;
+    --attention: 25 100% 81%;
+    --attention-foreground: 192 58% 15%;
+    --marker: 21 75% 52%;
+    --radius-surface: 20px;
+    --font-display: "Your Display Face", var(--font-sans); */
   }
 
   .dark {

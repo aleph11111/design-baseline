@@ -19,12 +19,12 @@ describe("BoardCard", () => {
     expect(ref.current).toBeInstanceOf(HTMLElement);
   });
 
-  it("is a raised card on the canvas: border, raised fill, rounded-lg", () => {
+  it("is a raised card on the canvas: border, raised fill, rounded-surface", () => {
     const { container } = render(<BoardCard>Card</BoardCard>);
     const cls = (container.firstChild as HTMLElement).className;
     expect(cls).toMatch(/\bborder\b/);
     expect(cls).toContain("bg-surface-raised");
-    expect(cls).toContain("rounded-lg");
+    expect(cls).toContain("rounded-surface");
   });
 
   it("spreads the consumer's DnD attributes onto the root", () => {
