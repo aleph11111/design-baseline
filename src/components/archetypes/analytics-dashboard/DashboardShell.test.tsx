@@ -51,7 +51,7 @@ describe("DashboardShell — one page frame (ADR-0008)", () => {
     expect(cards[1]!.textContent).toContain("Revenue");
     for (const widget of stack.querySelectorAll("section")) {
       expect(widget.className).toMatch(/(^|\s)border(\s|$)/);
-      expect(widget.className).toContain("rounded-lg");
+      expect(widget.className).toContain("rounded-surface");
     }
     expect(stack.querySelectorAll("section")).toHaveLength(2);
   });

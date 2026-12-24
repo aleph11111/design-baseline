@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-24
-status: ready
+status: done
 model: opus
 model_reason: "zero-pixel condition over every baseline, in both themes"
 value: high
@@ -22,13 +22,13 @@ ADR 0020 §1 lets a project set its page background, sidebar background, display
 
 ## What to do
 
-- [ ] Read `--brand-canvas`, `--brand-chrome`, `--attention`, `--attention-foreground` and `--marker` in `src/styles/tokens.layer.css` as `var(--role, <today's value>)`, for light and dark. Never declare them in the layer's `:root` / `.dark` blocks (`scripts/verify-exports.mjs` invariant 5).
-- [ ] Add `--font-display` (fallback `--font-sans`) and `--radius-surface` (fallback `--radius`), overridable from a project's `tokens.css`.
-- [ ] Apply the canvas role to `AppShell`'s header band and to `PhoneShell`, whose fallback stays `--background`.
-- [ ] Apply the display face to the page title and the headline number, and the surface radius to the raised surfaces and cards.
-- [ ] Document the roles in `src/styles/tokens.css` (commented) and `docs/STYLE.md`: complete CSS colours for `--brand-*`, HSL triplets otherwise, both themes or neither.
-- [ ] Pin in the scan's test that the new roles are not reported by `brand-tokens-retired-role`, while `--db-*` still is.
-- [ ] Bump `package.json` and the MANIFEST entries whose shipped primitives changed.
+- [x] Read `--brand-canvas`, `--brand-chrome`, `--attention`, `--attention-foreground` and `--marker` in `src/styles/tokens.layer.css` as `var(--role, <today's value>)`, for light and dark. Never declare them in the layer's `:root` / `.dark` blocks (`scripts/verify-exports.mjs` invariant 5).
+- [x] Add `--font-display` (fallback `--font-sans`) and `--radius-surface` (fallback `--radius`), overridable from a project's `tokens.css`.
+- [x] Apply the canvas role to `AppShell`'s header band and to `PhoneShell`, whose fallback stays `--background`.
+- [x] Apply the display face to the page title and the headline number, and the surface radius to the raised surfaces and cards.
+- [x] Document the roles in `src/styles/tokens.css` (commented) and `docs/STYLE.md`: complete CSS colours for `--brand-*`, HSL triplets otherwise, both themes or neither.
+- [x] Pin in the scan's test that the new roles are not reported by `brand-tokens-retired-role`, while `--db-*` still is.
+- [x] Bump `package.json` and the MANIFEST entries whose shipped primitives changed.
 
 ## Acceptance
 

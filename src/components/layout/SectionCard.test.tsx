@@ -22,7 +22,7 @@ describe("SectionCard — chrome=true (default)", () => {
     );
 
     const section = sectionOf(container);
-    expect(section.className).toContain("rounded-lg");
+    expect(section.className).toContain("rounded-surface");
     expect(section.className).toMatch(/\bborder\b/);
     expect(section.className).toContain("bg-surface-raised");
   });
@@ -113,7 +113,7 @@ describe("SectionCard — chrome=false", () => {
 
     const section = sectionOf(container);
     expect(section.className).toContain("py-4");
-    expect(section.className).not.toContain("rounded-lg");
+    expect(section.className).not.toContain("rounded-surface");
     expect(section.className).not.toContain("border");
     expect(section.className).not.toContain("bg-card");
   });

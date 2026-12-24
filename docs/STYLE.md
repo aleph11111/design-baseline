@@ -44,7 +44,7 @@ reads it) and the adoption-quality scan reports it (`brand-tokens-retired-role`)
 
 | Role | Follows | Notes |
 |------|---------|-------|
-| `ring`, `sidebar-primary`, `sidebar-ring` (+ `sidebar-primary-foreground`) | `--primary` (`--primary-foreground`) | The focus ring and the sidebar accent are the brand accent — a blue ring on a teal brand is impossible. |
+| `ring`, `sidebar-primary`, `sidebar-ring` (+ `sidebar-primary-foreground`) | `--primary` (`--primary-foreground`) | The focus ring and the sidebar accent are the brand accent — a blue ring on a teal brand is impossible. On a filled sidebar, `--sidebar-marker` replaces it ("Optional brand roles"). |
 | `surface-sunken` / `surface-canvas` / `surface-raised` (`--db-surface-*`) | `color-mix` of `--background` / `--foreground` | See "Surfaces" below. `sidebar` = sunken, `card` = raised: the brand `--card` / `--sidebar-background` no longer exist. |
 | `--db-content-max` | `1180px`; `1440px` / `1680px` on a wide desk | The page column (see "Spacing & rhythm"). |
 | `--db-document-max` | `896px`, no wide-desk steps | The document column: `AppShell`'s column when it holds a `DOCUMENT_COLUMN_CLASS` shell (`transaction-document`; ADR-0015). |
@@ -53,6 +53,24 @@ reads it) and the adoption-quality scan reports it (`brand-tokens-retired-role`)
 | `chart-2` … `chart-6` (`--db-chart-*`) | donor hues, per theme | The fixed series order — see "Chart palette" below. |
 
 `--db-` is donor-reserved: a brand `tokens.css` declaring any `--db-*` is a scan hit.
+
+**Optional brand roles — the project's character (ADR-0020).** The layer reads these
+with today's look as the fallback, so a project that sets none sees no change. Set a
+colour role in `:root` and `.dark`, or in neither: a `:root` value alone also reaches
+the dark theme.
+
+| Role | Value | Unset | Paints |
+|------|-------|-------|--------|
+| `--brand-canvas` | complete CSS colour | the canvas step; `--background` for the header slot and the phone surface | The page behind the cards (`surface-canvas`, `surface-page`) |
+| `--brand-chrome` | complete CSS colour | the sunken step | The sidebar surface. A dark chrome also needs `--sidebar-foreground`, `--sidebar-accent*`, `--sidebar-border` and the two roles below |
+| `--sidebar-muted-foreground` / `--sidebar-marker` | HSL triplets | `--muted-foreground` / `--primary` | On the sidebar: group labels / the focus ring and a closed group holding the active page |
+| `--attention` / `--attention-foreground` | HSL triplets | a `--primary` tint / `--card-foreground` | "Someone is needed here" (`attention`, `attention-border`, `attention-foreground`) |
+| `--marker` | HSL triplet | `--primary` | The current step on a path (`marker`) |
+| `--font-display` | font stack | `--font-sans` | The page title (both surfaces) and the headline number (`font-display`) |
+| `--radius-surface` | length | `--radius` | Cards and framed surfaces (`rounded-surface`); controls keep `--radius` |
+
+The adoption-quality scan accepts all of them. Contrast of the chosen colours is the
+project's own check: 4.5:1 for text, on the canvas and on the chrome.
 
 **Dark `--primary` follows the brand hue.** It stays brand-overridable (a dark
 theme needs its own lightness) but must keep the light `--primary`'s hue (±10°) and
@@ -125,7 +143,7 @@ call, not a palette fault. Re-run the check when a slot changes.
 
 ### Radius
 
-`--radius: 0.5rem` (8 px). `rounded-lg` = `--radius`, `rounded-md` = `--radius - 2px`, `rounded-sm` = `--radius - 4px`. Override `--radius` to re-skin (e.g. `0` for squared-corners, `0.25rem` for tight).
+`--radius: 0.5rem` (8 px). `rounded-lg` = `--radius`, `rounded-md` = `--radius - 2px`, `rounded-sm` = `--radius - 4px`. Override `--radius` to re-skin (e.g. `0` for squared-corners, `0.25rem` for tight). Cards and framed surfaces use `rounded-surface` = `--radius-surface`, which equals `--radius` until a project sets it.
 
 ### Spacing & rhythm
 
@@ -521,7 +539,7 @@ inline-cell control is no longer a carve-out — that's now the `CellSelect` mol
 
 This is the same discipline as the page frame (one inset owner) and headings (one
 `PageHeader`): consistency by construction. The bounded surface has one owner
-too — `<SurfaceFrame>` (`layout/SurfaceFrame`): the flat `rounded-lg bg-surface-raised`
+too — `<SurfaceFrame>` (`layout/SurfaceFrame`): the flat `rounded-surface bg-surface-raised`
 frame (House style B — no shadow, hairline border, ADR-0015) `PageFrame` mounts for every page; the four
 independent spellings the copy used to allow (`shadow-sm` in one shell,
 `overflow-x-auto` in another) are its named modes, not separate frames. A reviewer's test in the gallery: two
@@ -798,6 +816,7 @@ When applying the baseline to a new project with its own brand:
    - Do **not** declare `--ring`, `--sidebar-primary`, `--sidebar-ring`, `--chart-*`, `--card`, `--sidebar-background` or any `--db-*` — the layer fixes them (see "Fixed roles").
    - Bind a project's own faces (`--font-sans` / `--font-mono`) by uncommenting the FONT BINDING block near the bottom — leave it commented to inherit the house faces.
    - Override `--radius` if the brand wants squared or pill-shaped UI.
+   - Optionally set the brand roles (canvas, chrome, attention, marker, display face, surface radius) — see "Optional brand roles" above.
    - Leave `--success` / `--warning` alone unless the brand genuinely redefines
      them — they are semantic, not brand, and the donor defaults are already
      contrast-checked in both themes.
@@ -811,7 +830,7 @@ When applying the baseline to a new project with its own brand:
      in `.dark` for on-surface legibility but carries no `-foreground` pair;
      override the donor default only if the brand's rating marker genuinely
      needs a different hue.
-   - Tweak `--sidebar-foreground` / `--sidebar-accent*` / `--sidebar-border` if desired; the sidebar *surface* is the fixed sunken step.
+   - Tweak `--sidebar-foreground` / `--sidebar-accent*` / `--sidebar-border` if desired; the sidebar *surface* is the sunken step unless `--brand-chrome` is set.
 2. Set the brand font in the project entry (Next: `next/font/google`; Vite: `<link>` in `index.html`) — for screenshot-baseline projects instead self-host the pinned Inter v20 latin woff2 (`@font-face` / `next/font/local`), as in PACKAGE.md's Gate 3 setup; the runtime Google link intermittently serves a different Inter build that shifts baseline pixels (CI run 41873948155).
 3. Replace the `brand` and `appName` props on `<AppSidebar>` with real values.
 4. Wire up `renderLink` to the project's router.

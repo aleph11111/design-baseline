@@ -59,7 +59,7 @@ export function CardGridBody<Row>({
               aria-pressed={activate ? isSelected : undefined}
               onClick={activate}
               className={cn(
-                "rounded-lg border bg-card p-4 transition-colors",
+                "rounded-surface border bg-card p-4 transition-colors",
                 clickable && "cursor-pointer hover:bg-accent",
                 clickable && interactiveRowFocusRing,
                 isSelected && "ring-2 ring-ring",

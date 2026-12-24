@@ -59,7 +59,7 @@ describe("DetailOverviewShell — section-card stack (ADR-0015)", () => {
     for (const text of ["content-a", "content-b"]) {
       const card = sectionOf(container, text);
       expect(card.className).toMatch(/(^|\s)border(\s|$)/);
-      expect(card.className).toContain("rounded-lg");
+      expect(card.className).toContain("rounded-surface");
     }
   });
 
@@ -69,7 +69,7 @@ describe("DetailOverviewShell — section-card stack (ADR-0015)", () => {
     const band = container.querySelector('[data-slot="detail-summary"]') as HTMLElement;
     expect(band.parentElement).toBe(stack);
     expect(band.className).toMatch(/(^|\s)border(\s|$)/);
-    expect(band.className).toContain("rounded-lg");
+    expect(band.className).toContain("rounded-surface");
     for (const text of ["summary-a", "summary-b"]) {
       expect(sectionOf(container, text).className).not.toMatch(/(^|\s)border(\s|$)/);
     }
@@ -83,7 +83,7 @@ describe("DetailOverviewShell — section-card stack (ADR-0015)", () => {
     const { container } = render(<DetailOverviewShell {...sectioned} layout="rail" />);
     const rail = container.querySelector('[data-slot="detail-rail"]') as HTMLElement;
     expect(rail.className).toContain("@4xl:border");
-    expect(rail.className).toContain("@4xl:rounded-lg");
+    expect(rail.className).toContain("@4xl:rounded-surface");
     expect(rail.className).toContain("@4xl:bg-surface-raised");
     for (const text of ["summary-a", "summary-b", "refs"]) {
       const section = sectionOf(container, text);
@@ -93,7 +93,7 @@ describe("DetailOverviewShell — section-card stack (ADR-0015)", () => {
     // below @4xl the rail dissolves and each slot is its own card
     for (const slot of Array.from(rail.children) as HTMLElement[]) {
       expect(slot.className).toContain("@max-4xl:border");
-      expect(slot.className).toContain("@max-4xl:rounded-lg");
+      expect(slot.className).toContain("@max-4xl:rounded-surface");
     }
   });
 
@@ -110,7 +110,7 @@ describe("DetailOverviewShell — section-card stack (ADR-0015)", () => {
       </PageFrame>,
     );
     const rail = container.querySelector('[data-slot="detail-rail"]') as HTMLElement;
-    expect(rail.className).not.toContain("@4xl:rounded-lg");
+    expect(rail.className).not.toContain("@4xl:rounded-surface");
     expect(sectionOf(container, "content-a").className).not.toMatch(/(^|\s)border(\s|$)/);
   });
 

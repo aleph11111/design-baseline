@@ -194,7 +194,7 @@ function DetailOverviewBody({
     // slots is its own card below @4xl.
     const slotCard = flat
       ? "@max-4xl:bg-muted/20"
-      : "@max-4xl:overflow-clip @max-4xl:rounded-lg @max-4xl:border @max-4xl:bg-surface-raised";
+      : "@max-4xl:overflow-clip @max-4xl:rounded-surface @max-4xl:border @max-4xl:bg-surface-raised";
     const rail = (
       <UnifiedSurfaceContext.Provider value={true}>
         <RaisedSurfaceContext.Provider value={true}>
@@ -209,7 +209,7 @@ function DetailOverviewBody({
               "@4xl:top-[min(var(--db-sticky-top,0px),calc(100dvh_-_var(--db-rail-h,0px)))]",
               flat
                 ? "bg-muted/20 @4xl:border-r @4xl:border-border/60"
-                : "@4xl:overflow-clip @4xl:rounded-lg @4xl:border @4xl:bg-surface-raised",
+                : "@4xl:overflow-clip @4xl:rounded-surface @4xl:border @4xl:bg-surface-raised",
               railDividers,
             )}
           >
@@ -258,7 +258,7 @@ function DetailOverviewBody({
           data-slot="detail-summary"
           data-surface="raised"
           className={cn(
-            flat ? "bg-muted/20" : "overflow-clip rounded-lg border bg-surface-raised",
+            flat ? "bg-muted/20" : "overflow-clip rounded-surface border bg-surface-raised",
             railDividers,
           )}
         >

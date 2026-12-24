@@ -35,7 +35,7 @@ export type SurfaceFrameProps = {
 
 /**
  * SurfaceFrame — the canonical bounded surface `PageFrame` mounts (ADR-0008:
- * untitled — the page title lives in `PageHeader`, never on the frame): a flat `overflow-clip rounded-lg border bg-surface-raised` card (no
+ * untitled — the page title lives in `PageHeader`, never on the frame): a flat `overflow-clip rounded-surface border bg-surface-raised` card (no
  * shadow; a hairline border on the canvas, none when nested — ADR-0015) with the ruled `BandChrome` toolbar band as its one slot.
  *
  * This is the shell-level peer of `<SectionCard>` (the section-level bounded
@@ -76,7 +76,7 @@ export function SurfaceFrame({
         // relative: the frame is the containing block of absolute descendants
         // (sr-only labels), so its overflow clips them instead of them
         // widening the page.
-        "relative rounded-lg",
+        "relative rounded-surface",
         chrome,
         overflow === "auto" ? "overflow-x-auto" : "overflow-clip",
         className,

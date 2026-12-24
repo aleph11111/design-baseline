@@ -39,7 +39,7 @@ describe("SettingsSectionsShell — section-card stack (ADR-0008, ADR-0015)", ()
     expect(slot.children).toHaveLength(2);
     for (const card of Array.from(slot.children)) {
       expect(card.className).toMatch(/(^|\s)border(\s|$)/);
-      expect(card.className).toContain("rounded-lg");
+      expect(card.className).toContain("rounded-surface");
     }
     expect(container.innerHTML).not.toContain("divide-y");
 

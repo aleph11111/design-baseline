@@ -327,7 +327,7 @@ describe("MatrixGridShell horizontal scroll", () => {
       />,
     );
     const scroller = container.querySelector<HTMLElement>('[data-slot="matrix-scroll"]')!;
-    const frame = scroller.closest(".rounded-lg") as HTMLElement;
+    const frame = scroller.closest(".rounded-surface") as HTMLElement;
 
     expect(frame.className).not.toContain("overflow-x-auto");
     expect(scroller.className).toContain("overflow-x-auto");

@@ -129,7 +129,7 @@ export function PageHeader({
   return (
     <HeadingRow
       heading={
-        <h1 className={`${titleStep === "document" ? "text-2xl" : "text-display-title"} font-semibold leading-tight tracking-tight text-foreground`}>
+        <h1 className={`${titleStep === "document" ? "text-2xl" : "text-display-title"} font-display font-semibold leading-tight tracking-tight text-foreground`}>
           {unbreakableWords(title)}
         </h1>
       }

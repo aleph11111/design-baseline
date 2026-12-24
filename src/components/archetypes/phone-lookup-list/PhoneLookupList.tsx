@@ -74,7 +74,7 @@ function ResultCard({ row }: { row: PhoneLookupRow }) {
         type="button"
         variant="outline"
         onClick={row.onSelect}
-        className="h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-lg bg-card p-4 text-left font-normal text-card-foreground"
+        className="h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-surface bg-card p-4 text-left font-normal text-card-foreground"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{row.title}</span>

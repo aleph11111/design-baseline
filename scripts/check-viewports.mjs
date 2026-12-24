@@ -89,7 +89,7 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -699,6 +699,57 @@ for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) 
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await ctx?.close();
+  }
+}
+
+// Optional brand roles (ADR-0020 §1): with a brand stylesheet that sets every role, each one reaches the
+// surface it names. The colours are test values, not a palette.
+const ROLE_CSS = `:root, .dark {
+  --brand-canvas: rgb(1, 2, 3); --brand-chrome: rgb(4, 5, 6);
+  --sidebar-muted-foreground: 0 100% 50%; --sidebar-marker: 120 100% 25%;
+  --attention: 0 100% 25%; --attention-foreground: 240 100% 50%; --marker: 300 100% 25%;
+  --font-display: Georgia; --radius-surface: 17px;
+}`;
+const ROLE_PAGES = [
+  { surface: "work surface", url: "/#/a/detail-overview", device: devices.laptop14, want: {
+    canvas: ["main", "backgroundColor", "rgb(1, 2, 3)"],
+    headerSlot: ["div.sticky:has(> header)", "backgroundColor", "rgb(1, 2, 3)"],
+    chrome: ['[data-sidebar="sidebar"]', "backgroundColor", "rgb(4, 5, 6)"],
+    groupLabel: ['[data-sidebar="group-label"]', "color", "rgb(255, 0, 0)"],
+    title: [".db-content-column h1", "fontFamily", "Georgia"],
+    card: ['[data-slot="detail-main"] section', "borderTopLeftRadius", "17px"],
+    marker: ['li[aria-current="step"] span', "borderTopColor", "rgb(128, 0, 128)"],
+  } },
+  { surface: "phone surface", url: "/#/phone/phone-status-overview", device: devices.phone, want: {
+    canvas: ['[data-slot="phone-shell"]', "backgroundColor", "rgb(1, 2, 3)"],
+    title: ['[data-slot="phone-frame-header"] h1', "fontFamily", "Georgia"],
+    card: ['[data-slot="phone-status-card"]', "borderTopLeftRadius", "17px"],
+    attention: ['[data-accent="true"]', "backgroundColor", "rgb(128, 0, 0)"],
+    attentionInk: ['[data-accent="true"]', "color", "rgb(0, 0, 255)"],
+  } },
+];
+for (const { surface, url, device, want } of ROLE_PAGES) {
+  for (const theme of ["light", "dark"]) {
+    const label = `brand roles reach the ${surface} (${theme})`;
+    let ctx;
+    try {
+      ctx = await browser.newContext({ ...device, reducedMotion: "reduce" });
+      await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      const page = await ctx.newPage();
+      await page.goto(gallery.url + url);
+      for (const [selector] of Object.values(want)) await page.waitForSelector(selector, { state: "attached", timeout: 10000 });
+      await page.addStyleTag({ content: ROLE_CSS });
+      await page.waitForTimeout(400); // colour transitions
+      const bad = await page.evaluate((w) => Object.entries(w).flatMap(([role, [selector, prop, value]]) => {
+        const got = getComputedStyle(document.querySelector(selector))[prop];
+        return got === value ? [] : [`${role}: ${selector} ${prop} is ${got}, want ${value}`];
+      }), want);
+      report(label, { failures: bad, knownGaps: [] });
+    } catch (e) {
+      report(label, fail(e.message.split("\n")[0]));
+    } finally {
+      await ctx?.close();
+    }
   }
 }
 

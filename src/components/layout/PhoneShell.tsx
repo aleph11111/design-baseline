@@ -28,7 +28,7 @@ export function PhoneShell({ nav, children }: PhoneShellProps) {
         data-slot="phone-shell"
         className={cn(
           "[--phone-nav-h:calc(3.5rem+env(safe-area-inset-bottom))]",
-          "flex min-h-dvh flex-col bg-background",
+          "flex min-h-dvh flex-col bg-surface-page",
           "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[var(--phone-nav-h)] pl-[env(safe-area-inset-left)]",
         )}
       >

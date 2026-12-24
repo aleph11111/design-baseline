@@ -146,7 +146,7 @@ describe("analytics-dashboard edit mode (ADR-0011)", () => {
     expect(container.innerHTML).not.toMatch(/-mr-px|-mb-px|border-r/);
     for (const section of container.querySelectorAll("section")) {
       expect(section.className).toMatch(/(^|\s)border(\s|$)/);
-      expect(section.className).toContain("rounded-lg");
+      expect(section.className).toContain("rounded-surface");
     }
     const wrapper = container.querySelector('[data-slot="dashboard-widget-edit"]') as HTMLElement;
     const dataTransfer = { types: ["application/x-dashboard-widget"], getData: () => "1", setData: vi.fn() };
@@ -158,6 +158,6 @@ describe("analytics-dashboard edit mode (ADR-0011)", () => {
     const { container } = render(<DashboardAssignmentList title="Shops" onToggle={vi.fn()} targets={[]} />);
     const section = container.querySelector("section")!;
     expect(section.className).toMatch(/(^|\s)border(\s|$)/);
-    expect(section.className).toContain("rounded-lg");
+    expect(section.className).toContain("rounded-surface");
   });
 });

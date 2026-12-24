@@ -156,7 +156,7 @@ function DetailCard({
     <section
       data-slot="phone-detail-card"
       aria-labelledby={headingId}
-      className="rounded-lg border border-border bg-card p-4 text-card-foreground"
+      className="rounded-surface border border-border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-start justify-between gap-3">
         <h2

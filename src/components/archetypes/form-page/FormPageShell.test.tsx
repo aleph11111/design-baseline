@@ -41,7 +41,7 @@ describe("FormPageShell — one page frame (ADR-0008)", () => {
     expect(cards).toHaveLength(2);
     for (const c of cards) {
       expect(c.className).toMatch(/(^|\s)border(\s|$)/);
-      expect(c.className).toContain("rounded-lg");
+      expect(c.className).toContain("rounded-surface");
     }
     // the shell owns the gap: the form is `display: contents` in a gapped column
     const column = stack.firstElementChild as HTMLElement;

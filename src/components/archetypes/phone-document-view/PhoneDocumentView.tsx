@@ -282,7 +282,7 @@ export function PhoneDocumentView({
       {phase !== "content" ? (
         <ListStateView phase={phase} error={error} onRetry={onRetry} labels={labels} emptyMessage={emptyMessage} />
       ) : (
-        <ul data-slot="phone-document-list" className="divide-y rounded-lg border bg-card">
+        <ul data-slot="phone-document-list" className="divide-y rounded-surface border bg-card">
           {documents.map((d) => {
             const row = (
               <>

@@ -63,7 +63,7 @@ export function AppShell({
               without it a wide table pushes <main> past the viewport and the
               whole page scrolls instead of the table's own overflow box. */}
           <div className="min-w-0 flex-1 flex flex-col">
-            <div ref={headerRef} className="sticky top-0 z-20 bg-background">
+            <div ref={headerRef} className="sticky top-0 z-20 bg-surface-page">
               {header}
             </div>
             {/* `<main>` is the CANONICAL owner of the page inset (p-4 md:p-12

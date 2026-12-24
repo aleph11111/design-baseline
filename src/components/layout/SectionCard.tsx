@@ -46,7 +46,7 @@ export type SectionCardProps = {
   tone?: "default" | "muted";
   /**
    * Card chrome.
-   * - `true` (default): the bounded card — `rounded-lg border` + tone surface.
+   * - `true` (default): the bounded card — `rounded-surface border` + tone surface.
    * - `false`: chromeless — drop the border/rounding/background/shadow and keep
    *   only the title + body padding. Used when the section renders
    *   inside an already-bounded surface that owns separation via hairline
@@ -140,7 +140,7 @@ export function SectionCard({
       {...rest}
       className={cn(
         // relative: contain absolute descendants (sr-only) so the clip holds.
-        "relative overflow-hidden rounded-lg",
+        "relative overflow-hidden rounded-surface",
         !nested && "border",
         !nested && (tone === "muted" ? "bg-muted/40" : "bg-surface-raised text-card-foreground"),
         className,

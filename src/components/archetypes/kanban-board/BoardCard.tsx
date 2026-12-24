@@ -23,7 +23,7 @@ export function BoardCard({ className, children, ref, ...rest }: BoardCardProps)
     <div
       ref={ref}
       className={cn(
-        "rounded-lg p-3 text-[13px] text-card-foreground",
+        "rounded-surface p-3 text-[13px] text-card-foreground",
         chrome,
         rest.onClick && "cursor-pointer",
         rest.draggable && "cursor-grab active:cursor-grabbing",
