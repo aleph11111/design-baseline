@@ -2,6 +2,7 @@
 area: story-coverage
 opened: '2026-11-12'
 status: blocked
+depends_on: [code-health-demo-and-gallery-cleanup]
 gate:
   score: 5
   passed:
@@ -39,3 +40,4 @@ No `docs/stories/` entry lists them. Whether they are wanted is the operator's c
 ## Related
 
 - [src/examples/DemoViteApp.tsx](/src/examples/DemoViteApp.tsx)
+- [[code-health-demo-and-gallery-cleanup]] — must ship first: the route it covers is deleted by that card
