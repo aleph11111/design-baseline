@@ -57,6 +57,26 @@ describe("PhoneStatusOverviewShell", () => {
     expect(chart!.querySelectorAll("button")).toHaveLength(0);
   });
 
+  it("draws real steps as a path under the title, with the line's actions above it", () => {
+    const signOut = vi.fn();
+    const { container } = render(
+      <PhoneStatusOverviewShell
+        title="Hello Annika"
+        line={{ name: "Birch Lane", actions: [{ label: "Sign out", onClick: signOut }] }}
+        progress={{ steps: [{ state: "done" }, { state: "current" }, { state: "open" }], label: "1 of 3 steps", hint: "Next: the crown" }}
+        cards={cards}
+      />,
+    );
+    const slots = [...container.querySelector('[data-slot="phone-frame"]')!.children].map((c) => c.getAttribute("data-slot"));
+    expect(slots).toEqual(["phone-frame-line", "phone-frame-header", "phone-frame-band", "phone-frame-body"]);
+    const band = container.querySelector('[data-slot="phone-frame-band"]')!;
+    expect(band.contains(screen.getByRole("progressbar", { name: "1 of 3 steps" }))).toBe(true);
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+    expect(band.textContent).toContain("Next: the crown");
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(signOut).toHaveBeenCalledOnce();
+  });
+
   it("renders header actions inside the sticky PhoneFrame header", () => {
     const { container } = render(
       <PhoneStatusOverviewShell title="T" cards={cards} headerActions={<button aria-label="Sign out" />} />,

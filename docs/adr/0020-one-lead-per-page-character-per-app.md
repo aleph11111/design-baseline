@@ -28,7 +28,7 @@ The evidence (RULES.md rule 1) is one consumer, behandlungskompass: its practice
 | `--font-display` | page title, lead title, headline number | `--font-sans` |
 | `--radius-surface` | cards, frames and the lead | `--radius` |
 
-- `--brand-canvas`, `--brand-chrome` and `--brand-header` are complete CSS colours. Every other colour role stays an HSL triplet.
+- `--brand-canvas` and `--brand-chrome` are complete CSS colours. Every other colour role is an HSL triplet, `--brand-header` included: buttons, the focus ring and the progress path inside the header derive their steps from it.
 - **Both themes or neither.** A colour role set only in `:root` also applies in `.dark`, so a project declares it in both blocks.
 - The layer reads these roles with `var(--role, fallback)` and never declares them in `:root` or `.dark`; those blocks hold `--db-*` only. `--db-*` stays reserved.
 - Sidebar text and active-item colours already have roles (`--sidebar-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`). Group labels, the focus ring and the active group followed the page's own ink, which vanishes on a dark chrome, so they get the two roles above.

@@ -125,6 +125,7 @@ export function PhoneDetailStackDemo(): React.ReactElement {
   return (
     <PhoneDetailStackShell
       title={state === "prose" ? "Step 3 · First session" : state === "plan" ? "Treatment plan" : "Lot 1042"}
+      line={window.location.hash.includes("state=line") ? { name: "Harbour Street Workshop", actions: [{ label: "Sign out", onClick: () => {} }] } : undefined}
       back={{ onBack: () => window.history.back() }}
       cards={state === "empty" ? [] : state === "prose" ? PROSE_CARDS : state === "plan" ? PLAN_CARDS : CARDS}
       isLoading={state === "loading"}

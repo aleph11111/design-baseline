@@ -10,15 +10,17 @@ import { Button } from "@/components/ui/button";
  * arch) and a closing info card, so the stack scrolls under the pinned header
  * actions (switch person, sign out). Every documented state loads from the
  * hash: `#/phone/phone-status-overview` (content), `?state=loading`,
- * `?state=empty`, `?state=error`, `?state=links` (an `href` action as a link). Actions only report the tap; the consumer routes.
+ * `?state=empty`, `?state=error`, `?state=links` (an `href` action as a link), `?state=steps` (the line above the title and the real steps as a path). Actions only report the tap; the consumer routes.
  */
 
-type DemoState = "content" | "loading" | "empty" | "error" | "links";
+type DemoState = "content" | "steps" | "loading" | "empty" | "error" | "links";
 
 function stateFromHash(): DemoState {
   const h = window.location.hash;
-  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : h.includes("state=links") ? "links" : "content";
+  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : h.includes("state=links") ? "links" : h.includes("state=steps") ? "steps" : "content";
 }
+
+const STEPS = Array.from({ length: 10 }, (_, i) => ({ state: i < 4 ? "done" : i === 4 ? "current" : "open" }) as const);
 
 const UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
 const TREATED = new Set([16, 26]);
@@ -94,8 +96,20 @@ export function PhoneStatusOverviewDemo(): React.ReactElement {
   return (
     <>
       <PhoneStatusOverviewShell
-        title="My treatment"
+        title={state === "steps" ? "Hello Annika" : "My treatment"}
+        line={
+          state === "steps"
+            ? {
+                name: "Birch Lane Dental Practice",
+                actions: [
+                  { label: "Switch person", onClick: tap("switch") },
+                  { label: "Sign out", onClick: tap("sign-out") },
+                ],
+              }
+            : undefined
+        }
         headerActions={
+          state === "steps" ? undefined :
           <>
             <Button type="button" variant="ghost" size="icon-lg" aria-label="Switch person" onClick={tap("switch")}>
               <Users className="h-5 w-5" />
@@ -105,7 +119,7 @@ export function PhoneStatusOverviewDemo(): React.ReactElement {
             </Button>
           </>
         }
-        progress={state === "empty" ? undefined : { value: 60, label: "Phase 3 of 5: treatment", hint: "Next phase: aftercare, from February" }}
+        progress={state === "empty" ? undefined : state === "steps" ? { steps: STEPS, label: "4 of 10 steps", hint: "Next: remove the wisdom tooth, 29 December" } : { value: 60, label: "Phase 3 of 5: treatment", hint: "Next phase: aftercare, from February" }}
         cards={cards}
         isLoading={state === "loading"}
         error={state === "error" ? new Error("Your treatment status could not be loaded.") : undefined}

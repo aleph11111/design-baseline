@@ -3,6 +3,7 @@ import { PhoneTaskForm } from "@/components/archetypes/phone-task-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 
 /**
@@ -12,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
  *   the bar (the bar stays); the next Save succeeds and resets the form;
  * - loading / empty / load error: the demo chips under the fields switch the form's load state
  *   through the shared state view; loading resolves on its own, empty and error lead back.
+ * - decision (`?state=decision`): a choice between offered options, its header on the attention role.
  */
 type Load = "content" | "loading" | "empty" | "error";
 
@@ -24,7 +26,45 @@ const FIELDS: [string, string, string?][] = [
   ["price", "Purchase price", "420.00"],
 ];
 
+const OPTIONS = [
+  ["implant", "Implant", "Stands on its own; the neighbouring teeth stay untouched. Takes about six months."],
+  ["bridge", "Bridge", "Done in three weeks; the two neighbouring teeth are ground down to carry it."],
+  ["wait", "Decide later", "The gap stays open. We ask again at your next check-up."],
+] as const;
+
+/** `?state=decision`: submitting records a choice between offered options, and the practice waits for it. */
+function DecisionDemo(): React.ReactElement {
+  const [choice, setChoice] = React.useState<string>();
+  return (
+    <PhoneTaskForm
+      title="Tooth 46"
+      task="decision"
+      line={{ name: "Birch Lane Dental Practice", actions: [{ label: "Sign out", onClick: () => {} }] }}
+      back={{ onBack: () => {} }}
+      onSubmit={(e) => e.preventDefault()}
+      submit={{ label: "Send my choice", pendingLabel: "Sending…", disabled: !choice }}
+    >
+      <p className="text-sm">Implant or bridge? Your practice needs your choice before 9 January.</p>
+      <RadioGroup aria-label="Your choice" value={choice} onValueChange={setChoice} className="gap-3">
+        {OPTIONS.map(([id, label, note]) => (
+          <Label key={id} htmlFor={id} className="flex min-h-11 items-start gap-3 rounded-surface border bg-card p-4">
+            <RadioGroupItem id={id} value={id} className="mt-0.5" />
+            <span className="space-y-1">
+              <span className="block font-semibold">{label}</span>
+              <span className="block font-normal text-muted-foreground">{note}</span>
+            </span>
+          </Label>
+        ))}
+      </RadioGroup>
+    </PhoneTaskForm>
+  );
+}
+
 export function PhoneTaskFormDemo(): React.ReactElement {
+  return window.location.hash.includes("state=decision") ? <DecisionDemo /> : <EntryDemo />;
+}
+
+function EntryDemo(): React.ReactElement {
   const [load, setLoad] = React.useState<Load>(() => (/[?&]state=(loading|empty|error)/.exec(window.location.hash)?.[1] as Load | undefined) ?? "content");
   const pinned = React.useRef(load !== "content");
   const [pending, setPending] = React.useState(false);

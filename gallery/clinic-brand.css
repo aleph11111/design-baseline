@@ -1,0 +1,44 @@
+/* A project's brand stylesheet with every optional role set (ADR-0020), to look at any demo in:
+   add `?brand=clinic` to its hash. Gallery-only; the baseline ships no palette. */
+:root {
+  --primary: 192 74% 23%;
+  --primary-foreground: 0 0% 100%;
+  --foreground: 192 58% 15%;
+  --card-foreground: 192 58% 15%;
+  --muted-foreground: 194 20% 34%;
+  --border: 189 26% 85%;
+  --input: 192 18% 52%;
+  --radius: 0.875rem;
+  --radius-surface: 20px;
+  --brand-canvas: #eaf3f4;
+  --brand-chrome: #0a3f4d;
+  --sidebar-foreground: 190 38% 90%;
+  --sidebar-accent: 192 74% 23%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 192 60% 26%;
+  --sidebar-muted-foreground: 190 38% 82%;
+  --sidebar-marker: 25 100% 81%;
+  --brand-header: 192 74% 23%;
+  --brand-header-foreground: 0 0% 100%;
+  --brand-header-radius: 28px;
+  --attention: 25 100% 81%;
+  --attention-foreground: 192 58% 15%;
+  --marker: 21 75% 52%;
+}
+.dark {
+  --primary: 188 45% 62%;
+  --primary-foreground: 192 60% 10%;
+  --foreground: 188 30% 93%;
+  --card-foreground: 188 30% 93%;
+  --muted-foreground: 190 16% 70%;
+  --border: 192 25% 24%;
+  --input: 192 18% 45%;
+  --background: 194 45% 8%;
+  --brand-canvas: #0c1d22;
+  --brand-chrome: #08262e;
+  --brand-header: 192 60% 18%;
+  --brand-header-foreground: 188 30% 95%;
+  --attention: 25 70% 72%;
+  --attention-foreground: 192 60% 10%;
+  --marker: 21 75% 46%;
+}

@@ -1,13 +1,23 @@
 "use client";
 import * as React from "react";
-import { PhoneFrame, type PhoneAction } from "../../layout/PhoneFrame";
+import { PhoneFrame, type PhoneAction, type PhoneFrameProps } from "../../layout/PhoneFrame";
 import { useLabels } from "../../../lib/labels";
 import { ListStateView, type ListStateViewProps } from "../shared/ListStateView";
 import { resolveSubmittingLabel } from "../shared/submittingLabel";
 
+/**
+ * `"entry"`: the user enters or edits data. `"decision"`: submitting records
+ * the user's choice between offered options, and someone waits for it.
+ */
+export type PhoneTaskKind = "entry" | "decision";
+
 export interface PhoneTaskFormProps {
   /** The task, as the header title ("New lot", "Check box"). */
   title: React.ReactNode;
+  /** What kind of task this is; default `"entry"`. A decision's header asks for attention. */
+  task?: PhoneTaskKind;
+  /** Name and session actions above the title. Scrolls away. */
+  line?: PhoneFrameProps["line"];
   /** Back control in the header. The consumer routes (`navigate(-1)`, `router.back()`). */
   back?: { onBack: () => void; label?: string };
   /** Native form submit. Call `event.preventDefault()` and run the mutation. */
@@ -45,13 +55,15 @@ export interface PhoneTaskFormProps {
  * bottom nav. Submit shows pending on the button; a submit error renders
  * inline above the bar. Render it as the one shell of a phone-surface page.
  */
-export function PhoneTaskForm({ title, back, onSubmit, submit, secondary, error, state, children }: PhoneTaskFormProps) {
+export function PhoneTaskForm({ title, task = "entry", line, back, onSubmit, submit, secondary, error, state, children }: PhoneTaskFormProps) {
   const L = useLabels();
   const formId = React.useId();
   const loaded = !state || state.phase === "content";
   return (
     <PhoneFrame
       title={title}
+      line={line}
+      attention={task === "decision"}
       back={back}
       actions={{
         primary: {

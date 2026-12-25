@@ -30,6 +30,21 @@ for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page"
   });
 }
 
+// The phone header surface (ADR-0020 §4) in a project's brand: the status path and a decision.
+for (const [name, route] of [
+  ["phone-status-overview-steps", "phone-status-overview?state=steps&brand=clinic"],
+  ["phone-task-form-decision", "phone-task-form?state=decision&brand=clinic"],
+]) {
+  test(name, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
+    await page.goto(`/#/phone/${route}`);
+    await page.waitForSelector('[data-slot="phone-shell"] h1');
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`${name}.png`);
+  });
+}
+
 // list-with-detail's bulk / summary state (v4.7): the "Production budget" demo
 // sits below the fold of the page shot above, so it gets its own viewport shot,
 // scrolled to the section: the bulk band in place of the toolbar, the pinned

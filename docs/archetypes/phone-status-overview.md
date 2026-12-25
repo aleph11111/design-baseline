@@ -2,7 +2,7 @@
 key: Ps
 slug: phone-status-overview
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_from: see MANIFEST.json entry
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec - single-consumer shape kept under the baseline-first rule)
@@ -25,9 +25,15 @@ and phone-detail-stack (label/value facts of one record, one pinned action).
 
 ## Roles
 
-- **Progress header.** Optional, above the cards: a completion value and the
-  current phase as one readable label, which is also the bar's accessible
-  value. An optional context line under it says what comes next.
+- **Header surface.** The line, the title and the progress share one surface,
+  which a project may fill with its brand's header role. Only the title row
+  stays while the screen scrolls.
+- **Line above the title.** Optional: who the screen is from, plus one or two
+  small session actions (switch person, sign out).
+- **Progress.** Optional, under the title: the current phase as one readable
+  label, which is also the accessible name, with either the real steps drawn
+  as a path or a completion value drawn as a bar. Use the steps whenever they
+  are known. An optional context line under it says what comes next.
 - **Cards.** An ordered stack, top to bottom, in one column. Each card has an
   optional title, an optional short note and an optional free body (a compact
   chart, a small diagram) that must fit the phone column without scrolling
@@ -62,5 +68,5 @@ list archetype; copy is overridable per call site, never baked in a language.
 
 - A third action on a card, or a decision card without its one call to action.
 - A bottom action bar, or write controls inside a card body.
-- A hand-built card or progress header beside the archetype's own.
+- A hand-built card, progress header or practice band beside the archetype's own.
 - A page importing the phone frame directly: the archetype is the shell.
