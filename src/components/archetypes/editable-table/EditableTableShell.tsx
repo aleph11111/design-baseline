@@ -14,6 +14,7 @@ import {
 } from "../../ui/table";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
 import { BandChrome, ToolbarBand } from "../../layout/ToolbarBand";
+import { useCompactDensity } from "../../ui/toolbar-band";
 import { useFullBleedClass } from "../../layout/surface";
 import { useLabels } from "../../../lib/labels";
 import { cn } from "../../../lib/utils";
@@ -126,6 +127,7 @@ export function EditableTableShell<Row>({
 }: EditableTableShellProps<Row>) {
   const L = useLabels();
   const fullBleed = useFullBleedClass();
+  const compact = useCompactDensity();
   const tableRef = React.useRef<HTMLTableElement>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const { setOpen, overlayProps } = useDetailOverlay({
@@ -339,6 +341,8 @@ export function EditableTableShell<Row>({
                               onPaste={(e) => onCellPaste(e, index, col.key)}
                               className={cn(
                                 "min-w-24 border border-input bg-background py-1.5",
+                                // Touch: a 44pt field, and 16px text so iOS does not zoom in on focus.
+                                !compact && "min-h-11 text-base",
                                 alignClass(col.align),
                                 drafts.isDirty(rowId, col.key) && "border-primary bg-primary/10 font-medium",
                                 problem !== undefined && "border-destructive bg-destructive/10",

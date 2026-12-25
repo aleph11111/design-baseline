@@ -27,7 +27,7 @@ ADR-0021 records why this is its own page archetype.
 
 ---
 
-**Body shape: one frame.** The page body is one frame, not a stack of section cards (ADR-0015): its body is one table.
+**Body shape: one frame.** The page body is one frame, not a stack of section cards (ADR-0015): its body is one full-bleed table (ADR-0007).
 
 ## Structure
 
@@ -81,7 +81,7 @@ The identifier and the editable columns never hide; context columns follow the s
 
 ## Accessibility
 
-Every editable cell has a name that includes the row ("Price of Lavender"). An invalid cell is marked as invalid, not by colour alone: the save bar names the count and the cell carries its message. The paste result is announced.
+On a touch device every editable cell is at least 44px high. Every editable cell has a name that includes the row ("Price of Lavender"). An invalid cell is marked as invalid, not by colour alone: the save bar names the count and the cell carries its message. The paste result is announced.
 
 ## Changelog
 
