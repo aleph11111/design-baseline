@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { Home, Search, Settings } from "lucide-react";
 import { PhoneFrame, PhoneShell, type BottomNavItem } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ const NAV_ITEMS: BottomNavItem[] = [
   { title: "Search", path: "/search", icon: Search },
   { title: "Settings", path: "/settings", icon: Settings },
 ];
+
+/** `?nav=full`: as many items as fit a phone, with long labels, plus "More". */
+const FULL_NAV: BottomNavItem[] = ["Behandlungsübersicht", "Terminvereinbarung", "Kostenvoranschläge", "Nachrichtenverlauf", "Befunddokumente"].map(
+  (title, i) => ({ title, path: `/${i || ""}`, icon: [Home, Search, Settings][i % 3]! }),
+);
 
 const noop = () => {};
 
@@ -75,12 +80,14 @@ export const PHONE_FRAME_DEMOS: Record<string, React.ComponentType> = {
 /** `#/phone/:slug` — a phone-page archetype demo or a PhoneFrame demo inside PhoneShell. */
 export function PhoneRoute({ archetypes }: { archetypes: ArchetypeEntry[] }): React.ReactElement {
   const { slug = "" } = useParams();
+  const fullNav = useSearchParams()[0].get("nav") === "full";
   const Demo = archetypes.find((a) => a.slug === slug && a.kind === "phone-page")?.Demo ?? PHONE_FRAME_DEMOS[slug];
   if (!Demo) return <Navigate to="/" replace />;
   return (
     <PhoneShell
       nav={{
-        items: NAV_ITEMS,
+        items: fullNav ? FULL_NAV : NAV_ITEMS,
+        moreItems: fullNav ? NAV_ITEMS : undefined,
         pathname: "/",
         renderLink: (item, children) => (
           <a href="#" onClick={(e) => e.preventDefault()} className="flex flex-1" aria-label={item.title}>

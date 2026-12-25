@@ -35,6 +35,7 @@ const PHONE_PAGES = [
   ...PHONE_ARCHETYPES.flatMap((slug) => PHONE_STD_STATES.map((state) => `${slug}?state=${state}`)),
   "phone-frame",
   "phone-frame-owned",
+  "phone-lookup-list?nav=full",
   // A phone archetype's non-default demo states (`?state=` on the demo route), checked like the page.
   ...["open", "open-loading", "open-error", "list-error", "upload", "upload-pending", "readonly"].map((state) => `phone-document-view?state=${state}`),
 ];
@@ -111,8 +112,8 @@ const readRing = (page) => page.evaluate(() => {
   return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
 });
 
-// The header's own layouts (line, path beside its text, the nav above a decision) in a project's brand.
-const WIDE_BRANDED = ["phone-status-overview?state=steps", "phone-task-form?state=decision", "phone-detail-stack?state=line"]
+// The header's own layouts (line, path beside its text, the nav above a decision, a full nav with long labels) in a project's brand.
+const WIDE_BRANDED = ["phone-status-overview?state=steps", "phone-task-form?state=decision", "phone-detail-stack?state=line", "phone-lookup-list?nav=full"]
   .flatMap((route) => ["light", "dark"].map((theme) => ({ slug: `${route}&brand=clinic`, theme })));
 const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3 + PHONE_PAGES.length + WIDE_BRANDED.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes + the phone-surface pages from md up, and its header layouts branded in both themes
 let n = 0;
@@ -1034,6 +1035,8 @@ const wideCheck = async ({ slug, theme = "light" }) => {
           const box = (el) => el.getBoundingClientRect();
           const near = (a, b) => Math.abs(a - b) <= 1;
           const navs = [...document.querySelectorAll('nav, [role="navigation"]')].filter((n) => box(n).height > 0);
+          // As on a device with a home indicator: the lowest part must cover the inset.
+          document.querySelector('[data-slot="phone-shell"]').style.setProperty("--phone-edge", "34px");
           if (navs.length !== 1) return [`${navs.length} navigation landmarks, want 1`];
           const [nav] = navs;
           const header = document.querySelector('[data-slot="phone-frame-header"]');
@@ -1054,6 +1057,9 @@ const wideCheck = async ({ slug, theme = "light" }) => {
           for (const el of body.children) if (box(el).width > 0 && (box(el).left < left - 1 || box(el).right > left + column + 1)) out.push(`content leaves its column: ${el.dataset.slot ?? el.tagName}`);
           const bar = document.querySelector('[data-slot="phone-frame-action-bar"]');
           if (bar && !near(box(bar).bottom, H)) out.push(`action bar ends at ${Math.round(box(bar).bottom)}px, want ${H}px`);
+          if (parseFloat(getComputedStyle(bar ?? body).paddingBottom) < 34) out.push("the lowest part does not cover the bottom inset");
+          for (const item of nav.children) if (box(item).right > left + page + 1) out.push(`nav item "${item.textContent}" leaves the column by ${Math.round(box(item).right - left - page)}px`);
+          for (const [i, item] of [...nav.children].entries()) if (i > 0 && item.firstElementChild && box(item).left < box(nav.children[i - 1].firstElementChild.firstElementChild ?? nav.children[i - 1]).right - 1) out.push(`nav item "${item.textContent}" overlaps its neighbour`);
           if (cards) {
             const at = [...document.querySelectorAll('[data-slot="phone-status-card"]')].map((c) => box(c));
             if (new Set(at.map((r) => Math.round(r.left))).size !== 2) out.push("status cards are not in two columns");
@@ -1066,9 +1072,9 @@ const wideCheck = async ({ slug, theme = "light" }) => {
     }
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const file = `${slug.replace(/[^\w-]/g, "_")}--phone-wide.jpg`;
+    const file = `${slug.replace(/[^\w-]/g, "_")}--phone-wide-${theme}.jpg`;
     await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70 });
-    shots.push({ slug, name: "phone-wide", file, problems: bad });
+    shots.push({ slug, name: `phone-wide ${theme}`, file, problems: bad });
   } catch (e) {
     bad.push(e.message.split("\n")[0]);
   } finally {
@@ -1206,8 +1212,8 @@ await browser.close();
 gallery.close();
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const rows = [...PAGES, "analytics-dashboard-edit", "matrix-grid-inspector", "matrix-grid-workbench", ...TD_VARIANTS.map(([, shot]) => shot), ...SWF_VARIANTS.map(([, shot]) => shot), "grouped-list-work-queue", ...PHONE_PAGES].map((slug) => {
-  const cells = (PHONE_PAGES.includes(slug) ? ["phone", "phone-wide"] : Object.keys(devices)).map((name) => {
+const rows = [...PAGES, "analytics-dashboard-edit", "matrix-grid-inspector", "matrix-grid-workbench", ...TD_VARIANTS.map(([, shot]) => shot), ...SWF_VARIANTS.map(([, shot]) => shot), "grouped-list-work-queue", ...PHONE_PAGES, ...new Set(WIDE_BRANDED.map((w) => w.slug))].map((slug) => {
+  const cells = (PHONE_PAGES.includes(slug) ? ["phone", "phone-wide light"] : slug.includes("brand=clinic") ? ["phone-wide light", "phone-wide dark"] : Object.keys(devices)).map((name) => {
     const s = shots.find((x) => x.slug === slug && x.name === name);
     if (!s) return `<figure class="bad"><figcaption>${name}: not rendered</figcaption></figure>`;
     const note = s.problems.length ? `<ul>${s.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";

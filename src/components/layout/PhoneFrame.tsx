@@ -229,7 +229,7 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
       )}
       <div
         data-slot="phone-frame-body"
-        className={cn("flex-1 p-4", column === "form" ? FORM_COLUMN : PHONE_COLUMN, band != null && "pt-[calc(var(--brand-header-radius,0px)*0.6)]", owned && "min-h-0 overflow-hidden")}
+        className={cn("flex-1 p-4", column === "form" ? FORM_COLUMN : PHONE_COLUMN, band != null && "pt-[calc(var(--brand-header-radius,0px)*0.6)]", !actions && "pb-[calc(1rem+var(--phone-edge,0px))]", owned && "min-h-0 overflow-hidden")}
       >
         {children}
       </div>
@@ -237,7 +237,7 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
         <div
           data-slot="phone-frame-action-bar"
           className={cn(
-            "z-30 border-t border-border bg-background px-4 py-3",
+            "z-30 border-t border-border bg-background px-4 pb-[calc(0.75rem+var(--phone-edge,0px))] pt-3",
             FORM_COLUMN,
             !owned && "sticky bottom-[var(--phone-nav-h,0px)]",
           )}

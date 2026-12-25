@@ -47,7 +47,7 @@ interface BottomNavProps {
 
 function NavCell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex-1 min-w-0 flex items-stretch justify-stretch md:flex-none">{children}</div>
+    <div className="flex-1 min-w-0 flex items-stretch justify-stretch [&>*]:min-w-0 md:flex-initial md:last:has-[>button]:shrink-0">{children}</div>
   );
 }
 
@@ -55,7 +55,7 @@ function NavCell({ children }: { children: React.ReactNode }) {
 // label, the active item a filled pill.
 const linkClass = (isActive: boolean) =>
   cn(
-    "flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
+    "flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
     "md:min-h-11 md:flex-row md:gap-2 md:rounded-md md:px-3 md:text-sm md:hover:bg-accent",
     "text-muted-foreground hover:text-foreground transition-colors",
     isActive && "text-primary md:bg-primary md:text-primary-foreground md:hover:bg-primary md:hover:text-primary-foreground",
@@ -89,7 +89,7 @@ export function BottomNav({
           {renderLink(
             item,
             <span className={linkClass(isNavPathActive(pathname, item))}>
-              <item.icon className="h-5 w-5" />
+              <item.icon className="h-5 w-5 shrink-0" />
               <span className="truncate max-w-full px-1">{item.title}</span>
             </span>,
           )}
@@ -105,8 +105,8 @@ export function BottomNav({
               aria-expanded={open}
               className={linkClass(open)}
             >
-              <MoreHorizontal className="h-5 w-5" />
-              <span>{moreLabel}</span>
+              <MoreHorizontal className="h-5 w-5 shrink-0" />
+              <span className="truncate">{moreLabel}</span>
             </button>
             <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto p-0">
               <SheetHeader className="px-4 py-3 border-b border-border text-left">

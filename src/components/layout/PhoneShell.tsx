@@ -29,8 +29,9 @@ const NAV_INK = headerInk("--phone-nav-fill", "--phone-nav-ink");
  * control that does not pick a size resolves to the 44pt step, at any width.
  *
  * From `md` up (ADR-0020 §5) the same nav is the top row of the header surface:
- * `--phone-nav-top` is its height there and `--phone-nav-h` only the bottom
- * inset. CSS places it, so server markup never jumps; its place in the document
+ * `--phone-nav-top` is its height there and `--phone-nav-h` is 0. With no nav
+ * over the bottom inset, `--phone-edge` hands it to the frame, whose lowest part
+ * pads itself by it, so nothing shows through under it. CSS places it, so server markup never jumps; its place in the document
  * follows the width so focus order matches what the eye sees.
  */
 export function PhoneShell({ nav, children }: PhoneShellProps) {
@@ -54,8 +55,8 @@ export function PhoneShell({ nav, children }: PhoneShellProps) {
         data-slot="phone-shell"
         style={NAV_INK.keep}
         className={cn(
-          "[--phone-nav-h:calc(3.5rem+env(safe-area-inset-bottom))] [--phone-nav-top:0px]",
-          "md:[--phone-nav-h:env(safe-area-inset-bottom)] md:[--phone-nav-top:3.5rem]",
+          "[--phone-nav-h:calc(3.5rem+env(safe-area-inset-bottom))] [--phone-nav-top:0px] [--phone-edge:0px]",
+          "md:[--phone-nav-h:0px] md:[--phone-nav-top:3.5rem] md:[--phone-edge:env(safe-area-inset-bottom)]",
           "md:[--phone-nav-fill:var(--brand-header)] md:[--phone-nav-ink:var(--brand-header-foreground)]",
           "flex min-h-dvh flex-col bg-surface-page",
           "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[var(--phone-nav-h)] pl-[env(safe-area-inset-left)]",

@@ -22,7 +22,7 @@ Every page archetype renders through `AppShell` + `PageFrame`, a desktop work su
 
 A phone route is also opened on a desktop: patients follow a link on a laptop. From the `md` breakpoint:
 
-- **§2:** the same nav, one landmark, is the top row of the header surface instead of the bottom bar. `PhoneShell` owns `--phone-nav-top` for it; `--phone-nav-h` is only the bottom inset there. Its place in the document follows, so focus order matches the screen.
+- **§2:** the same nav, one landmark, is the top row of the header surface instead of the bottom bar. `PhoneShell` owns `--phone-nav-top` for it; `--phone-nav-h` is 0 there, and `--phone-edge` hands the bottom inset to the frame, whose lowest part covers it. Its place in the document follows, so focus order matches the screen.
 - **§3:** the action bar sits on the window's lower edge. Content is one centred column of at most 1040px. The archetype picks the column: a form, a thread and the decision queue keep to 640px at the same left edge.
 - **§4:** `check:viewports` checks every phone page at the phone device, strict, and its layout at 768, 1280 and 1920px.
 
