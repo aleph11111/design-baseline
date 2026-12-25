@@ -60,7 +60,7 @@ export interface PhoneFrameProps {
   children: React.ReactNode;
 }
 
-const ROLES = ["background", "foreground", "primary", "primary-foreground", "muted-foreground", "muted", "accent", "accent-foreground", "secondary", "secondary-foreground", "border", "input"] as const;
+const ROLES = ["background", "foreground", "primary", "primary-foreground", "muted-foreground", "muted", "accent", "accent-foreground", "secondary", "secondary-foreground", "border", "input", "ring"] as const;
 
 /**
  * The header surface's ink. The outer element keeps the page's roles, the
@@ -92,6 +92,7 @@ function headerInk(fill: string, ink: string): { keep: React.CSSProperties; turn
       "--secondary-foreground": inkOr("secondary-foreground"),
       "--border": `var(--ink-line, ${page("border")})`,
       "--input": `var(--ink-line, ${page("input")})`,
+      "--ring": inkOr("ring"),
       // ProgressPath's current step: a disc in the ink with the marker on it.
       "--path-disc": `hsl(${inkOr("background")})`,
       "--path-dot": "hsl(var(--marker, var(--page-primary)))",
@@ -182,25 +183,25 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
         className={cn("z-30", !owned && "sticky top-[env(safe-area-inset-top)]")}
       >
         <HeaderBlock attention={attention} end className="flex min-h-14 items-center gap-1 px-2">
-        {back && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            onClick={back.onBack}
-            aria-label={back.label ?? L.back}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-        )}
-        <h1 className={cn("min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-tight", !back && "px-2")}>
-          {title}
-        </h1>
-        {headerActions != null && (
-          <div data-slot="phone-frame-header-actions" className="flex shrink-0 items-center gap-1">
-            {headerActions}
-          </div>
-        )}
+          {back && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              onClick={back.onBack}
+              aria-label={back.label ?? L.back}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+          )}
+          <h1 className={cn("min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-tight", !back && "px-2")}>
+            {title}
+          </h1>
+          {headerActions != null && (
+            <div data-slot="phone-frame-header-actions" className="flex shrink-0 items-center gap-1">
+              {headerActions}
+            </div>
+          )}
         </HeaderBlock>
       </header>
       {band != null && (

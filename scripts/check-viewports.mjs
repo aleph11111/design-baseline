@@ -89,6 +89,27 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
+// The focused button's rendered ring against the surface it sits on (the nearest filled ancestor).
+const readRing = (page) => page.evaluate(() => {
+  const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const lum = (color) => {
+    cx.fillStyle = color;
+    cx.fillRect(0, 0, 1, 1);
+    return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      .map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, k) => sum + v * [0.2126, 0.7152, 0.0722][k], 0);
+  };
+  const button = document.activeElement;
+  // The ring is the box shadow with the largest spread (the offset gap has a smaller one).
+  const shadows = getComputedStyle(button).boxShadow.split(/,(?![^(]*\))/).map((v) => ({ color: v.match(/[a-z]+\([^)]*\)/)?.[0], spread: parseFloat(v.match(/(-?[\d.]+)px\s*(?:inset)?\s*$/)?.[1] ?? "0") }));
+  const outer = shadows.sort((a, b) => b.spread - a.spread)[0];
+  if (!button.matches(":focus-visible") || !outer?.color || outer.spread <= 0) return { ratio: 0, color: "no ring" };
+  let surface = button.parentElement;
+  while (/^rgba\(.*, 0\)$/.test(getComputedStyle(surface).backgroundColor)) surface = surface.parentElement;
+  const [hi, lo] = [lum(getComputedStyle(surface).backgroundColor), lum(outer.color)].sort((a, b) => b - a);
+  return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
+});
+
 const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
@@ -780,27 +801,10 @@ for (const slug of ["grouped-list", "detail-overview"]) {
       // The rendered focus ring of the lead's action, reached by keyboard, against the rendered fill: 3:1.
       await page.keyboard.press("Tab"); // keyboard modality, so `:focus-visible` matches
       await page.locator('[data-slot="page-lead"] button').first().focus();
-      const readRing = () => page.evaluate(() => {
-        const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-        const lum = (color) => {
-          cx.fillStyle = color;
-          cx.fillRect(0, 0, 1, 1);
-          return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3)
-            .map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-            .reduce((sum, v, k) => sum + v * [0.2126, 0.7152, 0.0722][k], 0);
-        };
-        const button = document.activeElement;
-        // The ring is the box shadow with the largest spread (the offset gap has a smaller one).
-        const shadows = getComputedStyle(button).boxShadow.split(/,(?![^(]*\))/).map((v) => ({ color: v.match(/[a-z]+\([^)]*\)/)?.[0], spread: parseFloat(v.match(/(-?[\d.]+)px\s*(?:inset)?\s*$/)?.[1] ?? "0") }));
-        const outer = shadows.sort((a, b) => b.spread - a.spread)[0];
-        if (!button.matches(":focus-visible") || !outer?.color || outer.spread <= 0) return { ratio: 0, color: "no ring" };
-        const [hi, lo] = [lum(getComputedStyle(button.closest('[data-slot="page-lead"]')).backgroundColor), lum(outer.color)].sort((a, b) => b - a);
-        return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
-      });
       for (const dark of [false, true]) {
         await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
         await page.waitForTimeout(300); // colour transitions
-        const ring = await readRing();
+        const ring = await readRing(page);
         if (!(ring.ratio >= 3)) bad.push(`lead focus ring (${dark ? "dark" : "light"}): ${ring.color} is ${ring.ratio.toFixed(2)}:1 on the fill, want 3:1`);
       }
       await page.evaluate(() => { document.documentElement.classList.remove("dark"); document.activeElement.blur(); });
@@ -1022,6 +1026,13 @@ for (const theme of ["light", "dark"]) {
         if (doc.scrollWidth > doc.clientWidth) out.push(`page scrolls sideways: ${doc.scrollWidth}px`);
         return out;
       }, fill)));
+      await page.keyboard.press("Tab"); // keyboard modality, so `:focus-visible` matches
+      for (const button of await page.locator('[data-slot="phone-frame-line"] button, [data-slot="phone-frame-header"] button').all()) {
+        await button.focus();
+        await page.waitForTimeout(200); // the ring fades in
+        const ring = await readRing(page);
+        if (!(ring.ratio >= 3)) bad.push(`focus ring: ${ring.color} is ${ring.ratio.toFixed(2)}:1 on the fill, want 3:1`);
+      }
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(100);
       const [title, band, scrolled, line] = await page.evaluate(() => [
