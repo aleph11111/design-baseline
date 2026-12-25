@@ -419,6 +419,20 @@
       "example": "src/examples/structure-builder-demo.tsx"
     },
     {
+      "key": "Et",
+      "namespace": "baseline",
+      "slug": "editable-table",
+      "displayName": "Editable table",
+      "kind": "page",
+      "version": "1.0",
+      "promoted_from": "brickshop-manager",
+      "promoted_at": "2026-12-26",
+      "source_spec_version": "n/a (no source spec — distilled from brickshop-manager's listings page, ADR-0021)",
+      "spec": "docs/archetypes/editable-table.md",
+      "primitives_dir": "src/components/archetypes/editable-table",
+      "example": "src/examples/editable-table-demo.tsx"
+    },
+    {
       "key": "Td",
       "namespace": "baseline",
       "slug": "transaction-document",

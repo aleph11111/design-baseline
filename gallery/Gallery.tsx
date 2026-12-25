@@ -73,6 +73,7 @@ const ICON_BY_SLUG: Record<string, LucideIcon> = {
   "raw-combobox": TextSearch,
   "print-statement": Printer,
   "structure-builder": ListTree,
+  "editable-table": TextCursorInput,
   "transaction-document": Receipt,
 };
 

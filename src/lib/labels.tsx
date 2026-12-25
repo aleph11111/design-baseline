@@ -83,6 +83,13 @@ export type BaselineLabels = {
   addNew: string;
   unread: string;
   reportColumns: readonly [string, string, string, string];
+  // Editable table
+  changedCells: (count: number) => string;
+  invalidCells: (count: number) => string;
+  /** Read out after a paste; `dropped` values had no editable cell to go to. */
+  cellsPasted: (filled: number, dropped: number) => string;
+  undo: string;
+  discardChanges: string;
   // Layout editing (analytics-dashboard edit mode)
   rename: string;
   configureNamed: (name: string) => string;
@@ -207,6 +214,12 @@ export const labelsEn: BaselineLabels = {
   addNew: "Add new",
   unread: "Unread",
   reportColumns: ["Position", "Qty", "Unit", "Sum"],
+  changedCells: (count) => `${count} ${count === 1 ? "change" : "changes"} not saved`,
+  invalidCells: (count) => `${count} not valid`,
+  cellsPasted: (filled, dropped) =>
+    `${filled} cells filled${dropped > 0 ? `, ${dropped} values had no cell` : ""}`,
+  undo: "Undo",
+  discardChanges: "Discard",
   rename: "Rename",
   configureNamed: (name) => `Configure ${name}`,
   removeNamed: (name) => `Remove ${name}`,
@@ -326,6 +339,12 @@ export const labelsDe: BaselineLabels = {
   addNew: "Neu hinzufügen",
   unread: "Ungelesen",
   reportColumns: ["Position", "Menge", "Einheit", "Summe"],
+  changedCells: (count) => `${count} ${count === 1 ? "Änderung" : "Änderungen"} nicht gespeichert`,
+  invalidCells: (count) => `${count} ungültig`,
+  cellsPasted: (filled, dropped) =>
+    `${filled} Zellen gefüllt${dropped > 0 ? `, für ${dropped} Werte gab es keine Zelle` : ""}`,
+  undo: "Rückgängig",
+  discardChanges: "Verwerfen",
   rename: "Umbenennen",
   configureNamed: (name) => `${name} konfigurieren`,
   removeNamed: (name) => `${name} entfernen`,
