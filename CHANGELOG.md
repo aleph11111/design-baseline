@@ -2,6 +2,12 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.126.0
+
+- **Added (`grouped-list` 4.9, contract 4.8; `detail-overview` 4.12, contract 4.7; ADR-0020 §2):** optional typed `lead`, the page's one surface filled with `--primary`. On `grouped-list` it is `{ line?, title, content?, action?, renderLink? }` between the page header and the first card. On `detail-overview` it is `{ line?, content? }` and holds the record's own header: the `h1`, badges and primary action render inside it, every other action goes behind `⋯`, the back link stays above. No lead renders under a parent page. Beside a lead with an `action` the header's primary renders as a secondary button. New type exports `PageLead`, `RecordLead`.
+- **Consumer:** none. Pass `lead` only where one thing counts more than the rest, never for a row of metrics.
+- **Breaking:** no.
+
 ## v0.125.0
 
 - **Added (tokens, ADR-0020 §1):** optional brand roles `--brand-canvas`, `--brand-chrome` (with `--sidebar-muted-foreground` and `--sidebar-marker` for the ink on it), `--attention` / `--attention-foreground`, `--marker`, `--font-display` and `--radius-surface`. The layer reads each with today's value as the fallback. New utilities: `bg-surface-page`, `*-attention`, `*-attention-border`, `*-attention-foreground`, `*-marker`, `font-display`, `rounded-surface`.

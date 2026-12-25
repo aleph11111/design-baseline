@@ -75,6 +75,32 @@ export type PageHeaderProps = {
 };
 
 // ---------------------------------------------------------------------------
+// Back link
+// ---------------------------------------------------------------------------
+
+/** The back link's node, or `null`. `PageFrame` renders it itself above a record's lead. */
+export function useBackLink({
+  backHref,
+  backLabel: backLabelProp,
+  renderBackLink,
+}: Pick<PageHeaderProps, "backHref" | "backLabel" | "renderBackLink">): React.ReactNode {
+  const L = useLabels();
+  const touchTarget = useTouchTarget();
+  if (!backHref) return null;
+  const backLabel = backLabelProp ?? L.back;
+  if (renderBackLink) return renderBackLink(backHref, backLabel);
+  return (
+    <a
+      href={backHref}
+      className={cn("inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground", touchTarget)}
+    >
+      <ChevronLeft className="h-4 w-4" />
+      {backLabel}
+    </a>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
@@ -104,27 +130,12 @@ export function PageHeader({
   badges,
   actions,
   backHref,
-  backLabel: backLabelProp,
+  backLabel,
   renderBackLink,
   titleStep = "display",
   className,
 }: PageHeaderProps): React.ReactElement {
-  const L = useLabels();
-  const touchTarget = useTouchTarget();
-  const backLabel = backLabelProp ?? L.back;
-  const backLink = backHref
-    ? renderBackLink
-      ? renderBackLink(backHref, backLabel)
-      : (
-        <a
-          href={backHref}
-          className={cn("inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground", touchTarget)}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          {backLabel}
-        </a>
-      )
-    : null;
+  const backLink = useBackLink({ backHref, backLabel, renderBackLink });
 
   return (
     <HeadingRow

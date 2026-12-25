@@ -93,14 +93,14 @@ describe("demo file/export convention", () => {
 });
 
 describe("unclaimed demo files (layout demos excluded by the join, not by name)", () => {
-  it("the unclaimed set is exactly section-nav-demo.tsx", () => {
+  it("the unclaimed set is exactly lead-demo.tsx and section-nav-demo.tsx", () => {
     const claimedBases = new Set(
       manifest.archetypes.map((x) => (x.example ? x.example.split("/").pop() : undefined)),
     );
     const unclaimed = Object.keys(demoModules)
       .map((k) => k.split("/").pop() as string)
       .filter((f) => !claimedBases.has(f));
-    expect(unclaimed).toEqual(["section-nav-demo.tsx"]);
+    expect(unclaimed).toEqual(["lead-demo.tsx", "section-nav-demo.tsx"]);
     expect(ARCHETYPES.some((a) => a.slug === "section-nav")).toBe(false);
   });
 });

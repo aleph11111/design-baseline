@@ -1,7 +1,7 @@
 ---
 slug: placement
 kind: methodology
-version: 2.4
+version: 2.5
 status: locked
 governs: [A, B, C, J, K, D2, F2, M, P, G, R, H]
 ---
@@ -69,6 +69,7 @@ PageHeader   Title · subtitle · badges                          [actions]
 |------|------|-------|
 | `title` (+ `subtitle`, `badges`) | `PageHeader`, top-left | The page's one title — passed once, to the shell. Under a parent page it renders as the nested heading automatically. |
 | `actions` | `PageHeader`, right | Verbs on the whole page/document: the **one** primary action (create included), export, print. Passed typed only — `{ primary, secondary, menu }` — and the frame enforces ≤ 1 primary + 2 secondary inline, the rest behind one `⋯` menu, on every path (page, nested, host-titled); the rendered-node form was removed in v0.79.0. A `destructive` action renders **only** in the `⋯` menu, wherever it was passed. This applies to page-header actions only: form and dialog footers keep Delete at their left edge, behind a confirm ("Actions grammar" below). The list-with-detail overlay header (`detailActions`) takes the same typed form under the same cap. One shell-owned control lands here by contract: the settings-table shell maps its `onAddNew` create action onto this slot as the typed `primary` (a consumer `primary` demotes to `secondary` with it). The settings-table's free-form bulk-write node is the only shell-owned control that never rides this slot: it rides the band's trailing cluster (`trailing`, between the count and the View menu), which is a shell-composed slot — not a page-facing `PageShellFrameProps` slot. |
+| `lead` | between the header and the body; on a record page it holds the header itself | The **one thing that counts now**: a short line, a headline, free content, at most one action, on the page's only surface filled with `--primary` ([ADR-0020](./adr/0020-one-lead-per-page-character-per-app.md) §2). Never a collection of metrics. Only the shells whose contract has it take it: `grouped-list`, `detail-overview`. On a record page only the primary action stays inline, the rest goes behind `⋯`; beside a lead with its own action the header's primary renders as secondary. Not rendered under a parent page. |
 | `toolbar` | the surface's first band, left | Everything that **scopes** the body: search (leftmost), filters, scoping selectors. Never page-switching tabs — those are `viewSwitch`. |
 | `viewSwitch` | toolbar band, first | A control that switches **what** the page shows (Plan · Checkliste · …) rather than scoping it — page-navigation `Tabs` / `SegmentedControl` live here, never in `toolbar`. |
 | `count` | toolbar band, right | The result count, canonical muted small text, in the archetype's declared format. |
@@ -209,6 +210,7 @@ When the same placement mistake lands twice in a consuming project, promote it: 
 
 ## Revision log
 
+- **2.5** — New optional slot `lead` (ADR-0020 §2) on `grouped-list` and `detail-overview`.
 - **2.4** — The rendered-node form of the page-header `actions` slot (and of `list-with-detail`'s `detailActions`) is removed (v0.79.0): only the typed `{ primary, secondary, menu }` form remains, on the `PageFrame`-derived shells. The settings-table shell now maps `onAddNew` to the typed `primary` of this slot (consumer `primary` demotes to `secondary`); only its free-form bulk-write node rides the band's trailing cluster (`trailing`, after the count) — a shell-composed slot, deliberately not a `PageShellFrameProps` slot, so no consumer can route free-form nodes into the header.
 - **2.3** — Page-header `actions` are typed (`{ primary, secondary, menu }`) and `PageFrame` enforces the ≤ 1 primary + 2 secondary cap and destructive-only-in-`⋯` on every path; rendered nodes are deprecated.
 - **2.1** — Below `md` the toolbar band collapses into one row plus a bottom filter sheet; the new `viewSwitch` slot keeps a view switch outside the sheet.

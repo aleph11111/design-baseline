@@ -89,7 +89,7 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length); // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -745,6 +745,67 @@ for (const { surface, url, device, want } of ROLE_PAGES) {
         return got === value ? [] : [`${role}: ${selector} ${prop} is ${got}, want ${value}`];
       }), want);
       report(label, { failures: bad, knownGaps: [] });
+    } catch (e) {
+      report(label, fail(e.message.split("\n")[0]));
+    } finally {
+      await ctx?.close();
+    }
+  }
+}
+
+// The page lead (ADR-0020 §2) on both archetypes that have it: one lead, one h1 (inside the lead on
+// detail-overview, above it on grouped-list).
+for (const slug of ["grouped-list", "detail-overview"]) {
+  for (const [name, device] of [...Object.entries(devices), ...widthSweep.map((d) => [`sweep ${d.viewport.width}`, d])]) {
+    const label = `${slug} lead @ ${name}`;
+    let ctx;
+    try {
+      let page;
+      ({ ctx, page } = await open(slug, device, "?variant=lead"));
+      const triad = name in devices;
+      const result = await checkPageInvariants(page, device, { knownGaps: KNOWN_GAPS, column: triad ? columnFor(slug, name) : undefined, fullBleed: false });
+      const bad = [...result.failures];
+      const { leads, h1s, h1Inside } = await page.evaluate(() => ({
+        leads: document.querySelectorAll('.db-content-column [data-slot="page-lead"]').length,
+        h1s: document.querySelectorAll(".db-content-column h1").length,
+        h1Inside: document.querySelectorAll('[data-slot="page-lead"] h1').length,
+      }));
+      const want = slug === "detail-overview" ? 1 : 0;
+      if (leads !== 1 || h1s !== 1 || h1Inside !== want) bad.push(`lead: ${leads} lead(s), ${h1s} h1, ${h1Inside} inside it; want 1, 1, ${want}`);
+      // The rendered focus ring of the lead's action, reached by keyboard, against the rendered fill: 3:1.
+      await page.keyboard.press("Tab"); // keyboard modality, so `:focus-visible` matches
+      await page.locator('[data-slot="page-lead"] button').first().focus();
+      const readRing = () => page.evaluate(() => {
+        const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+        const lum = (color) => {
+          cx.fillStyle = color;
+          cx.fillRect(0, 0, 1, 1);
+          return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3)
+            .map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, k) => sum + v * [0.2126, 0.7152, 0.0722][k], 0);
+        };
+        const button = document.activeElement;
+        // The ring is the box shadow with the largest spread (the offset gap has a smaller one).
+        const shadows = getComputedStyle(button).boxShadow.split(/,(?![^(]*\))/).map((v) => ({ color: v.match(/[a-z]+\([^)]*\)/)?.[0], spread: parseFloat(v.match(/(-?[\d.]+)px\s*(?:inset)?\s*$/)?.[1] ?? "0") }));
+        const outer = shadows.sort((a, b) => b.spread - a.spread)[0];
+        if (!button.matches(":focus-visible") || !outer?.color || outer.spread <= 0) return { ratio: 0, color: "no ring" };
+        const [hi, lo] = [lum(getComputedStyle(button.closest('[data-slot="page-lead"]')).backgroundColor), lum(outer.color)].sort((a, b) => b - a);
+        return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
+      });
+      for (const dark of [false, true]) {
+        await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+        await page.waitForTimeout(300); // colour transitions
+        const ring = await readRing();
+        if (!(ring.ratio >= 3)) bad.push(`lead focus ring (${dark ? "dark" : "light"}): ${ring.color} is ${ring.ratio.toFixed(2)}:1 on the fill, want 3:1`);
+      }
+      await page.evaluate(() => { document.documentElement.classList.remove("dark"); document.activeElement.blur(); });
+      await page.waitForTimeout(300);
+      if (triad) {
+        const file = `${slug}-lead--${name}.jpg`;
+        await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70, scale: "css" });
+        shots.push({ slug: `${slug}-lead`, name, file, problems: [...bad, ...result.knownGaps] });
+      }
+      report(label, { failures: bad, knownGaps: result.knownGaps });
     } catch (e) {
       report(label, fail(e.message.split("\n")[0]));
     } finally {

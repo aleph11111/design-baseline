@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { GroupedListShell } from "./GroupedListShell";
+import { PageFrame } from "../../layout/PageFrame";
 import { SectionCard } from "../../layout/SectionCard";
 
 afterEach(() => {
@@ -73,5 +74,39 @@ describe("GroupedListShell — back link", () => {
       />,
     );
     expect(screen.getByText("Back").hasAttribute("data-router")).toBe(true);
+  });
+});
+
+describe("GroupedListShell — page lead (ADR-0020)", () => {
+  const lead = { line: "Next", title: "10:00 Jonas", action: { label: "Start" } };
+
+  it("renders between the header and the stack; the toolbar band stays on the first card", () => {
+    const { container } = render(
+      <GroupedListShell title="Today" lead={lead} toolbar={<input aria-label="Search" />}>
+        <SectionCard title="Morning">rows</SectionCard>
+      </GroupedListShell>,
+    );
+    const panel = container.querySelector('[data-slot="page-lead"]') as HTMLElement;
+    const stack = container.querySelector("[data-page-body='stack']") as HTMLElement;
+    expect(panel.nextElementSibling).toBe(stack);
+    expect(stack.querySelector(":scope > section")!.contains(screen.getByRole("textbox", { name: "Search" }))).toBe(true);
+    expect(panel.contains(screen.getByRole("heading", { level: 2, name: "10:00 Jonas" }))).toBe(true);
+    expect(panel.contains(screen.getByRole("heading", { level: 1 }))).toBe(false);
+    expect(panel.querySelectorAll("button")).toHaveLength(1);
+  });
+
+  it("a lead with an action leaves the header no filled button", () => {
+    render(<GroupedListShell title="Today" lead={lead} actions={{ primary: { label: "Add" } }} />);
+    expect(screen.getByRole("button", { name: "Add" }).className).toContain("border-input");
+    expect(screen.getByRole("button", { name: "Start" }).className).toContain("bg-primary");
+  });
+
+  it("renders no lead under a parent page", () => {
+    const { container } = render(
+      <PageFrame title="Parent">
+        <GroupedListShell title="Today" lead={lead} />
+      </PageFrame>,
+    );
+    expect(container.querySelector('[data-slot="page-lead"]')).toBeNull();
   });
 });

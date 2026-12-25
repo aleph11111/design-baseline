@@ -66,3 +66,15 @@ test("phone-phone-document-view-upload", async ({ page }, testInfo) => {
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("phone-document-view-upload.png");
 });
+
+// The page lead (ADR-0020 §2) on the two archetypes that have it.
+for (const slug of ["grouped-list", "detail-overview"]) {
+  test(`${slug}-lead`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
+    await page.goto(`/#/a/${slug}?variant=lead`);
+    await page.waitForSelector('[data-slot="page-lead"]');
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`${slug}-lead.png`);
+  });
+}

@@ -1,14 +1,15 @@
 "use client";
 import * as React from "react";
 import type { ClassValue } from "clsx";
-import { PageHeader, type PageHeaderProps, type PageTitleStep } from "./PageHeader";
+import { PageHeader, useBackLink, type PageHeaderProps, type PageTitleStep } from "./PageHeader";
 import { NestedPageHeading } from "./NestedPageHeading";
 import { SurfaceFrame } from "./SurfaceFrame";
 import { BandChrome, ToolbarBand, ToolbarLeadContext, has, type FilterLabels } from "./ToolbarBand";
 import { HeadingHostContext } from "../ui/heading-host";
 import { PageFrameContext, RaisedSurfaceContext } from "./surface";
 import { cn } from "../../lib/utils";
-import { renderHeaderActions, type HeaderActions } from "./HeaderActions";
+import { LeadHeading, LeadPanel, type PageLead, type RecordLead } from "./LeadPanel";
+import { collapseSecondary, demotePrimary, renderHeaderActions, type HeaderActions } from "./HeaderActions";
 
 export type PageFrameProps = {
   /** The page title — passed once. Renders as the `PageHeader` `<h1>`
@@ -102,6 +103,16 @@ export type PageFrameProps = {
    * host-titled.
    */
   titleStep?: PageTitleStep;
+  /**
+   * Shell-owned slot (not in `PageShellFrameProps`): the page's one lead
+   * (ADR-0020 §2), typed and forwarded only by a shell whose contract has it.
+   * With a `title` of its own (`PageLead`) it renders between the page header
+   * and the body. Without one (`RecordLead`) it holds the page header itself:
+   * the `h1`, badges and actions render inside it, the primary inline and every
+   * other action behind `⋯`. Ignored when nested or host-titled: the parent
+   * owns the page.
+   */
+  lead?: PageLead | RecordLead;
   /** Structural classes on the page root (width presets, the full-bleed
    *  marker). Never appearance (ADR-0004). */
   className?: ClassValue;
@@ -127,6 +138,7 @@ export type PageShellFrameProps = Omit<
   | "backLabel"
   | "renderBackLink"
   | "trailing"
+  | "lead"
 >;
 
 /**
@@ -200,11 +212,13 @@ export function PageFrame({
   className,
   body = "frame",
   titleStep = "display",
+  lead,
 }: PageFrameProps): React.ReactElement {
   // `renderHeaderActions` returns `null` when nothing would render; `has(actions)`
   // treats that as absent, so the host-titled / nested / default paths keep the
   // same rendering for an empty typed object as the old `undefined` did.
   const actions = actionsProp ? renderHeaderActions(actionsProp) ?? undefined : undefined;
+  const backLink = useBackLink({ backHref, backLabel, renderBackLink });
   const nested = React.useContext(PageFrameContext);
   const hostTitled = React.useContext(HeadingHostContext);
 
@@ -258,6 +272,26 @@ export function PageFrame({
     );
   }
 
+  const ownTitle = lead && "title" in lead ? lead : undefined;
+  const recordLead = ownTitle ? undefined : lead;
+  const leadActions =
+    actionsProp && recordLead ? collapseSecondary(actionsProp)
+      : actionsProp && ownTitle?.action ? demotePrimary(actionsProp)
+        : undefined;
+  const header = (
+    <PageHeader
+      titleStep={titleStep}
+      title={title}
+      subtitle={subtitle}
+      badges={badges}
+      icon={icon}
+      backHref={recordLead ? undefined : backHref}
+      backLabel={backLabel}
+      renderBackLink={renderBackLink}
+      actions={leadActions ? renderHeaderActions(leadActions) ?? undefined : actions}
+    />
+  );
+
   return (
     <div
       className={cn(
@@ -265,17 +299,21 @@ export function PageFrame({
         className,
       )}
     >
-      <PageHeader
-        titleStep={titleStep}
-        title={title}
-        subtitle={subtitle}
-        badges={badges}
-        icon={icon}
-        backHref={backHref}
-        backLabel={backLabel}
-        renderBackLink={renderBackLink}
-        actions={actions}
-      />
+      {recordLead ? (
+        <div className="space-y-1.5">
+          {backLink && <div>{backLink}</div>}
+          <LeadPanel line={recordLead.line} header={header} content={recordLead.content} />
+        </div>
+      ) : (
+        header
+      )}
+      {ownTitle && (
+        <LeadPanel
+          line={ownTitle.line}
+          header={<LeadHeading title={ownTitle.title} action={ownTitle.action} renderLink={ownTitle.renderLink} />}
+          content={ownTitle.content}
+        />
+      )}
       <PageFrameContext.Provider value={true}>
         {body === "stack" ? (
           <RaisedSurfaceContext.Provider value={false}>

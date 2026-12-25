@@ -2,6 +2,7 @@
 import * as React from "react";
 import { cn } from "../../../lib/utils";
 import { PageFrame, type PageFrameProps } from "../../layout/PageFrame";
+import type { RecordLead } from "../../layout/LeadPanel";
 import { StatTile } from "../../layout/StatTile";
 import { StatTileRow } from "../../layout/StatTileRow";
 import { RaisedSurfaceContext } from "../../layout/surface";
@@ -69,6 +70,13 @@ export type DetailOverviewShellProps = DetailOverviewTitleProps & {
    * embedded tables. Ignored under `layout="rail"` (the rail manages widths).
    */
   width?: "none" | "md" | "lg" | "xl";
+  /**
+   * The page's one lead (ADR-0020 §2): the record's header moves onto the
+   * filled surface, with a line above the title and free content below it (the
+   * record's progress). `actions.primary` stays inline, every other action goes
+   * behind `⋯`. Pass `{}` for the header alone. Not rendered under a parent page.
+   */
+  lead?: RecordLead;
   /** Master data (rail). Composed section primitives — structure, not appearance. */
   summary?: React.ReactNode;
   /**

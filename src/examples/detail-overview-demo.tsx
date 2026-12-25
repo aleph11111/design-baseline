@@ -37,6 +37,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { IconAvatar } from "@/components/ui/icon-avatar";
 import { formatFigure } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { DetailOverviewLeadDemo } from "./lead-demo";
 import { useAppDensity } from "@/components/ui/toolbar-band";
 import { COL_HEADER_CLASS, OVERLINE_CLASS } from "@/components/layout/overline";
 import { NestedPageHeading } from "@/components/layout/NestedPageHeading";
@@ -174,6 +175,8 @@ export function DetailOverviewDemo(): React.ReactElement {
   // actions cluster, on the h1 (the shell) and on an h2 (`NestedPageHeading`). From `@xl` the row must wrap the
   // cluster beneath the title instead of squeezing a word mid-token (invariants `titleSqueeze`).
   const worstTitle = typeof window !== "undefined" && window.location.hash.includes("variant=worst-title");
+  // `?variant=lead`: the record's header on the page lead (ADR-0020).
+  const lead = typeof window !== "undefined" && window.location.hash.includes("variant=lead");
   const [layout, setLayout] = React.useState<"vertical" | "rail">("rail");
   const [width, setWidth] = React.useState<"none" | "md" | "lg" | "xl">("md");
   // A ~780px column: what AppShell leaves at a 1133px viewport. The rail must
@@ -185,6 +188,7 @@ export function DetailOverviewDemo(): React.ReactElement {
 
   const subtotal = o.lineItems.reduce((sum, li) => sum + li.qty * li.unitPrice, 0);
 
+  if (lead) return <DetailOverviewLeadDemo />;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">

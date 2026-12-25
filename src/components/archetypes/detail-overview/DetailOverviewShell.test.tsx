@@ -470,3 +470,37 @@ describe("DetailOverviewShell — body inset", () => {
     },
   );
 });
+
+describe("DetailOverviewShell — page lead (ADR-0020)", () => {
+  const props = {
+    ...slots,
+    backHref: "/orders",
+    backLabel: "Orders",
+    badges: <span>Paid</span>,
+    actions: { primary: { label: "Ship" }, secondary: [{ label: "Invoice" }, { label: "Print" }] },
+    lead: { line: "Order", content: <div>path</div> },
+  };
+
+  it("holds the record's header: one h1, the badges, the primary and the ⋯ menu; the back link stays above", () => {
+    const { container } = render(<DetailOverviewShell {...props} />);
+    const panel = container.querySelector('[data-slot="page-lead"]') as HTMLElement;
+    const h1s = container.querySelectorAll("h1");
+    expect(h1s).toHaveLength(1);
+    expect(panel.contains(h1s[0]!)).toBe(true);
+    for (const text of ["Order", "Paid", "path"]) expect(panel.textContent).toContain(text);
+    expect(Array.from(panel.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Ship", expect.any(String)]);
+    expect(container.textContent).not.toContain("Invoice"); // in the closed menu
+    expect(panel.contains(container.querySelector('a[href="/orders"]'))).toBe(false);
+  });
+
+  it("nested under a parent page there is no lead, only the nested heading", () => {
+    const { container } = render(
+      <PageFrame title="Customer">
+        <DetailOverviewShell {...props} />
+      </PageFrame>,
+    );
+    expect(container.querySelector('[data-slot="page-lead"]')).toBeNull();
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect(container.querySelector("h2")!.textContent).toContain("Order #1042");
+  });
+});
