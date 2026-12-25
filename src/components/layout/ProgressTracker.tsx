@@ -40,6 +40,7 @@ export type ProgressTrackerProps = {
   className?: string;
 };
 
+/** @deprecated Use `ProgressPath` with labelled steps (ADR-0020 §3): per-step states, phases, sideways scroll. Stays until its last user has moved. */
 export function ProgressTracker({
   steps,
   className,

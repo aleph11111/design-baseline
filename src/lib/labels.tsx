@@ -132,6 +132,7 @@ export type BaselineLabels = {
   completed: string;
   current: string;
   upcoming: string;
+  choicePending: string;
 };
 
 export const labelsEn: BaselineLabels = {
@@ -249,6 +250,7 @@ export const labelsEn: BaselineLabels = {
   completed: "completed",
   current: "current",
   upcoming: "upcoming",
+  choicePending: "choice pending",
 };
 
 export const labelsDe: BaselineLabels = {
@@ -366,6 +368,7 @@ export const labelsDe: BaselineLabels = {
   completed: "abgeschlossen",
   current: "aktuell",
   upcoming: "ausstehend",
+  choicePending: "Wahl offen",
 };
 
 const BaselineLabelsContext = React.createContext<BaselineLabels>(labelsEn);

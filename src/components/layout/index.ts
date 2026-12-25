@@ -26,6 +26,7 @@ export {
   type ProgressStep,
   type ProgressTrackerProps,
 } from "./ProgressTracker";
+export { ProgressPath, type ProgressPathProps, type ProgressPathStep } from "./ProgressPath";
 export {
   MetricList,
   MetricRow,

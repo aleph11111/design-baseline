@@ -16,6 +16,8 @@ import {
   NestedPageHeading,
   PageFrame,
   PageHeader,
+  ProgressPath,
+  type ProgressPathStep,
   ProgressTracker,
   SectionCard,
   SectionHeading,
@@ -54,6 +56,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { DetailOverviewShell } from "@/components/archetypes/detail-overview";
 import { RowActionsMenu } from "@/components/archetypes/shared";
 import { AppHeader } from "@/components/layout/Header";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -762,6 +765,67 @@ function ProgressTrackerDemo() {
   );
 }
 
+const pathSteps = (total: number, done: number): ProgressPathStep[] =>
+  Array.from({ length: total }, (_, i) => ({ state: i < done ? "done" : i === done ? "current" : "open" }));
+
+const WORKSHOP_STEPS: ProgressPathStep[] = [
+  { label: "Inspection", phase: "Intake", state: "done" },
+  { label: "Quote", phase: "Intake", state: "done" },
+  { label: "Order parts", phase: "Parts", state: "done" },
+  { label: "Delivery", phase: "Parts", state: "done" },
+  { label: "Drivetrain", phase: "Workshop", state: "current" },
+  { label: "Brakes", phase: "Workshop", state: "open" },
+  { label: "Wheels", phase: "Workshop", state: "open" },
+  { label: "New battery", phase: "Upgrade", state: "choice" },
+  { label: "Test ride", phase: "Handover", state: "open" },
+  { label: "Service reminder", phase: "Handover", state: "open" },
+];
+
+function ProgressPathDemo() {
+  const cases: [string, ProgressPathStep[]][] = [
+    ["0 steps (renders nothing)", []],
+    ["1 step", pathSteps(1, 0)],
+    ["4 steps, all done", pathSteps(4, 4)],
+    ["10 steps", pathSteps(10, 4)],
+    ["12 steps, none done", pathSteps(12, 0)],
+    ["13 steps (plain bar)", pathSteps(13, 5)],
+    ["Gap in the done steps, one choice pending", [{ state: "done" }, { state: "open" }, { state: "done" }, { state: "current" }, { state: "open" }, { state: "choice" }]],
+  ];
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        {cases.map(([name, steps]) => (
+          <Variant key={name} label={name}>
+            <div className="rounded-surface border bg-card p-5">
+              <ProgressPath steps={steps} label={`${steps.filter((s) => s.state === "done").length} of ${steps.length} steps`} />
+            </div>
+          </Variant>
+        ))}
+        <Variant label="Right-to-left">
+          <div dir="rtl" className="rounded-surface border bg-card p-5">
+            <ProgressPath steps={pathSteps(6, 2)} label="2 of 6 steps, right to left" />
+          </div>
+        </Variant>
+      </div>
+      <Variant label="Labelled steps: the line, grouped by phase">
+        <div className="rounded-surface border bg-card p-5">
+          <ProgressPath steps={WORKSHOP_STEPS} label="4 of 10 jobs" />
+        </div>
+      </Variant>
+      <Variant label="Labelled steps, right-to-left">
+        <div dir="rtl" className="rounded-surface border bg-card p-5">
+          <ProgressPath steps={WORKSHOP_STEPS} label="4 of 10 jobs, right to left" />
+        </div>
+      </Variant>
+      <Variant label="On a page's lead: both forms">
+        <DetailOverviewShell title="Cargo bike" lead={{ line: "Repair order", content: <ProgressPath steps={WORKSHOP_STEPS} label="4 of 10 jobs on the lead" /> }} width="none" />
+        <div className="h-4" />
+        <DetailOverviewShell title="City bike" lead={{ content: <ProgressPath steps={pathSteps(10, 4)} label="4 of 10 steps on the lead" /> }} width="none" />
+      </Variant>
+    </div>
+  );
+}
+
 function MetricListDemo() {
   return (
     <div className="max-w-sm space-y-8">
@@ -1343,6 +1407,7 @@ export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "app-header-phone", displayName: "AppHeader (phone width)", Demo: AppHeaderPhoneDemo },
   { slug: "control-density", displayName: "Control density (AppShell density)", Demo: ControlDensityDemo },
   { slug: "phone-frame", displayName: "PhoneShell / PhoneFrame (phone surface)", Demo: PhoneFrameLayoutDemo },
+  { slug: "progress-path", displayName: "ProgressPath (snake / line)", Demo: ProgressPathDemo },
   { slug: "page-lead", displayName: "Page lead (grouped-list · detail-overview)", Demo: PageLeadDemo },
 ];
 

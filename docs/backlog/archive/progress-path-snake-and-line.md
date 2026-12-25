@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-24
-status: ready
+status: done
 model: opus
 model_reason: "new primitive with two derived forms, accessibility and right-to-left"
 value: normal
@@ -23,14 +23,14 @@ ADR 0020 §3 shows progress as a path of real steps. This slice (package B3) add
 
 ## What to do
 
-- [ ] Give every step its own state: done, current, open or choice pending. Done steps need not come first.
-- [ ] Derive the form from the data: steps without labels render the snake (four per row, every second row reversed), labelled steps render the line, grouped by phase, scrolling sideways when narrow.
-- [ ] Render the existing `Progress` bar from 13 unlabelled steps on.
-- [ ] Mark states by shape as well as colour: check mark, filled dot (`--marker`), empty ring, question mark.
-- [ ] Give the snake `role="progressbar"` with the accessible name the phone status bar has today; give the line a list with `aria-current="step"`.
-- [ ] Keep it legible on the page background and on a `--primary` surface, mirror it right-to-left, and add no load animation.
-- [ ] Mark `ProgressTracker` as deprecated in its JSDoc and in `docs/STYLE.md`.
-- [ ] Add a gallery layout demo with 0, 1, 4, 10, 12 and 13 steps and one case with a gap in the done steps.
+- [x] Give every step its own state: done, current, open or choice pending. Done steps need not come first.
+- [x] Derive the form from the data: steps without labels render the snake (four per row, every second row reversed), labelled steps render the line, grouped by phase, scrolling sideways when narrow.
+- [x] Render the existing `Progress` bar from 13 unlabelled steps on.
+- [x] Mark states by shape as well as colour: check mark, filled dot (`--marker`), empty ring, question mark.
+- [x] Give the snake `role="progressbar"` with the accessible name the phone status bar has today; give the line a list with `aria-current="step"`.
+- [x] Keep it legible on the page background and on a `--primary` surface, mirror it right-to-left, and add no load animation.
+- [x] Mark `ProgressTracker` as deprecated in its JSDoc and in `docs/STYLE.md`.
+- [x] Add a gallery layout demo with 0, 1, 4, 10, 12 and 13 steps and one case with a gap in the done steps.
 
 ## Acceptance
 

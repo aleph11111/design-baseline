@@ -33,6 +33,7 @@ export type RecordLead = Pick<PageLead, "line" | "content">;
 const KEEP = {
   "--lead-fill": "var(--primary)",
   "--lead-ink": "var(--primary-foreground)",
+  "--lead-marker": "var(--marker, var(--primary))",
 } as React.CSSProperties;
 const TURN = {
   "--background": "var(--lead-fill)",
@@ -47,6 +48,10 @@ const TURN = {
   "--secondary-foreground": "var(--lead-ink)",
   "--border": "var(--lead-ink) / 0.3",
   "--input": "var(--lead-ink) / 0.7",
+  // ProgressPath's current step: a disc in the ink with the brand's marker on it.
+  "--path-disc": "hsl(var(--lead-ink))",
+  "--path-dot": "hsl(var(--lead-marker))",
+  "--path-surface": "hsl(var(--lead-fill))",
 } as React.CSSProperties;
 
 /**

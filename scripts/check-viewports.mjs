@@ -89,7 +89,7 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length); // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -739,11 +739,16 @@ for (const { surface, url, device, want } of ROLE_PAGES) {
       await page.goto(gallery.url + url);
       for (const [selector] of Object.values(want)) await page.waitForSelector(selector, { state: "attached", timeout: 10000 });
       await page.addStyleTag({ content: ROLE_CSS });
-      await page.waitForTimeout(400); // colour transitions
-      const bad = await page.evaluate((w) => Object.entries(w).flatMap(([role, [selector, prop, value]]) => {
+      const read = () => page.evaluate((w) => Object.entries(w).flatMap(([role, [selector, prop, value]]) => {
         const got = getComputedStyle(document.querySelector(selector))[prop];
         return got === value ? [] : [`${role}: ${selector} ${prop} is ${got}, want ${value}`];
       }), want);
+      let bad = await read();
+      // Colours arrive through CSS transitions; poll, a fixed wait fails on a loaded machine.
+      for (let i = 0; bad.length && i < 50; i++) {
+        await page.waitForTimeout(100);
+        bad = await read();
+      }
       report(label, { failures: bad, knownGaps: [] });
     } catch (e) {
       report(label, fail(e.message.split("\n")[0]));
@@ -811,6 +816,50 @@ for (const slug of ["grouped-list", "detail-overview"]) {
     } finally {
       await ctx?.close();
     }
+  }
+}
+
+// ProgressPath (ADR-0020 §3) at the phone: every step count and the gap case fit
+// without a sideways page scroll, the line opens at its current step, and both
+// forms start at the right edge under dir="rtl" with their glyphs unmirrored.
+for (const theme of ["light", "dark"]) {
+  const label = `progress-path @ phone (${theme})`;
+  let ctx;
+  try {
+    ctx = await browser.newContext(devices.phone);
+    await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
+    const page = await ctx.newPage();
+    await page.goto(`${gallery.url}/#/l/progress-path`);
+    await page.waitForSelector('[data-slot="progress-path"]', { timeout: 10000 });
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(300);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const doc = document.documentElement;
+      if (doc.scrollWidth > doc.clientWidth) out.push(`page scrolls sideways: ${doc.scrollWidth}px in ${doc.clientWidth}px`);
+      const mid = (el) => { const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
+      const snakes = [...document.querySelectorAll('svg[data-slot="progress-path"]')];
+      const lines = [...document.querySelectorAll('[data-slot="progress-path"][data-scroll-region]')];
+      if (snakes.length !== 7 || lines.length !== 3) out.push(`${snakes.length} snakes and ${lines.length} lines, want 7 and 3`);
+      for (const line of lines) {
+        const box = line.getBoundingClientRect();
+        const x = mid(line.querySelector('[aria-current="step"] > :last-child'));
+        if (Math.abs(x - (box.left + box.width / 2)) > 2) out.push(`line opens with its current step at ${Math.round(x)}, not centred in ${Math.round(box.left)}-${Math.round(box.right)}`);
+      }
+      for (const cue of document.querySelectorAll('[data-slot="scroll-cue"]')) if (getComputedStyle(cue).getPropertyValue("--tw-gradient-from").replace(/\s/g, "") === "rgba(0,0,0,0)") out.push("a line's scroll cue has no colour");
+      const rtlSnake = document.querySelector('[dir="rtl"] svg[role="progressbar"]');
+      const marks = rtlSnake ? [...rtlSnake.querySelectorAll("[data-state]")].map(mid) : [];
+      if (!(marks[0] > marks[1])) out.push("rtl snake does not start at the right edge");
+      const names = [...document.querySelectorAll('[dir="rtl"] ol > li > :last-child')].map(mid);
+      if (!(names[0] > names[1])) out.push("rtl line does not start at the right edge");
+      for (const m of document.querySelectorAll('[dir="rtl"] [data-state]')) if (m.getScreenCTM().a < 0) { out.push("a glyph is mirrored under rtl"); break; }
+      return out;
+    });
+    report(label, { failures: bad, knownGaps: [] });
+  } catch (e) {
+    report(label, fail(e.message.split("\n")[0]));
+  } finally {
+    await ctx?.close();
   }
 }
 

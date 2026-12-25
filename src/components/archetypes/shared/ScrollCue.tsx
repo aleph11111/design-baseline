@@ -44,7 +44,7 @@ export function ScrollCue({
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    const update = () => setMore(Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 1);
     update();
     el.addEventListener("scroll", update, { passive: true });
     // Absent in jsdom (consumer tests): the cue just stays off there.
@@ -75,7 +75,7 @@ export function ScrollCue({
           data-slot="scroll-cue"
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-gradient-to-l to-transparent print:hidden",
+            "pointer-events-none absolute inset-y-0 end-0 z-20 w-12 bg-gradient-to-l rtl:bg-gradient-to-r to-transparent print:hidden",
             cueClassName,
           )}
         />
