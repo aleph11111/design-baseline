@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-24
-status: ready
+status: done
 model: opus
 model_reason: "changes the shared phone frame and three contracts"
 value: normal
