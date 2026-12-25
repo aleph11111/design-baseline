@@ -26,8 +26,7 @@ export interface QueueLabels {
   done: string;
 }
 
-const defaultLabels: QueueLabels = {
-  undo: "Undo",
+const defaultLabels: Omit<QueueLabels, "undo"> = {
   remaining: (left, total) => `${left} of ${total} left`,
   done: "All caught up",
 };
@@ -99,8 +98,9 @@ export function PhoneDecisionQueueShell<T>({
   back,
   labels,
 }: PhoneDecisionQueueShellProps<T>): React.ReactElement {
-  const L = { ...defaultLabels, ...labels };
-  const fallback = useLabels().errorFallback;
+  const shared = useLabels();
+  const L = { ...defaultLabels, undo: shared.undo, ...labels };
+  const fallback = shared.errorFallback;
   const item = items[0];
   const [pending, setPending] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<string | null>(null);

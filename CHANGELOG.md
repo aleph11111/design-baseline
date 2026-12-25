@@ -2,6 +2,14 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.130.0
+
+- **Added (`editable-table` 1.0, contract 1.0, ADR-0021):** a `kind: page` archetype for correcting one to three values on many rows: typing with Enter / arrow keys, paste from a spreadsheet, shift-click ranges, bulk actions, undo, and one save. Exports `EditableTableShell`, `useCellDrafts`, `parseClipboardGrid`. Scaffold with `design-baseline new-page editable-table <Name>`.
+- **Added (labels):** `changedCells`, `invalidCells`, `cellsPasted`, `undo`, `discardChanges`.
+- **Changed (`phone-decision-queue`):** the Undo button takes the shared `undo` label, so it is German in a German app. The `undo` prop label still wins.
+- **Consumer:** none. A project that passes a complete `BaselineLabels` object must add the five labels.
+- **Breaking:** no.
+
 ## v0.129.0
 
 - **Changed (phone surface, ADR-0020 §5):** from `md` up, `PhoneShell` shows the same nav as the top row of the header surface instead of a bar at the bottom, and every phone page's content is one centred column of at most 1040px. Below `md` nothing changes but the label fix below.

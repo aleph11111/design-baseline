@@ -89,6 +89,7 @@ Widening a leaf util is cheap; a downstream typecheck break is not. See
 | D3 | settings-sections | page | brickshop-manager |
 | Pr | print-statement | page | controlling-app |
 | Sb | structure-builder | page | controlling-app |
+| Et | editable-table | page | brickshop-manager |
 | Td | transaction-document | page | brickshop-manager |
 | J | crud-dialog | dialog | brickshop-manager |
 | K | grouped-list | page | hk-crm |

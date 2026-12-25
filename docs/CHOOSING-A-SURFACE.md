@@ -1,7 +1,7 @@
 ---
 slug: choosing-a-surface
 kind: methodology
-version: 2.6
+version: 2.7
 status: locked
 governs: [A, B, C, J, K, D3, F2, M]
 ---
@@ -218,6 +218,7 @@ across all of them.
 | Present a formal, itemized, printable document | **report (R)** | line items + totals, meant to be read / exported / printed | it's an interactive, editable set → **A** / **M**; it's a wide multi-page statement for print-to-PDF → **Pr** |
 | Print a wide financial statement to PDF | **print-statement (Pr)** | a print-only route with no app chrome; multi-column tables over several A4 pages, scope fixed by the route | it's one bounded invoice-shaped document → **R**; the user still re-scopes it with filters → **F** |
 | Build or edit a hierarchical structure from a pool of items | **structure-builder (Sb)** | an editable line tree (reorder, re-parent) beside a palette of items to place, a coverage check, versions and a template list with New / clone | the structure is only read → **F** / **R**; the rows are flat and edited one by one → **D2** / **A** |
+| Correct the same one to three values on many rows | **editable-table (Et)** | prices, stock counts, minimums: typed or pasted down a column, changed in bulk, saved together | a row needs its whole form → **A** / **D2** with **J**; the cell is the crossing of two entities → **M** |
 | Show one sales order, offer or purchase order and its next step | **transaction-document (Td)** | a document with a money table, a state machine and one next action; related documents form a chain (lead › offer › purchase order) | it's a record with free sections and no money table → **C**; it's a finished document to read or print → **R** / **Pr** |
 | Triage a time-ordered stream of events | **feed-inbox (H)** | scannable events / notifications, read-or-act | entries are anchored to dates you navigate → **calendar** |
 | Place time-anchored entries on a grid | **calendar** | day / week / month position carries meaning | order matters but the date does not → **H** |
@@ -321,6 +322,9 @@ Only one level is followed: a page importing a module that imports the screen st
 ---
 
 ## Revision log
+
+- **2.7** (2026-12-26) — Part 2 adds **editable-table (Et)**: many rows of one
+  kind whose one to three key values are corrected in place and saved together.
 
 - **2.6** (2026-12-10) — Step zero: the work surface / phone surface split
   (ADR-0019). A route group picks `AppShell` or `PhoneShell` by its primary
