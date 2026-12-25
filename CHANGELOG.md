@@ -2,6 +2,14 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.127.0
+
+- **Added (layout, ADR-0020 §3):** `ProgressPath` draws progress as real steps, each with its own state (`done`, `current`, `open`, `choice`). Unlabelled steps render the snake (the plain `Progress` bar from 13 steps), labelled steps the line, grouped by phase. New type exports `ProgressPathProps`, `ProgressPathStep`; new label key `choicePending`.
+- **Deprecated:** `ProgressTracker`. It still ships and renders as before.
+- **Fixed:** `ScrollCue` shows its fade at the inline end under `dir="rtl"` (it sat at the right edge and never switched off).
+- **Consumer:** a project that passes a complete `BaselineLabels` object must add `choicePending`. New progress displays use `ProgressPath`; existing `ProgressTracker` users can stay for now.
+- **Breaking:** no.
+
 ## v0.126.0
 
 - **Added (`grouped-list` 4.9, contract 4.8; `detail-overview` 4.12, contract 4.7; ADR-0020 §2):** optional typed `lead`, the page's one surface filled with `--primary`. On `grouped-list` it is `{ line?, title, content?, action?, renderLink? }` between the page header and the first card. On `detail-overview` it is `{ line?, content? }` and holds the record's own header: the `h1`, badges and primary action render inside it, every other action goes behind `⋯`, the back link stays above. No lead renders under a parent page. Beside a lead with an `action` the header's primary renders as a secondary button. New type exports `PageLead`, `RecordLead`.

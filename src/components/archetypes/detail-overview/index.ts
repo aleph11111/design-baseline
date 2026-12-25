@@ -15,7 +15,7 @@ export type { DetailSectionProps } from "./DetailSection";
 export { StatTileRow, type StatTileRowProps } from "../../layout";
 export { StatTile, type StatTileProps } from "../../layout";
 
-// ProgressTracker (lifecycle stepper) + MetricList/MetricRow (the rail's compact
+// ProgressTracker (lifecycle stepper, deprecated in favour of layout's ProgressPath) + MetricList/MetricRow (the rail's compact
 // "figures at a glance" readout) are shared layout primitives, re-exported here
 // as part of the Command Rail vocabulary (Amendment v2.3).
 export {
