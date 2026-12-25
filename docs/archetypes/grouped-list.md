@@ -339,7 +339,8 @@ Use the work-queue variant when the rows are documents moving through a workflow
 
 ## Version log
 
-- **4.8 (2026-12-24)** — optional page `lead` between the header and the section cards (ADR-0020 §2). Additive.- **4.7** — Page-level detail: the shell takes `list-with-detail`'s detail props
+- **4.8 (2026-12-24)** — optional page `lead` between the header and the section cards (ADR-0020 §2). Additive.
+- **4.7** — Page-level detail: the shell takes `list-with-detail`'s detail props
   and renders one detail overlay for the selected row from whichever section
   holds it. Forbidden #5 narrows to a detail inside a section. Additive.
 - **4.6** — Work-queue variant: step-keyed groups with a toned count and one

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-// The lead's ink and focus ring are `--primary-foreground` on `--primary`; its secondary text is that ink at 85%.
+// The lead's secondary text is `--primary-foreground` at 85% on `--primary`. The rendered focus ring is
+// measured in the browser (`scripts/check-viewports.mjs`).
 const css = readFileSync("src/styles/tokens.css", "utf8");
 const panel = readFileSync("src/components/layout/LeadPanel.tsx", "utf8");
 const role = (theme: ":root" | ".dark", name: string) => {
@@ -19,10 +20,9 @@ const contrast = (a: number[], b: number[]) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-it.each([":root", ".dark"] as const)("%s: ring >= 3:1 and secondary text >= 4.5:1 on the lead's fill", (theme) => {
+it.each([":root", ".dark"] as const)("%s: secondary text >= 4.5:1 on the lead's fill", (theme) => {
   const fill = role(theme, "primary");
   const ink = role(theme, "primary-foreground");
   const alpha = Number(panel.match(/"--muted-foreground": "var\(--lead-ink\) \/ ([\d.]+)"/)![1]);
-  expect(contrast(ink, fill)).toBeGreaterThanOrEqual(3);
   expect(contrast(ink.map((v, i) => v * alpha + fill[i]! * (1 - alpha)), fill)).toBeGreaterThanOrEqual(4.5);
 });
