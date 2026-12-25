@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-24
-status: ready
+status: done
 model: opus
 model_reason: "new primitive with two derived forms, accessibility and right-to-left"
 value: normal
