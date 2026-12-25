@@ -35,7 +35,7 @@ const NAV_INK = headerInk("--phone-nav-fill", "--phone-nav-ink");
  */
 export function PhoneShell({ nav, children }: PhoneShellProps) {
   const L = useLabels();
-  const navOnTop = !useIsMobile();
+  const navOnTop = !useIsMobile(true);
   const bar = (
     <BottomNav
       {...nav}

@@ -15,7 +15,7 @@ status: locked
 A **phone task form** is one short task done on a phone: enter the fields,
 tap the one primary action, see it succeed or fail without losing the action.
 Its defining rule: **the primary action is always within thumb reach.** It is
-pinned in the phone frame's action bar, above the bottom navigation, while the
+pinned in the phone frame's action bar on the lower edge, while the
 fields scroll; it shows its own pending state, and a failure is reported right
 above it. The action bar never disappears.
 
@@ -48,7 +48,7 @@ From top to bottom, inside the phone shell:
    control. No side-by-side fields, no multi-column grid, no sections with
    their own save.
 3. **Action bar** — one primary action (it submits the form) and at most one
-   secondary action (cancel, skip). Sticky above the bottom navigation, inside
+   secondary action (cancel, skip). Sticky on the lower edge, on a phone above the navigation, inside
    the safe area. An inline error line sits at the top of the bar when the
    last submit failed.
 
@@ -93,7 +93,7 @@ Rules:
   fields.
 - The action bar is always rendered (all six states above).
 - One column at every width. The form never widens into a grid.
-- Content never scrolls under the action bar or the bottom navigation.
+- Content never scrolls under the action bar or the navigation.
 
 ## Responsive behaviour
 
@@ -122,7 +122,7 @@ breaks the lock.
   action bar, which stays visible while the form scrolls.
 - While submitting, the button shows pending and the bar remains; on error the
   message renders inline above the bar and the bar does not disappear.
-- The action bar sits inside the safe area above the bottom navigation.
+- The action bar sits inside the safe area on the lower edge, on a phone above the navigation.
 - Every tap target measures at least 44px at the phone device.
 
 ## Version log

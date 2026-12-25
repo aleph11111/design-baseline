@@ -2,7 +2,7 @@
 key: Pdq
 slug: phone-decision-queue
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: brickshop-manager (page-level detail: /mobile/sourcing/triage - MobileSourcingTriage, TriageQueueView, MobileTriageLayout)
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec - single-consumer shape kept under the baseline-first rule; roadmap phone-surface-archetype-family)
@@ -35,6 +35,7 @@ A phone page where **one card fills the viewport and the operator decides it** b
 - Every tap target is at least 44px.
 - A tap on a control inside the card reaches that control; the card starts a drag only after the pointer has moved a few pixels, and a cancelled touch never decides.
 - The page does not scroll vertically; all four safe-area insets are honoured.
+- From tablet width up the card and its controls keep to one column of at most 640px; the card still fills the height.
 - The viewport-owning mode belongs to this archetype; a page never chooses it.
 - The consumer owns the queue: the archetype removes nothing itself. The item leaves the queue when the consumer's decision handler succeeds.
 

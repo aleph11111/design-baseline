@@ -22,7 +22,7 @@ describe("PhoneShell", () => {
     const { container } = shell(<p>body</p>);
     const root = container.firstElementChild!;
     expect(root.getAttribute("data-slot")).toBe("phone-shell");
-    const navEl = screen.getByRole("navigation", { name: "Main navigation" });
+    const navEl = screen.getByRole("navigation", { name: "Bottom navigation" });
     expect(root.contains(navEl)).toBe(true);
     expect(container.querySelector("[data-sidebar]")).toBeNull();
   });
@@ -54,7 +54,7 @@ describe("PhoneShell by width", () => {
   it.each([
     [true, "Bottom navigation", ["page", "nav"]],
     [false, "Main navigation", ["nav", "page"]],
-  ])("below md: %s, one landmark named %s in document order %j", (mobile, name, order) => {
+  ])("phone width %s: one landmark named %s in document order %j", (mobile, name, order) => {
     atWidth(mobile);
     const { container } = shell(<p>body</p>);
     expect(screen.getAllByRole("navigation")).toHaveLength(1);

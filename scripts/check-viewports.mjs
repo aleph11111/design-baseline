@@ -111,7 +111,10 @@ const readRing = (page) => page.evaluate(() => {
   return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
 });
 
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3 + PHONE_PAGES.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes + the phone-surface pages from md up
+// The header's own layouts (line, path beside its text, the nav above a decision) in a project's brand.
+const WIDE_BRANDED = ["phone-status-overview?state=steps", "phone-task-form?state=decision", "phone-detail-stack?state=line"]
+  .flatMap((route) => ["light", "dark"].map((theme) => ({ slug: `${route}&brand=clinic`, theme })));
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3 + PHONE_PAGES.length + WIDE_BRANDED.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes + the phone-surface pages from md up, and its header layouts branded in both themes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -984,15 +987,40 @@ for (const slug of PHONE_PAGES) {
 // for a form or thread); the action bar on the window's lower edge; nothing scrolls
 // sideways, an owned page not at all. One page per slug, resized; four at a time.
 const FORM_COLUMN = ["phone-task-form", "phone-thread", "phone-decision-queue"];
-const wideCheck = async (slug) => {
+const wideCheck = async ({ slug, theme = "light" }) => {
   const bad = [];
   let ctx;
   try {
     ctx = await browser.newContext({ viewport: { width: 768, height: 900 }, reducedMotion: "reduce" });
+    await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
     const page = await ctx.newPage();
     await page.goto(`${gallery.url}/#/phone/${slug}`);
     await page.waitForSelector('[data-slot="phone-shell"] h1', { timeout: 10000 });
     await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400); // colour transitions
+    // The nav's own text, the active item on its pill and the rest on the bar: 4.5:1.
+    bad.push(...(await page.evaluate(() => {
+      const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const over = (...colors) => {
+        for (const c of colors) { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); }
+        return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const lum = (rgb) => rgb.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const nav = document.querySelector('[data-slot="phone-shell"] > nav');
+      const bar = getComputedStyle(nav).backgroundColor;
+      const items = [...nav.querySelectorAll("span")].filter((s) => s.querySelector("svg"));
+      const fills = new Set();
+      const out = items.flatMap((item) => {
+        const css = getComputedStyle(item);
+        fills.add(css.backgroundColor);
+        const fill = over(bar, css.backgroundColor);
+        const [hi, lo] = [lum(fill), lum(over(`rgb(${fill})`, css.color))].sort((a, b) => b - a);
+        const r = (hi + 0.05) / (lo + 0.05);
+        return r >= 4.5 ? [] : [`nav item "${item.textContent}" is ${r.toFixed(2)}:1, want 4.5:1`];
+      });
+      if (fills.size < 2) out.push("the active nav item has no pill of its own");
+      return out;
+    })));
     for (const width of [768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(200);
@@ -1032,7 +1060,7 @@ const wideCheck = async (slug) => {
             if (at.some((r, i) => i > 0 && (r.left < at[i - 1].left - 1 || (near(r.left, at[i - 1].left) && r.top < at[i - 1].bottom)))) out.push("status cards leave the source order");
           }
           return out;
-        }, { end, form: FORM_COLUMN.includes(slug.split("?")[0]), cards: slug === "phone-status-overview" });
+        }, { end, form: FORM_COLUMN.includes(slug.split("?")[0]), cards: slug === "phone-status-overview" || slug.includes("state=steps") });
         bad.push(...found.map((f) => `${width}px${end ? ", end of scroll" : ""}: ${f}`));
       }
     }
@@ -1046,9 +1074,9 @@ const wideCheck = async (slug) => {
   } finally {
     await ctx?.close();
   }
-  report(`${slug} @ 768/1280/1920 (phone surface from md up)`, { failures: bad, knownGaps: [] });
+  report(`${slug} @ 768/1280/1920 (phone surface from md up, ${theme})`, { failures: bad, knownGaps: [] });
 };
-const wideQueue = [...PHONE_PAGES];
+const wideQueue = [...PHONE_PAGES.map((slug) => ({ slug })), ...WIDE_BRANDED];
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (wideQueue.length) await wideCheck(wideQueue.shift());
 }));
