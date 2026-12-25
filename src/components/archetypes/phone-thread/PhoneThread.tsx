@@ -111,6 +111,7 @@ export function PhoneThread({
   return (
     <PhoneFrame
       title={title}
+      column="form"
       back={back}
       actions={{
         primary: {

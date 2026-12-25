@@ -18,6 +18,16 @@ Every page archetype renders through `AppShell` + `PageFrame`, a desktop work su
 4. **`kind: "phone-page"`** joins `page`, `component` and `dialog` in `MANIFEST.json`, with the same fields as a page entry. Its slug starts with `phone-`, and only its slug does (`verify:manifest` enforces both ways). The gallery renders phone pages on `#/phone/<slug>` inside `PhoneShell`, outside `AppShell`; `check:viewports` checks them at the phone device only, strict.
 5. **Hard rule 12 names the surface:** a work-surface page renders exactly one `kind: "page"` shell, a phone-surface page exactly one `kind: "phone-page"` shell, and no page imports `PhoneFrame`.
 
+## Amendment, 2026-12-25: from `md` up (ADR 0020 §5)
+
+A phone route is also opened on a desktop: patients follow a link on a laptop. From the `md` breakpoint:
+
+- **§2:** the same nav, one landmark, is the top row of the header surface instead of the bottom bar. `PhoneShell` owns `--phone-nav-top` for it; `--phone-nav-h` is only the bottom inset there. Its place in the document follows, so focus order matches the screen.
+- **§3:** the action bar sits on the window's lower edge. Content is one centred column of at most 1040px. The archetype picks the column: a form, a thread and the decision queue keep to 640px at the same left edge.
+- **§4:** `check:viewports` checks every phone page at the phone device, strict, and its layout at 768, 1280 and 1920px.
+
+The phone stays the primary device: a phone page is designed there, and nothing changes below `md`.
+
 ## Rejected alternatives
 
 - **One combined `PhoneShell`** that is both layout and per-page frame. The back control, title and action bar are per page; the nav and insets are per route group. Merged, every page re-mounts the nav.

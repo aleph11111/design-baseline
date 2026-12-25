@@ -26,12 +26,12 @@ const renderForm = (props: Partial<PhoneTaskFormProps> = {}) =>
 const bar = (c: HTMLElement) => c.querySelector('[data-slot="phone-frame-action-bar"]');
 
 describe("PhoneTaskForm", () => {
-  it("As an operator, I open a phone route on my phone and it renders through one phone archetype with a back header, bottom nav and a sticky action bar", () => {
+  it("As an operator, I open a phone route on my phone and it renders through one phone archetype with a back header, one nav and a sticky action bar", () => {
     const { container } = renderForm();
     expect(container.querySelector('[data-slot="phone-shell"] [data-slot="phone-frame"]')).not.toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "New lot" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Bottom navigation" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeTruthy();
     expect(bar(container)?.contains(screen.getByRole("button", { name: "Save" }))).toBe(true);
   });
 

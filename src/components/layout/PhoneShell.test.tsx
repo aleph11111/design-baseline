@@ -22,7 +22,7 @@ describe("PhoneShell", () => {
     const { container } = shell(<p>body</p>);
     const root = container.firstElementChild!;
     expect(root.getAttribute("data-slot")).toBe("phone-shell");
-    const navEl = screen.getByRole("navigation", { name: "Bottom navigation" });
+    const navEl = screen.getByRole("navigation", { name: "Main navigation" });
     expect(root.contains(navEl)).toBe(true);
     expect(container.querySelector("[data-sidebar]")).toBeNull();
   });
@@ -43,6 +43,23 @@ describe("PhoneShell", () => {
     // kept visible at every width: the phone surface has no sidebar to fall back to
     expect(navCls).toContain("md:flex");
     expect(navCls).not.toContain("md:hidden");
+  });
+});
+
+describe("PhoneShell by width", () => {
+  const atWidth = (mobile: boolean) =>
+    vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: mobile, addEventListener: () => {}, removeEventListener: () => {} }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    [true, "Bottom navigation", ["page", "nav"]],
+    [false, "Main navigation", ["nav", "page"]],
+  ])("below md: %s, one landmark named %s in document order %j", (mobile, name, order) => {
+    atWidth(mobile);
+    const { container } = shell(<p>body</p>);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(screen.getByRole("navigation", { name })).toBeTruthy();
+    expect([...container.firstElementChild!.children].map((c) => (c.tagName === "NAV" ? "nav" : "page"))).toEqual(order);
   });
 });
 
@@ -103,7 +120,7 @@ describe("PhoneFrame", () => {
     const frame = container.querySelector('[data-slot="phone-frame"]')!;
     expect(frame.getAttribute("data-viewport")).toBe("owned");
     expect(frame.className).toContain("overflow-hidden");
-    expect(frame.className).toContain("h-[calc(100dvh-var(--phone-nav-h,0px)-env(safe-area-inset-top))]");
+    expect(frame.className).toContain("h-[calc(100dvh-var(--phone-nav-top,0px)-var(--phone-nav-h,0px)-env(safe-area-inset-top))]");
     expect(frame.querySelector('[data-slot="phone-frame-body"]')!.className).toContain("overflow-hidden");
     expect(frame.querySelector('[data-slot="phone-frame-action-bar"]')!.className).not.toContain("sticky");
     cleanup();

@@ -123,7 +123,7 @@ export function PhoneLookupList<T extends string = string>({
       <div
         data-slot="phone-lookup-search"
         data-phone-pinned
-        className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 -mt-4 space-y-2 border-b border-border bg-background px-4 py-3"
+        className="sticky top-[calc(env(safe-area-inset-top)+var(--phone-nav-top,0px)+3.5rem)] z-20 -mx-4 -mt-4 space-y-2 border-b border-border bg-background px-4 py-3 md:mx-0 md:bg-surface-page md:px-0"
       >
         <SearchInput
           type="search"

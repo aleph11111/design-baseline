@@ -57,8 +57,19 @@ export interface PhoneFrameProps {
    * queue). Chosen by the archetype, never by the page.
    */
   viewport?: "scroll" | "owned";
+  /**
+   * From `md` up: `"page"` (default) lets the content use the whole centred
+   * column (1040px), `"form"` keeps it to one reading column of 640px at the
+   * same left edge. No effect below `md`. Chosen by the archetype.
+   */
+  column?: "page" | "form";
   children: React.ReactNode;
 }
+
+/** From `md` up the content sits in one centred column of 1040px; fills and lines still span the window. */
+export const PHONE_COLUMN = "md:px-[max(1rem,calc((100%-65rem)/2))]";
+/** The same left edge, at most 640px wide. */
+const FORM_COLUMN = "md:pl-[max(1rem,calc((100%-65rem)/2))] md:pr-[max(1rem,calc(100%-40rem-max(1rem,(100%-65rem)/2)))]";
 
 const ROLES = ["background", "foreground", "primary", "primary-foreground", "muted-foreground", "muted", "accent", "accent-foreground", "secondary", "secondary-foreground", "border", "input", "ring"] as const;
 
@@ -69,7 +80,7 @@ const ROLES = ["background", "foreground", "primary", "primary-foreground", "mut
  * `var(--brand-header-foreground) / 0.85` is invalid while the role is unset,
  * which is what makes its fallback apply.
  */
-function headerInk(fill: string, ink: string): { keep: React.CSSProperties; turn: React.CSSProperties } {
+export function headerInk(fill: string, ink: string): { keep: React.CSSProperties; turn: React.CSSProperties } {
   const page = (role: string) => `var(--page-${role})`;
   const inkOr = (role: string) => `var(${ink}, ${page(role)})`;
   return {
@@ -135,7 +146,7 @@ function ActionButton({ action, variant }: { action: PhoneAction; variant: "defa
       form={action.form}
       variant={variant}
       size="lg"
-      className="flex-1 px-4"
+      className="flex-1 px-4 md:min-w-40 md:flex-none"
       onClick={action.onClick}
       disabled={action.disabled || action.pending}
       aria-busy={action.pending || undefined}
@@ -151,7 +162,7 @@ function ActionButton({ action, variant }: { action: PhoneAction; variant: "defa
  * Rendered only by `kind: "phone-page"` archetypes inside `PhoneShell`; a page
  * never imports it (RULES.md rule 12).
  */
-export function PhoneFrame({ title, line, band, attention, back, headerActions, actions, viewport = "scroll", children }: PhoneFrameProps) {
+export function PhoneFrame({ title, line, band, attention, back, headerActions, actions, viewport = "scroll", column = "page", children }: PhoneFrameProps) {
   const L = useLabels();
   const owned = viewport === "owned";
   return (
@@ -161,13 +172,13 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
       className={cn(
         "flex flex-col",
         owned
-          ? "h-[calc(100dvh-var(--phone-nav-h,0px)-env(safe-area-inset-top))] overflow-hidden"
+          ? "h-[calc(100dvh-var(--phone-nav-top,0px)-var(--phone-nav-h,0px)-env(safe-area-inset-top))] overflow-hidden"
           : "flex-1",
       )}
     >
       {line && (
         <div data-slot="phone-frame-line" className="relative z-40">
-          <HeaderBlock attention={attention} end={false} className="flex min-h-11 items-center gap-2 px-4">
+          <HeaderBlock attention={attention} end={false} className={cn("flex min-h-11 items-center gap-2 px-4", PHONE_COLUMN)}>
             <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{line.name}</p>
             {line.actions?.map((a) => (
               <Button key={a.label} type="button" variant="link" onClick={a.onClick} className="shrink-0 px-1 font-normal underline">
@@ -180,9 +191,9 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
       <header
         data-slot="phone-frame-header"
         data-attention={attention || undefined}
-        className={cn("z-30", !owned && "sticky top-[env(safe-area-inset-top)]")}
+        className={cn("z-30", !owned && "sticky top-[calc(env(safe-area-inset-top)+var(--phone-nav-top,0px))]")}
       >
-        <HeaderBlock attention={attention} end className="flex min-h-14 items-center gap-1 px-2">
+        <HeaderBlock attention={attention} end className="flex min-h-14 items-center gap-1 px-2 md:px-[max(0.5rem,calc((100%-66rem)/2))]">
           {back && (
             <Button
               type="button"
@@ -210,7 +221,7 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
           <HeaderBlock
             attention={attention}
             end
-            className="border-b-0 px-4 pb-[calc(0.75rem+var(--brand-header-radius,0px)/4)] pt-[calc(1rem+var(--brand-header-radius,0px)/2)]"
+            className={cn("border-b-0 px-4 pb-[calc(0.75rem+var(--brand-header-radius,0px)/4)] pt-[calc(1rem+var(--brand-header-radius,0px)/2)]", PHONE_COLUMN)}
           >
             {band}
           </HeaderBlock>
@@ -218,7 +229,7 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
       )}
       <div
         data-slot="phone-frame-body"
-        className={cn("flex-1 p-4", band != null && "pt-[calc(var(--brand-header-radius,0px)*0.6)]", owned && "min-h-0 overflow-hidden")}
+        className={cn("flex-1 p-4", column === "form" ? FORM_COLUMN : PHONE_COLUMN, band != null && "pt-[calc(var(--brand-header-radius,0px)*0.6)]", owned && "min-h-0 overflow-hidden")}
       >
         {children}
       </div>
@@ -227,6 +238,7 @@ export function PhoneFrame({ title, line, band, attention, back, headerActions, 
           data-slot="phone-frame-action-bar"
           className={cn(
             "z-30 border-t border-border bg-background px-4 py-3",
+            FORM_COLUMN,
             !owned && "sticky bottom-[var(--phone-nav-h,0px)]",
           )}
         >

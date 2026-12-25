@@ -40,6 +40,8 @@ export type BaselineLabels = {
   previous: string;
   more: string;
   bottomNav: string;
+  /** The phone surface's nav from the `md` breakpoint up, where it is at the top. */
+  mainNav: string;
   openMoreMenu: string;
   toggleSidebar: string;
   pagination: string;
@@ -165,6 +167,7 @@ export const labelsEn: BaselineLabels = {
   previous: "Previous",
   more: "More",
   bottomNav: "Bottom navigation",
+  mainNav: "Main navigation",
   openMoreMenu: "Open more menu",
   toggleSidebar: "Toggle Sidebar",
   pagination: "pagination",
@@ -283,6 +286,7 @@ export const labelsDe: BaselineLabels = {
   previous: "Zurück",
   more: "Mehr",
   bottomNav: "Untere Navigation",
+  mainNav: "Hauptnavigation",
   openMoreMenu: "Weitere Optionen öffnen",
   toggleSidebar: "Seitenleiste umschalten",
   pagination: "Seitennavigation",

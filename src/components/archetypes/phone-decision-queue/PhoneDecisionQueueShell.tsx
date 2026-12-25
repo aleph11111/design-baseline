@@ -258,6 +258,7 @@ export function PhoneDecisionQueueShell<T>({
       title={title}
       back={back}
       viewport="owned"
+      column="form"
       actions={
         status || item === undefined
           ? undefined

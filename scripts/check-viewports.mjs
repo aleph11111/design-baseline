@@ -5,7 +5,8 @@
 // AppShell's wide-desk column steps (ADR-0007 amendment 2026-09-29; this
 // absorbed check-desk-width.mjs), and writes a contact sheet of every page at
 // the devices for operator review.
-// Every `kind: phone-page` archetype runs at the phone device only (ADR-0019).
+// Every `kind: phone-page` archetype runs strictly at the phone device, and its
+// layout from `md` up at 768, 1280 and 1920px (ADR-0019, amended by ADR-0020 §5).
 // Run: npm run check:viewports  (builds gallery-dist first, uses local Chrome).
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +22,7 @@ const PAGES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archetypes/MANIFE
   .archetypes.filter((a) => a.kind === "page")
   .map((a) => a.slug);
 // Phone-surface pages (ADR-0019): `kind: "phone-page"` entries plus PhoneFrame's own
-// two viewport-mode demos, checked at the phone device only, strict (no gaps), on
+// two viewport-mode demos, checked at the phone device, strict (no gaps), on
 // the gallery's phone route (`#/phone/<slug>`, inside PhoneShell, outside AppShell).
 const PHONE_ARCHETYPES = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/archetypes/MANIFEST.json"), "utf8"))
   .archetypes.filter((a) => a.kind === "phone-page")
@@ -110,7 +111,7 @@ const readRing = (page) => page.evaluate(() => {
   return { ratio: (hi + 0.05) / (lo + 0.05), color: outer.color };
 });
 
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3 + PHONE_PAGES.length; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes + the phone-surface pages from md up
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -867,7 +868,7 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-// Phone surface (ADR-0019): every phone page at the phone device only, strict —
+// Phone surface (ADR-0019): every phone page at the phone device, strict —
 // the page invariants with no known gaps, plus the PhoneShell/PhoneFrame
 // contract: the shell marker, the action bar wholly above BottomNav (at the top
 // and at the end of a scrolling body), and no page-level scroll in owned mode.
@@ -977,6 +978,80 @@ for (const slug of PHONE_PAGES) {
     await ctx?.close();
   }
 }
+
+// The phone surface from `md` up (ADR-0020 §5): one nav landmark, at the top and
+// first in the document; the content in one centred column of at most 1040px (640px
+// for a form or thread); the action bar on the window's lower edge; nothing scrolls
+// sideways, an owned page not at all. One page per slug, resized; four at a time.
+const FORM_COLUMN = ["phone-task-form", "phone-thread", "phone-decision-queue"];
+const wideCheck = async (slug) => {
+  const bad = [];
+  let ctx;
+  try {
+    ctx = await browser.newContext({ viewport: { width: 768, height: 900 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto(`${gallery.url}/#/phone/${slug}`);
+    await page.waitForSelector('[data-slot="phone-shell"] h1', { timeout: 10000 });
+    await page.waitForLoadState("networkidle");
+    for (const width of [768, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(200);
+      for (const end of [false, true]) {
+        await page.evaluate((e) => window.scrollTo(0, e ? document.documentElement.scrollHeight : 0), end);
+        await page.waitForTimeout(50);
+        const found = await page.evaluate(({ end, form, cards }) => {
+          const out = [];
+          const W = document.documentElement.clientWidth;
+          const H = window.innerHeight;
+          const box = (el) => el.getBoundingClientRect();
+          const near = (a, b) => Math.abs(a - b) <= 1;
+          const navs = [...document.querySelectorAll('nav, [role="navigation"]')].filter((n) => box(n).height > 0);
+          if (navs.length !== 1) return [`${navs.length} navigation landmarks, want 1`];
+          const [nav] = navs;
+          const header = document.querySelector('[data-slot="phone-frame-header"]');
+          if (!near(box(nav).top, 0)) out.push(`nav top ${Math.round(box(nav).top)}px, want 0`);
+          if (!(nav.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING)) out.push("nav comes after the page in the document");
+          if (box(header).top < box(nav).bottom - 1) out.push(`header (${Math.round(box(header).top)}px) under the nav (${Math.round(box(nav).bottom)}px)`);
+          if (end && document.documentElement.scrollHeight > H + 200 && !near(box(header).top, box(nav).bottom)) out.push("title row not pinned under the nav");
+          if (document.documentElement.scrollWidth > W) out.push(`page scrolls sideways: ${document.documentElement.scrollWidth}px`);
+          const frame = document.querySelector('[data-slot="phone-frame"]');
+          if (frame.dataset.viewport === "owned" && document.documentElement.scrollHeight > H) out.push("owned page scrolls");
+          const body = document.querySelector('[data-slot="phone-frame-body"]');
+          const css = getComputedStyle(body);
+          const left = box(body).left + parseFloat(css.paddingLeft);
+          const column = body.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+          const page = Math.min(1040, W - 32);
+          if (!near(column, form ? Math.min(640, page) : page)) out.push(`content column ${Math.round(column)}px, want ${form ? Math.min(640, page) : page}px`);
+          if (!near(left, (W - page) / 2)) out.push(`content starts at ${Math.round(left)}px, want ${(W - page) / 2}px`);
+          for (const el of body.children) if (box(el).width > 0 && (box(el).left < left - 1 || box(el).right > left + column + 1)) out.push(`content leaves its column: ${el.dataset.slot ?? el.tagName}`);
+          const bar = document.querySelector('[data-slot="phone-frame-action-bar"]');
+          if (bar && !near(box(bar).bottom, H)) out.push(`action bar ends at ${Math.round(box(bar).bottom)}px, want ${H}px`);
+          if (cards) {
+            const at = [...document.querySelectorAll('[data-slot="phone-status-card"]')].map((c) => box(c));
+            if (new Set(at.map((r) => Math.round(r.left))).size !== 2) out.push("status cards are not in two columns");
+            if (at.some((r, i) => i > 0 && (r.left < at[i - 1].left - 1 || (near(r.left, at[i - 1].left) && r.top < at[i - 1].bottom)))) out.push("status cards leave the source order");
+          }
+          return out;
+        }, { end, form: FORM_COLUMN.includes(slug.split("?")[0]), cards: slug === "phone-status-overview" });
+        bad.push(...found.map((f) => `${width}px${end ? ", end of scroll" : ""}: ${f}`));
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const file = `${slug.replace(/[^\w-]/g, "_")}--phone-wide.jpg`;
+    await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 70 });
+    shots.push({ slug, name: "phone-wide", file, problems: bad });
+  } catch (e) {
+    bad.push(e.message.split("\n")[0]);
+  } finally {
+    await ctx?.close();
+  }
+  report(`${slug} @ 768/1280/1920 (phone surface from md up)`, { failures: bad, knownGaps: [] });
+};
+const wideQueue = [...PHONE_PAGES];
+await Promise.all(Array.from({ length: 4 }, async () => {
+  while (wideQueue.length) await wideCheck(wideQueue.shift());
+}));
 
 // The phone header surface (ADR-0020 §4) in a project's brand: one filled surface for the line, title and
 // path, readable text, a title row that stays while the rest scrolls away, and a decision's own colour.
@@ -1104,11 +1179,11 @@ gallery.close();
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const rows = [...PAGES, "analytics-dashboard-edit", "matrix-grid-inspector", "matrix-grid-workbench", ...TD_VARIANTS.map(([, shot]) => shot), ...SWF_VARIANTS.map(([, shot]) => shot), "grouped-list-work-queue", ...PHONE_PAGES].map((slug) => {
-  const cells = Object.keys(devices).filter((name) => !PHONE_PAGES.includes(slug) || name === "phone").map((name) => {
+  const cells = (PHONE_PAGES.includes(slug) ? ["phone", "phone-wide"] : Object.keys(devices)).map((name) => {
     const s = shots.find((x) => x.slug === slug && x.name === name);
     if (!s) return `<figure class="bad"><figcaption>${name}: not rendered</figcaption></figure>`;
     const note = s.problems.length ? `<ul>${s.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
-    return `<figure class="${s.problems.length ? "bad" : ""}"><a href="${s.file}"><img src="${s.file}" loading="lazy" alt="${slug} at ${name}"></a><figcaption>${name} ${devices[name].viewport.width}x${devices[name].viewport.height}</figcaption>${note}</figure>`;
+    return `<figure class="${s.problems.length ? "bad" : ""}"><a href="${s.file}"><img src="${s.file}" loading="lazy" alt="${slug} at ${name}"></a><figcaption>${name}${devices[name] ? ` ${devices[name].viewport.width}x${devices[name].viewport.height}` : " 1280x900"}</figcaption>${note}</figure>`;
   });
   return `<section><h2>${slug}</h2><div class="row">${cells.join("")}</div></section>`;
 });

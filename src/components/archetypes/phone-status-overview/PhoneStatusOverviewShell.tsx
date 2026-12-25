@@ -203,24 +203,34 @@ export function PhoneStatusOverviewShell({
       headerActions={headerActions}
       band={
         phase === "content" && progress ? (
-          <div data-slot="phone-status-progress" className="space-y-2">
-            {progress.steps && <ProgressPath steps={progress.steps} label={progress.label} />}
-            <p className="text-sm font-medium">{progress.label}</p>
-            {progress.value != null && (
-              <Progress
-                value={Math.min(100, Math.max(0, progress.value))}
-                aria-label={progress.label}
-                aria-valuetext={progress.label}
-                className="h-2"
-              />
-            )}
-            {progress.hint != null && <p className="text-xs text-muted-foreground">{progress.hint}</p>}
+          <div
+            data-slot="phone-status-progress"
+            className={cn("space-y-2", progress.steps && "md:flex md:flex-row-reverse md:items-center md:justify-between md:gap-10 md:space-y-0")}
+          >
+            {progress.steps && <ProgressPath steps={progress.steps} label={progress.label} className="md:shrink md:basis-[30rem]" />}
+            <div className="min-w-0 space-y-2">
+              <p className="text-sm font-medium">{progress.label}</p>
+              {progress.value != null && (
+                <Progress
+                  value={Math.min(100, Math.max(0, progress.value))}
+                  aria-label={progress.label}
+                  aria-valuetext={progress.label}
+                  className="h-2 md:max-w-[40rem]"
+                />
+              )}
+              {progress.hint != null && <p className="text-xs text-muted-foreground">{progress.hint}</p>}
+            </div>
           </div>
         ) : undefined
       }
     >
       {phase === "content" ? (
-        <div data-slot="phone-status-overview" className="flex flex-col gap-3">
+        // From `md` two text columns: the cards fill the first, then the second, so reading
+        // and focus order stay the source order and no row leaves a gap.
+        <div
+          data-slot="phone-status-overview"
+          className="flex flex-col gap-3 md:-mb-3 md:block md:columns-2 md:[&>*]:mb-3 md:[&>*]:break-inside-avoid"
+        >
           {cards.map((c) => (
             <StatusCard key={c.id} card={c} renderLink={renderLink} />
           ))}

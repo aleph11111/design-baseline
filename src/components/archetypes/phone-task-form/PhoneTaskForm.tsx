@@ -64,6 +64,7 @@ export function PhoneTaskForm({ title, task = "entry", line, back, onSubmit, sub
       title={title}
       line={line}
       attention={task === "decision"}
+      column="form"
       back={back}
       actions={{
         primary: {

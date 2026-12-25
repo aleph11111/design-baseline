@@ -2,7 +2,7 @@
 key: PTf
 slug: phone-task-form
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — phone-surface family synthesis, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
 status: locked
@@ -92,13 +92,14 @@ Rules:
 - Exactly one primary action, in the action bar. No submit button inside the
   fields.
 - The action bar is always rendered (all six states above).
-- One column. The form never widens into a grid on a phone.
+- One column at every width. The form never widens into a grid.
 - Content never scrolls under the action bar or the bottom navigation.
 
 ## Responsive behaviour
 
-Phone surface only: checked at the phone device, strict. A phone-surface route
-is not rendered at desktop or tablet widths.
+Designed for the phone and checked there strictly. From tablet width up the
+fields and the action bar keep to one column of at most 640px, and the
+navigation is at the top; the action bar stays on the lower edge.
 
 ## Touch
 
@@ -126,6 +127,8 @@ breaks the lock.
 
 ## Version log
 
+- **1.2** (2026-12-25) — says how the form behaves from tablet width up. It used
+  to say a phone route is not rendered there.
 - **1.1** (2026-12-25) — a task names its kind, entry or decision; a decision's
   header reads the attention role. Optional line above the title. Additive.
 - **1.0** (2026-12-10) — first release: idle, pending, error, loading, empty

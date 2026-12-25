@@ -23,15 +23,15 @@ gate:
 
 ## What to do
 
-- [ ] Render the navigation at the top from `md`, in the header surface, with the same items, landmark and link contract.
-- [ ] Centre the content at 1040px at most.
-- [ ] `phone-status-overview`: two columns from `md`, source order unchanged.
-- [ ] Forms and threads: one column, 640px at most.
-- [ ] Keep the pinned action bar and the full-viewport archetypes correct without a bottom nav.
-- [ ] Check every phone page at 768, 1280 and 1920px in `scripts/check-viewports.mjs`.
-- [ ] Add the amendment to ADR 0019 and correct the phone contracts.
-- [ ] Add a gallery demo in the behandlungskompass palette covering the brand roles, the lead, the path and the phone header.
-- [ ] Bump `package.json` and the MANIFEST entries.
+- [x] Render the navigation at the top from `md`, in the header surface, with the same items, landmark and link contract.
+- [x] Centre the content at 1040px at most.
+- [x] `phone-status-overview`: two columns from `md`, source order unchanged.
+- [x] Forms and threads: one column, 640px at most.
+- [x] Keep the pinned action bar and the full-viewport archetypes correct without a bottom nav.
+- [x] Check every phone page at 768, 1280 and 1920px in `scripts/check-viewports.mjs`.
+- [x] Add the amendment to ADR 0019 and correct the phone contracts.
+- [x] Add a gallery demo in the behandlungskompass palette covering the brand roles, the lead, the path and the phone header.
+- [x] Bump `package.json` and the MANIFEST entries.
 
 ## Acceptance
 

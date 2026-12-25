@@ -41,19 +41,24 @@ interface BottomNavProps {
   /** Extra classes for the nav bar (merged last). `PhoneShell` uses it to keep the
    *  bar visible at every width and to own its height and safe-area insets. */
   className?: string;
+  /** Inline custom properties for the bar. `PhoneShell` sets the header surface's roles with it. */
+  style?: React.CSSProperties;
 }
 
 function NavCell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex-1 min-w-0 flex items-stretch justify-stretch">{children}</div>
+    <div className="flex-1 min-w-0 flex items-stretch justify-stretch md:flex-none">{children}</div>
   );
 }
 
+// From `md` the bar only shows as `PhoneShell`'s top row: icon beside the
+// label, the active item a filled pill.
 const linkClass = (isActive: boolean) =>
   cn(
     "flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
+    "md:min-h-11 md:flex-row md:gap-2 md:rounded-md md:px-3 md:text-sm md:hover:bg-accent",
     "text-muted-foreground hover:text-foreground transition-colors",
-    isActive && "text-primary",
+    isActive && "text-primary md:bg-primary md:text-primary-foreground md:hover:bg-primary md:hover:text-primary-foreground",
   );
 
 export function BottomNav({
@@ -65,6 +70,7 @@ export function BottomNav({
   navLabel: navLabelProp,
   moreMenuLabel: moreMenuLabelProp,
   className,
+  style,
 }: BottomNavProps) {
   const L = useLabels();
   const moreMenuLabel = moreMenuLabelProp ?? L.openMoreMenu;
@@ -75,6 +81,7 @@ export function BottomNav({
   return (
     <nav
       aria-label={navLabel}
+      style={style}
       className={cn("fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-border bg-background flex", className)}
     >
       {items.map((item) => (
@@ -96,11 +103,7 @@ export function BottomNav({
               onClick={() => setOpen(true)}
               aria-label={moreMenuLabel}
               aria-expanded={open}
-              className={cn(
-                "flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium",
-                "text-muted-foreground hover:text-foreground transition-colors",
-                open && "text-primary",
-              )}
+              className={linkClass(open)}
             >
               <MoreHorizontal className="h-5 w-5" />
               <span>{moreLabel}</span>
