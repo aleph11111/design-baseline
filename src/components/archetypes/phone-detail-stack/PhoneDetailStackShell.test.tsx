@@ -21,6 +21,13 @@ const bar = (c: HTMLElement) =>
   c.querySelector('[data-slot="phone-frame-action-bar"]');
 
 describe("PhoneDetailStackShell", () => {
+  it("puts the line above the title", () => {
+    const { container } = render(<PhoneDetailStackShell title="Lot 1042" line={{ name: "Harbour Street" }} cards={cards} />);
+    const line = container.querySelector('[data-slot="phone-frame-line"]')!;
+    expect(line.textContent).toBe("Harbour Street");
+    expect(line.nextElementSibling?.getAttribute("data-slot")).toBe("phone-frame-header");
+  });
+
   it("renders each card with its title, status chip and label/value facts through PhoneFrame", () => {
     const { container } = render(
       <PhoneDetailStackShell

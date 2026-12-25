@@ -2,7 +2,7 @@
 key: Pd
 slug: phone-detail-stack
 kind: phone-page
-version: 1.2
+version: 1.3
 promoted_from: fleet synthesis (consumer evidence listed in MANIFEST.json)
 promoted_at: 2026-12-10
 source_spec_version: n/a (fleet synthesis — no single source spec)
@@ -36,7 +36,9 @@ surface's page frame.
 ## Structure
 
 1. **Header** — the record's name as the page title, and a back control when
-   the page was reached from another page.
+   the page was reached from another page. Optionally a line above the title:
+   who the screen is from, plus one or two small session actions. The line
+   scrolls away, the title row stays.
 2. **Card stack** — one card per group of facts, in reading order. A card has:
    - a **title** naming the group (or the record itself, for the first card);
    - an optional **status chip** — the group's state in words;

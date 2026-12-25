@@ -2,18 +2,28 @@
 import * as React from "react";
 import { PhoneFrame, type PhoneAction, type PhoneFrameProps } from "../../layout/PhoneFrame";
 import { Button } from "../../ui/button";
+import { ProgressPath, type ProgressPathStep } from "../../layout/ProgressPath";
 import { Progress } from "../../ui/progress";
 import { cn } from "../../../lib/utils";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
 import { resolveListState } from "../shared/resolveListState";
 
-/** Where the case stands: a 0–100 value plus the current phase, read as one line. */
-export type PhoneStatusProgress = {
-  /** Percent complete, 0–100. */
-  value: number;
-  /** The current phase ("Phase 3 of 5: treatment"); also the bar's accessible value text. */
+/** Where the case stands: a 0–100 value or the real steps, plus the current phase, read as one line. */
+export type PhoneStatusProgress = (
+  | {
+      /** Percent complete, 0–100. */
+      value: number;
+      steps?: undefined;
+    }
+  | {
+      /** The real steps, drawn as a path. Pick this over `value` whenever the steps are known. */
+      steps: readonly ProgressPathStep[];
+      value?: undefined;
+    }
+) & {
+  /** The current phase ("Phase 3 of 5: treatment"); also the accessible name of the bar or path. */
   label: string;
-  /** Optional context line under the bar ("Next phase from March"). */
+  /** Optional context line under it ("Next phase from March"). */
   hint?: React.ReactNode;
 };
 
@@ -51,10 +61,12 @@ export type PhoneStatusCard = PhoneStatusInfoCard | PhoneStatusDecisionCard;
 export type PhoneStatusOverviewShellProps = {
   /** The screen's title, in the sticky header. */
   title: PhoneFrameProps["title"];
+  /** Name and session actions above the title (the practice; switch person, sign out). Scrolls away. */
+  line?: PhoneFrameProps["line"];
   back?: PhoneFrameProps["back"];
   /** Icon buttons right of the title (switch person, sign out); they stay pinned while the cards scroll. */
   headerActions?: PhoneFrameProps["headerActions"];
-  /** Optional progress header above the cards. */
+  /** Optional progress under the title, on the same header surface. Scrolls away; the title row stays. */
   progress?: PhoneStatusProgress;
   /** The cards, top to bottom. No cards and no progress renders the empty state. */
   cards: PhoneStatusCard[];
@@ -126,6 +138,8 @@ function StatusCard({ card, renderLink }: { card: PhoneStatusCard; renderLink?: 
       data-slot="phone-status-card"
       data-accent={card.accent || undefined}
       aria-labelledby={card.title != null ? headingId : undefined}
+      // Invalid while `--attention-foreground` is unset, so the note then falls back to the muted ink.
+      style={card.accent ? ({ "--note-ink": "var(--attention-foreground) / 0.85" } as React.CSSProperties) : undefined}
       className={cn(
         "rounded-surface border p-4",
         card.accent
@@ -139,7 +153,7 @@ function StatusCard({ card, renderLink }: { card: PhoneStatusCard; renderLink?: 
         </h2>
       )}
       {card.note != null && (
-        <p data-slot="phone-status-note" className={cn("line-clamp-3 break-words text-sm text-muted-foreground", card.title != null && "mt-1")}>
+        <p data-slot="phone-status-note" className={cn("line-clamp-3 break-words text-sm text-[hsl(var(--note-ink,var(--muted-foreground)))]", card.title != null && "mt-1")}>
           {card.note}
         </p>
       )}
@@ -168,6 +182,7 @@ function StatusCard({ card, renderLink }: { card: PhoneStatusCard; renderLink?: 
  */
 export function PhoneStatusOverviewShell({
   title,
+  line,
   back,
   headerActions,
   progress,
@@ -181,21 +196,31 @@ export function PhoneStatusOverviewShell({
 }: PhoneStatusOverviewShellProps): React.ReactElement {
   const phase = resolveListState({ isLoading, error, isEmpty: cards.length === 0 && !progress });
   return (
-    <PhoneFrame title={title} back={back} headerActions={headerActions}>
-      {phase === "content" ? (
-        <div data-slot="phone-status-overview" className="flex flex-col gap-3">
-          {progress && (
-            <div data-slot="phone-status-progress" className="space-y-2">
-              <p className="text-sm font-medium">{progress.label}</p>
+    <PhoneFrame
+      title={title}
+      line={line}
+      back={back}
+      headerActions={headerActions}
+      band={
+        phase === "content" && progress ? (
+          <div data-slot="phone-status-progress" className="space-y-2">
+            {progress.steps && <ProgressPath steps={progress.steps} label={progress.label} />}
+            <p className="text-sm font-medium">{progress.label}</p>
+            {progress.value != null && (
               <Progress
                 value={Math.min(100, Math.max(0, progress.value))}
                 aria-label={progress.label}
                 aria-valuetext={progress.label}
                 className="h-2"
               />
-              {progress.hint != null && <p className="text-xs text-muted-foreground">{progress.hint}</p>}
-            </div>
-          )}
+            )}
+            {progress.hint != null && <p className="text-xs text-muted-foreground">{progress.hint}</p>}
+          </div>
+        ) : undefined
+      }
+    >
+      {phase === "content" ? (
+        <div data-slot="phone-status-overview" className="flex flex-col gap-3">
           {cards.map((c) => (
             <StatusCard key={c.id} card={c} renderLink={renderLink} />
           ))}

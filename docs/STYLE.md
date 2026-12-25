@@ -64,7 +64,9 @@ the dark theme.
 | `--brand-canvas` | complete CSS colour | the canvas step; `--background` for the header slot and the phone surface | The page behind the cards (`surface-canvas`, `surface-page`) |
 | `--brand-chrome` | complete CSS colour | the sunken step | The sidebar surface. A dark chrome also needs `--sidebar-foreground`, `--sidebar-accent*`, `--sidebar-border` and the two roles below |
 | `--sidebar-muted-foreground` / `--sidebar-marker` | HSL triplets | `--muted-foreground` / `--primary` | On the sidebar: group labels / the focus ring and a closed group holding the active page |
-| `--attention` / `--attention-foreground` | HSL triplets | a `--primary` tint / `--card-foreground` | "Someone is needed here" (`attention`, `attention-border`, `attention-foreground`) |
+| `--attention` / `--attention-foreground` | HSL triplets | a `--primary` tint / `--card-foreground` | "Someone is needed here": the decision card and a decision task's header (`attention`, `attention-border`, `attention-foreground`) |
+| `--brand-header` / `--brand-header-foreground` | HSL triplets | `--background` / `--foreground` | The phone surface's header: line, title row and, on `phone-status-overview`, the progress. Set both and the radius together |
+| `--brand-header-radius` | length | `0px` | The lower corners of that header; also spaces the content under it |
 | `--marker` | HSL triplet | `--primary` | The current step on a path (`marker`) |
 | `--font-display` | font stack | `--font-sans` | The page title (both surfaces) and the headline number (`font-display`) |
 | `--radius-surface` | length | `--radius` | Cards and framed surfaces (`rounded-surface`); controls keep `--radius` |

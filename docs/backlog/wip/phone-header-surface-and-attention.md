@@ -23,12 +23,12 @@ ADR 0020 §4 lets a project fill the phone header through the `--brand-header`, 
 
 ## What to do
 
-- [ ] `PhoneFrame`: read the header roles, falling back to today's background, text colour and square edge.
-- [ ] `PhoneFrame`: add a typed line above the title (a name plus small actions such as switch person and sign out) and forward it through the three archetypes.
-- [ ] `phone-status-overview`: render title and progress on the one header surface; the title row stays pinned, the progress scrolls away. `progress` takes optional steps and then shows `ProgressPath`; the percent value stays valid and `hint` stays.
-- [ ] `phone-status-overview`: the accented card reads `--attention`, still with exactly one action.
-- [ ] `phone-task-form`: a task is an entry (default) or a decision; a decision's header reads `--attention`. Write the rule into the contract: a decision records the user's choice between offered options that someone waits for.
-- [ ] Update the three contracts, their MANIFEST entries and `package.json`.
+- [x] `PhoneFrame`: read the header roles, falling back to today's background, text colour and square edge.
+- [x] `PhoneFrame`: add a typed line above the title (a name plus small actions such as switch person and sign out) and forward it through the three archetypes.
+- [x] `phone-status-overview`: render title and progress on the one header surface; the title row stays pinned, the progress scrolls away. `progress` takes optional steps and then shows `ProgressPath`; the percent value stays valid and `hint` stays.
+- [x] `phone-status-overview`: the accented card reads `--attention`, still with exactly one action.
+- [x] `phone-task-form`: a task is an entry (default) or a decision; a decision's header reads `--attention`. Write the rule into the contract: a decision records the user's choice between offered options that someone waits for.
+- [x] Update the three contracts, their MANIFEST entries and `package.json`.
 
 ## Acceptance
 

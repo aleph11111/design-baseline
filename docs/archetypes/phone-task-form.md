@@ -2,7 +2,7 @@
 key: PTf
 slug: phone-task-form
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — phone-surface family synthesis, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
 status: locked
@@ -41,7 +41,9 @@ Pick it over its neighbours:
 From top to bottom, inside the phone shell:
 
 1. **Header** — the task as the title, with an optional back control. Sticky
-   at the top of the screen.
+   at the top of the screen. Optionally a line above the title (who the screen
+   is from, one or two small session actions), which scrolls away. A
+   **decision**'s header reads the attention role.
 2. **Fields** — one column, in reading order. Each field is a label above its
    control. No side-by-side fields, no multi-column grid, no sections with
    their own save.
@@ -49,6 +51,18 @@ From top to bottom, inside the phone shell:
    secondary action (cancel, skip). Sticky above the bottom navigation, inside
    the safe area. An inline error line sits at the top of the bar when the
    last submit failed.
+
+## Decision rule: entry or decision
+
+A task is an **entry** (the default) or a **decision**. It is a decision when
+both hold:
+
+- submitting records the user's choice between options offered to them, and
+- someone waits for that choice.
+
+Everything else is an entry: entering or editing data, however urgent, and
+picking a value from a list as one field among others. The kind is a fact
+about the task, never a way to make a form stand out.
 
 ## States
 
@@ -112,5 +126,7 @@ breaks the lock.
 
 ## Version log
 
+- **1.1** (2026-12-25) — a task names its kind, entry or decision; a decision's
+  header reads the attention role. Optional line above the title. Additive.
 - **1.0** (2026-12-10) — first release: idle, pending, error, loading, empty
   and load-error states; primary pinned in the action bar.

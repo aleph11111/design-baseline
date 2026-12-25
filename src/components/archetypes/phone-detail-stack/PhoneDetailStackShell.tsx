@@ -83,6 +83,8 @@ export type PhoneDetailCard = {
 export type PhoneDetailStackShellProps = {
   /** The record's name, in the sticky header. */
   title: React.ReactNode;
+  /** Name and session actions above the title. Scrolls away. */
+  line?: PhoneFrameProps["line"];
   /** Back control left of the title; the consumer routes. */
   back?: PhoneFrameProps["back"];
   /** The cards, top to bottom. An empty list renders the empty state. */
@@ -257,6 +259,7 @@ function DetailCard({
  */
 export function PhoneDetailStackShell({
   title,
+  line,
   back,
   cards,
   action,
@@ -276,6 +279,7 @@ export function PhoneDetailStackShell({
   return (
     <PhoneFrame
       title={title}
+      line={line}
       back={back}
       actions={
         action && phase === "content"

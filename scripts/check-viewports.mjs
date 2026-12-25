@@ -89,7 +89,7 @@ const failures = [];
 // figure paints over its neighbour; the label column yields first, then the table scrolls.
 // `?variant=rolling`: the same over a rolling thirteen months plus Change — 14 figure columns.
 const SWF_VARIANTS = [["Federation", "statement-with-filters-federation", "?variant=federation", 13], ["Rolling 13 months", "statement-with-filters-rolling", "?variant=rolling", 14]];
-const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes
+const total = PAGES.length * (Object.keys(devices).length + widthSweep.length) + STEPS.length + 1 + 1 + 3 * Object.keys(devices).length + TD_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + SWF_VARIANTS.length * (Object.keys(devices).length + widthSweep.length) + Object.keys(devices).length + 2 + Object.keys(devices).length + widthSweep.length + PHONE_PAGES.length + 1 + 1 + widthSweep.length + 2 * 2 + 2 * (Object.keys(devices).length + widthSweep.length) + 2 + 2 * 3; // + the toolbar-band xl collapse at the tablet device and the sweep widths + the phone-surface pages at phone + + the detail-overview worst-title demo (h1 + nested h2) at the triad and sweep widths + the container-query layout cases + the print-media check + analytics-dashboard edit mode + matrix-grid inspector + matrix-grid workbench + transaction-document variants + statement-with-filters variants + grouped-list work queue + the optional brand roles on both surfaces in both themes + the page lead on its two archetypes + the progress path at the phone in both themes + the branded phone header in both themes
 let n = 0;
 const report = (label, { failures: bad, knownGaps: warn }) => {
   n++;
@@ -971,6 +971,73 @@ for (const slug of PHONE_PAGES) {
     report(label, fail(e.message.split("\n")[0]));
   } finally {
     await ctx?.close();
+  }
+}
+
+// The phone header surface (ADR-0020 §4) in a project's brand: one filled surface for the line, title and
+// path, readable text, a title row that stays while the rest scrolls away, and a decision's own colour.
+for (const theme of ["light", "dark"]) {
+  for (const [name, route, fill] of [
+    ["status path", "phone-status-overview?state=steps&brand=clinic", "--brand-header"],
+    ["decision", "phone-task-form?state=decision&brand=clinic", "--attention"],
+    ["entry", "phone-task-form?brand=clinic", "--brand-header"],
+  ]) {
+    const label = `phone header, ${name}, branded (${theme})`;
+    let ctx;
+    try {
+      ctx = await browser.newContext({ ...devices.phone, reducedMotion: "reduce" });
+      await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      const page = await ctx.newPage();
+      await page.goto(`${gallery.url}/#/phone/${route}`);
+      await page.waitForSelector('[data-slot="phone-frame-header"] h1', { timeout: 10000 });
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(500); // colour transitions
+      const result = await checkPageInvariants(page, devices.phone);
+      const bad = [...result.failures];
+      bad.push(...(await page.evaluate((role) => {
+        const out = [];
+        const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+        const over = (...colors) => { // paints the colours over each other, returns the opaque result
+          for (const c of colors) { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); }
+          return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        };
+        const lum = (rgb) => rgb.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+        const want = over(`hsl(${getComputedStyle(document.documentElement).getPropertyValue(role)})`);
+        const textIn = (root, fill) => {
+          for (const el of root.querySelectorAll("*")) {
+            if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || el.closest("svg") || (root.matches("[data-accent]") && el.closest("button"))) continue; // a card's button has its own fill
+            const r = ratio(over(`rgb(${fill})`, getComputedStyle(el).color), fill);
+            if (r < 4.5) out.push(`"${el.textContent.trim().slice(0, 30)}" is ${r.toFixed(2)}:1, want 4.5:1`);
+          }
+        };
+        const blocks = [...document.querySelectorAll('[data-slot="phone-frame-line"], [data-slot="phone-frame-header"], [data-slot="phone-frame-band"]')];
+        for (const block of blocks) {
+          const got = over(getComputedStyle(block.firstElementChild.firstElementChild).backgroundColor);
+          if (String(got) !== String(want)) out.push(`${block.dataset.slot} fill is rgb(${got}), want ${role} rgb(${want})`);
+          textIn(block, want);
+        }
+        for (const card of document.querySelectorAll("[data-accent]")) textIn(card.querySelector('[data-slot="phone-status-note"]').parentElement, over(getComputedStyle(card).backgroundColor));
+        const doc = document.documentElement;
+        if (doc.scrollWidth > doc.clientWidth) out.push(`page scrolls sideways: ${doc.scrollWidth}px`);
+        return out;
+      }, fill)));
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(100);
+      const [title, band, scrolled, line] = await page.evaluate(() => [
+        document.querySelector('[data-slot="phone-frame-header"] h1').getBoundingClientRect().top,
+        document.querySelector('[data-slot="phone-frame-band"]')?.getBoundingClientRect().bottom ?? -1,
+        window.scrollY,
+        document.querySelector('[data-slot="phone-frame-line"]')?.offsetHeight ?? 0,
+      ]);
+      if (title < 0 || title > 56 + Math.max(0, line - scrolled)) bad.push(`title row not pinned at the end of the scroll (top ${Math.round(title)}px)`);
+      if (name === "status path" && (scrolled === 0 || band > 56)) bad.push(`the path did not scroll away (scrollY ${scrolled}, bottom ${Math.round(band)}px)`);
+      report(label, { failures: bad, knownGaps: result.knownGaps });
+    } catch (e) {
+      report(label, fail(e.message.split("\n")[0]));
+    } finally {
+      await ctx?.close();
+    }
   }
 }
 

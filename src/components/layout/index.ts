@@ -45,6 +45,7 @@ export {
   PhoneFrame,
   type PhoneFrameProps,
   type PhoneFrameActions,
+  type PhoneHeaderLine,
   type PhoneAction,
 } from "./PhoneFrame";
 export { isNavPathActive } from "./navMatch";

@@ -109,6 +109,15 @@ export const PHONE_EXTRA_STATES: Record<string, { state: string; label: string }
     { state: "last", label: "last card" },
     { state: "undo", label: "undo available" },
   ],
+  "phone-status-overview": [
+    { state: "steps", label: "real steps, line above the title" },
+    { state: "steps&brand=clinic", label: "the same in a project's brand" },
+  ],
+  "phone-detail-stack": [{ state: "line&brand=clinic", label: "line above the title, in a project's brand" }],
+  "phone-task-form": [
+    { state: "decision", label: "a decision" },
+    { state: "decision&brand=clinic", label: "a decision in a project's brand" },
+  ],
 };
 
 /** A phone route shown at phone width (390x844) inside the desktop gallery. */

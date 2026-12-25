@@ -2,6 +2,16 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.128.0
+
+- **Added (tokens, ADR-0020 §4):** optional roles `--brand-header`, `--brand-header-foreground` (HSL triplets) and `--brand-header-radius` for the phone surface's header. Unset, every phone page looks as before.
+- **Added (`phone-status-overview` 1.3, contract 1.2; `phone-detail-stack` 1.4, contract 1.3; `phone-task-form` 1.1, contract 1.1):** `line`, a name plus small text actions above the title. It scrolls away; the title row stays.
+- **Added (`phone-status-overview`):** `progress` takes `steps` instead of `value` and draws them as a `ProgressPath`. Title and progress now share the header surface.
+- **Added (`phone-task-form`):** `task="decision"` puts the header on the attention role. The contract says when a task is a decision.
+- **Fixed (`phone-status-overview`):** the accented card's note takes its ink from `--attention-foreground` when that role is set; in a dark theme it could vanish.
+- **Consumer:** none. A project that stacks its own band over a phone page can drop it for `line`. Code that reads `PhoneStatusProgress["value"]` must handle `undefined`.
+- **Breaking:** no.
+
 ## v0.127.0
 
 - **Added (layout, ADR-0020 §3):** `ProgressPath` draws progress as real steps, each with its own state (`done`, `current`, `open`, `choice`). Unlabelled steps render the snake (the plain `Progress` bar from 13 steps), labelled steps the line, grouped by phase. New type exports `ProgressPathProps`, `ProgressPathStep`; new label key `choicePending`.

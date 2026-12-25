@@ -35,6 +35,13 @@ describe("PhoneTaskForm", () => {
     expect(bar(container)?.contains(screen.getByRole("button", { name: "Save" }))).toBe(true);
   });
 
+  it("only a decision's header asks for attention", () => {
+    const attention = (c: HTMLElement) => c.querySelector('[data-slot="phone-frame-header"]')!.hasAttribute("data-attention");
+    expect(attention(renderForm().container)).toBe(false);
+    cleanup();
+    expect(attention(renderForm({ task: "decision" }).container)).toBe(true);
+  });
+
   it("the pinned primary submits the single-column form in the body", () => {
     const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
     const { container } = renderForm({ onSubmit });

@@ -91,13 +91,16 @@
 
     /* ---- OPTIONAL BRAND ROLES (ADR-0020) — unset, the house look applies ----
        Set each one in `:root` AND `.dark`, or in neither: a `:root` value alone
-       also reaches the dark theme. `--brand-*` take a complete CSS colour, the
-       others an HSL triplet like the tokens above. docs/STYLE.md "Optional
+       also reaches the dark theme. `--brand-canvas` and `--brand-chrome` take a
+       complete CSS colour, the others an HSL triplet like the tokens above. docs/STYLE.md "Optional
        brand roles" says what each one paints.
     --brand-canvas: #eaf3f4;
     --brand-chrome: #0a3f4d;
     --sidebar-muted-foreground: 190 38% 82%;
     --sidebar-marker: 25 100% 81%;
+    --brand-header: 192 74% 23%;
+    --brand-header-foreground: 0 0% 100%;
+    --brand-header-radius: 28px;
     --attention: 25 100% 81%;
     --attention-foreground: 192 58% 15%;
     --marker: 21 75% 52%;
