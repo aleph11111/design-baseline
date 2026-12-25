@@ -1381,6 +1381,29 @@ function PageLeadDemo() {
   );
 }
 
+// Every optional brand role in one project's palette (gallery/clinic-brand.css, ADR-0020): the sidebar,
+// canvas and lead, the path, and the phone header at phone width and from `md` up.
+const BRAND_FRAMES = [
+  { label: "Work surface: sidebar, canvas, lead", hash: "/a/grouped-list?variant=lead&brand=clinic", width: 1180, height: 640 },
+  { label: "Progress as a path", hash: "/l/progress-path?brand=clinic", width: 1180, height: 640 },
+  { label: "Phone page from md up", hash: "/phone/phone-status-overview?state=steps&brand=clinic", width: 1180, height: 640 },
+  { label: "Phone page", hash: "/phone/phone-status-overview?state=steps&brand=clinic", width: 390, height: 844 },
+  { label: "A decision", hash: "/phone/phone-task-form?state=decision&brand=clinic", width: 390, height: 844 },
+];
+
+function ProjectBrandDemo() {
+  return (
+    <div className="flex flex-wrap gap-8">
+      {BRAND_FRAMES.map((f) => (
+        <figure key={f.label} className="max-w-full space-y-2">
+          <figcaption className="text-xs text-muted-foreground">{f.label}</figcaption>
+          <iframe title={f.label} src={`#${f.hash}`} width={f.width} height={f.height} className="max-w-full rounded-lg border" />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "button-sizes", displayName: "Button sizes", Demo: ButtonSizesDemo },
   { slug: "page-frame", displayName: "PageFrame", Demo: PageFrameDemo },
@@ -1408,6 +1431,7 @@ export const LAYOUT_PRIMS: LayoutPrim[] = [
   { slug: "control-density", displayName: "Control density (AppShell density)", Demo: ControlDensityDemo },
   { slug: "phone-frame", displayName: "PhoneShell / PhoneFrame (phone surface)", Demo: PhoneFrameLayoutDemo },
   { slug: "progress-path", displayName: "ProgressPath (snake / line)", Demo: ProgressPathDemo },
+  { slug: "project-brand", displayName: "A project's brand (every role set)", Demo: ProjectBrandDemo },
   { slug: "page-lead", displayName: "Page lead (grouped-list · detail-overview)", Demo: PageLeadDemo },
 ];
 

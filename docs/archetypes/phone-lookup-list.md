@@ -2,7 +2,7 @@
 key: PLk
 slug: phone-lookup-list
 kind: phone-page
-version: 1.0
+version: 1.1
 promoted_from: see MANIFEST.json (fleet synthesis, two consumers)
 promoted_at: 2026-12-10
 source_spec_version: n/a (fleet synthesis; design spec docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
@@ -85,7 +85,7 @@ lookup matters most exactly when the primary query found nothing or failed.
 
 ## Locks
 
-- One search band, pinned; the type filter, when present, lives in it.
+- One search band, pinned under the title row at every width; the type filter, when present, lives in it.
 - Cards are the only result presentation. No table, no grid.
 - Every tap target (search input, each type-filter option,
   each card, every fallback-panel control) is at least 44px tall.
@@ -112,6 +112,8 @@ lookup matters most exactly when the primary query found nothing or failed.
 
 ## Version log
 
+- **1.1** (2026-12-25) — from tablet width up the search band pins under the
+  title row there too, below the navigation at the top.
 - **1.0** (2026-12-10) — initial promotion: pinned search with optional type
   filter, multi-field result cards, the five query states, optional fallback
   panel.

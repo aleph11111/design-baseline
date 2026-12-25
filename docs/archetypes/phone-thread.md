@@ -2,7 +2,7 @@
 key: Pt
 slug: phone-thread
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_from: see the MANIFEST entry
 promoted_at: 2026-12-10
 source_spec_version: 1.0
@@ -30,4 +30,5 @@ A **chronological message thread** on the phone surface: messages run oldest to 
 1. Order is chronological, oldest first. The consumer supplies the order; the archetype never sorts.
 2. The composer is the only action bar content; the send action is disabled while the field is blank or a send is pending.
 3. Every tap target is at least 44px.
-4. The consumer owns data, sending and routing; the archetype owns layout and states.
+4. From tablet width up the messages and the composer keep to one column of at most 640px.
+5. The consumer owns data, sending and routing; the archetype owns layout and states.

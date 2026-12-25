@@ -45,7 +45,7 @@ itself (RULES.md rule 12).
 - **Header actions** — optional, at most a few icon actions (notifications,
   messages), each opening a popover or sheet. They stay pinned beside the title
   while the grid scrolls, every one a full touch target, and never widen the page. Page
-  navigation does not go here: the bottom navigation owns it.
+  navigation does not go here: the phone surface's navigation owns it.
 
 ## Layers 4–6 — The tile grid
 

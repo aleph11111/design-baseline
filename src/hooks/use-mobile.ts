@@ -9,9 +9,9 @@ const noop = () => {};
 /**
  * Seeded synchronously from `matchMedia` so the first paint is already correct
  * (no desktop-first flash). The server snapshot is `false`: SSR markup matches
- * the desktop render.
+ * the desktop render. `unknown` is the answer where there is no viewport to ask.
  */
-function useBelow(breakpoint: number) {
+function useBelow(breakpoint: number, unknown = false) {
   const query = `(max-width: ${breakpoint - 1}px)`;
   // jsdom (consumer test suites rendering a PageFrame) has no matchMedia.
   const has = typeof window !== "undefined" && typeof window.matchMedia === "function";
@@ -24,12 +24,13 @@ function useBelow(breakpoint: number) {
     },
     [has, query],
   );
-  const getSnapshot = () => (has ? window.matchMedia(query).matches : false);
-  return React.useSyncExternalStore(subscribe, getSnapshot, () => false);
+  const getSnapshot = () => (has ? window.matchMedia(query).matches : unknown);
+  return React.useSyncExternalStore(subscribe, getSnapshot, () => unknown);
 }
 
-export function useIsMobile() {
-  return useBelow(MOBILE_BREAKPOINT);
+/** `unknown`: what to assume on the server and in jsdom. Pass `true` on a phone-first surface. */
+export function useIsMobile(unknown = false) {
+  return useBelow(MOBILE_BREAKPOINT, unknown);
 }
 
 /** Viewport narrower than `xl` (1280px) — the toolbar band collapses into the filter sheet. */

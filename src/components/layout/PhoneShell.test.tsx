@@ -46,6 +46,23 @@ describe("PhoneShell", () => {
   });
 });
 
+describe("PhoneShell by width", () => {
+  const atWidth = (mobile: boolean) =>
+    vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: mobile, addEventListener: () => {}, removeEventListener: () => {} }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    [true, "Bottom navigation", ["page", "nav"]],
+    [false, "Main navigation", ["nav", "page"]],
+  ])("phone width %s: one landmark named %s in document order %j", (mobile, name, order) => {
+    atWidth(mobile);
+    const { container } = shell(<p>body</p>);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(screen.getByRole("navigation", { name })).toBeTruthy();
+    expect([...container.firstElementChild!.children].map((c) => (c.tagName === "NAV" ? "nav" : "page"))).toEqual(order);
+  });
+});
+
 describe("PhoneFrame", () => {
   it("renders header (back + h1 title), body and the action bar after the body", () => {
     const onBack = vi.fn();
@@ -103,7 +120,7 @@ describe("PhoneFrame", () => {
     const frame = container.querySelector('[data-slot="phone-frame"]')!;
     expect(frame.getAttribute("data-viewport")).toBe("owned");
     expect(frame.className).toContain("overflow-hidden");
-    expect(frame.className).toContain("h-[calc(100dvh-var(--phone-nav-h,0px)-env(safe-area-inset-top))]");
+    expect(frame.className).toContain("h-[calc(100dvh-var(--phone-nav-top,0px)-var(--phone-nav-h,0px)-env(safe-area-inset-top))]");
     expect(frame.querySelector('[data-slot="phone-frame-body"]')!.className).toContain("overflow-hidden");
     expect(frame.querySelector('[data-slot="phone-frame-action-bar"]')!.className).not.toContain("sticky");
     cleanup();

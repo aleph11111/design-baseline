@@ -2,6 +2,17 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.129.0
+
+- **Changed (phone surface, ADR-0020 §5):** from `md` up, `PhoneShell` shows the same nav as the top row of the header surface instead of a bar at the bottom, and every phone page's content is one centred column of at most 1040px. Below `md` nothing changes but the label fix below.
+- **Changed (`phone-status-overview` 1.4, contract 1.3):** two card columns from `md` up, source order unchanged.
+- **Changed (`phone-task-form` 1.2, contract 1.2; `phone-thread` 1.2, contract 1.2; `phone-decision-queue` 1.1, contract 1.1):** one column of at most 640px from `md` up.
+- **Changed (`phone-lookup-list` 1.2, contract 1.1):** the pinned search band sits under the top nav.
+- **Fixed (`BottomNav`):** long item labels are cut off with an ellipsis; at phone width they ran into each other.
+- **Added (layout):** label `mainNav`, the nav's accessible name at the top. `nav.navLabel` still overrides it at every width.
+- **Consumer:** look at every phone route at desktop width after the bump; this reaches all of them. Drop a wrapper that limited the width. A project that passes a complete `BaselineLabels` object must add `mainNav`. Server markup and jsdom keep the phone form ("Bottom navigation"); a browser test at desktop width finds "Main navigation".
+- **Breaking:** no.
+
 ## v0.128.0
 
 - **Added (tokens, ADR-0020 §4):** optional roles `--brand-header`, `--brand-header-foreground` (HSL triplets) and `--brand-header-radius` for the phone surface's header. Unset, every phone page looks as before.

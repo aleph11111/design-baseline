@@ -34,7 +34,7 @@ analytics-dashboard.
 - **Read-only.** No action bar, no filters, no edit. Everything that changes the
   scope (period, segment) is a drill-in destination, not part of this screen.
 - **Chrome.** The screen is a phone page: back header with the screen title,
-  bottom navigation, one column. It renders as the one phone archetype of its
+  the phone surface's navigation, one column. It renders as the one phone archetype of its
   route and nothing else wraps it.
 
 ## States

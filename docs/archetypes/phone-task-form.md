@@ -2,7 +2,7 @@
 key: PTf
 slug: phone-task-form
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — phone-surface family synthesis, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
 status: locked
@@ -15,7 +15,7 @@ status: locked
 A **phone task form** is one short task done on a phone: enter the fields,
 tap the one primary action, see it succeed or fail without losing the action.
 Its defining rule: **the primary action is always within thumb reach.** It is
-pinned in the phone frame's action bar, above the bottom navigation, while the
+pinned in the phone frame's action bar on the lower edge, while the
 fields scroll; it shows its own pending state, and a failure is reported right
 above it. The action bar never disappears.
 
@@ -48,7 +48,7 @@ From top to bottom, inside the phone shell:
    control. No side-by-side fields, no multi-column grid, no sections with
    their own save.
 3. **Action bar** — one primary action (it submits the form) and at most one
-   secondary action (cancel, skip). Sticky above the bottom navigation, inside
+   secondary action (cancel, skip). Sticky on the lower edge, on a phone above the navigation, inside
    the safe area. An inline error line sits at the top of the bar when the
    last submit failed.
 
@@ -92,13 +92,14 @@ Rules:
 - Exactly one primary action, in the action bar. No submit button inside the
   fields.
 - The action bar is always rendered (all six states above).
-- One column. The form never widens into a grid on a phone.
-- Content never scrolls under the action bar or the bottom navigation.
+- One column at every width. The form never widens into a grid.
+- Content never scrolls under the action bar or the navigation.
 
 ## Responsive behaviour
 
-Phone surface only: checked at the phone device, strict. A phone-surface route
-is not rendered at desktop or tablet widths.
+Designed for the phone and checked there strictly. From tablet width up the
+fields and the action bar keep to one column of at most 640px, and the
+navigation is at the top; the action bar stays on the lower edge.
 
 ## Touch
 
@@ -121,11 +122,13 @@ breaks the lock.
   action bar, which stays visible while the form scrolls.
 - While submitting, the button shows pending and the bar remains; on error the
   message renders inline above the bar and the bar does not disappear.
-- The action bar sits inside the safe area above the bottom navigation.
+- The action bar sits inside the safe area on the lower edge, on a phone above the navigation.
 - Every tap target measures at least 44px at the phone device.
 
 ## Version log
 
+- **1.2** (2026-12-25) — says how the form behaves from tablet width up. It used
+  to say a phone route is not rendered there.
 - **1.1** (2026-12-25) — a task names its kind, entry or decision; a decision's
   header reads the attention role. Optional line above the title. Additive.
 - **1.0** (2026-12-10) — first release: idle, pending, error, loading, empty

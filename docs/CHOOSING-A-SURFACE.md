@@ -64,7 +64,7 @@ not per page, by the group's primary device:
 | Surface | Primary device | Route-group layout | Per-page frame | Page archetypes |
 |---------|----------------|--------------------|----------------|-----------------|
 | **Work surface** | desktop / laptop (a phone only has to stay readable and navigable) | `AppShell` | `PageFrame` | `kind: "page"` — every archetype in Parts 1 and 2 |
-| **Phone surface** | phone (one column, bottom nav, back header, pinned action bar) | `PhoneShell` | `PhoneFrame` | `kind: "phone-page"` — the `phone-*` family |
+| **Phone surface** | phone (one column, bottom nav, back header, pinned action bar); from `md` up a centred column under a top nav | `PhoneShell` | `PhoneFrame` | `kind: "phone-page"` — the `phone-*` family |
 
 A phone surface is for jobs done standing up or on the move: scan or look up an item, run a
 short task form, triage a queue, read a status or a document. A job that needs tables, side

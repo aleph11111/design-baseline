@@ -30,13 +30,14 @@ for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page"
   });
 }
 
-// The phone header surface (ADR-0020 §4) in a project's brand: the status path and a decision.
+// The phone header surface (ADR-0020 §4) in a project's brand: the status path and a decision,
+// at the phone and once from `md` up (§5).
 for (const [name, route] of [
   ["phone-status-overview-steps", "phone-status-overview?state=steps&brand=clinic"],
   ["phone-task-form-decision", "phone-task-form?state=decision&brand=clinic"],
 ]) {
   test(name, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
+    test.skip(!["phone", "laptop14"].includes(testInfo.project.name), "the phone, and the layout from md up once");
     await page.goto(`/#/phone/${route}`);
     await page.waitForSelector('[data-slot="phone-shell"] h1');
     await page.waitForLoadState("networkidle");

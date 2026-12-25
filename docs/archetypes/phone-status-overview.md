@@ -2,7 +2,7 @@
 key: Ps
 slug: phone-status-overview
 kind: phone-page
-version: 1.2
+version: 1.3
 promoted_from: see MANIFEST.json entry
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec - single-consumer shape kept under the baseline-first rule)
@@ -34,7 +34,9 @@ and phone-detail-stack (label/value facts of one record, one pinned action).
   label, which is also the accessible name, with either the real steps drawn
   as a path or a completion value drawn as a bar. Use the steps whenever they
   are known. An optional context line under it says what comes next.
-- **Cards.** An ordered stack, top to bottom, in one column. Each card has an
+- **Cards.** An ordered stack, top to bottom, in one column on a phone. From
+  tablet width up two columns: the first fills, then the second, so reading
+  and focus order stay the given order. Each card has an
   optional title, an optional short note and an optional free body (a compact
   chart, a small diagram) that must fit the phone column without scrolling
   sideways. The note is clamped to a few lines: a long note never pushes the
@@ -54,7 +56,8 @@ and phone-detail-stack (label/value facts of one record, one pinned action).
 - **Read-only.** No bottom action bar and no editing on this screen; every
   change happens behind a card's action.
 - **Chrome.** The screen is a phone page: header with the screen title (and a
-  back control when it is not a home), bottom navigation, one column. It
+  back control when it is not a home), the phone surface's
+  navigation. It
   renders as the one phone archetype of its route and nothing else wraps it.
 
 ## States

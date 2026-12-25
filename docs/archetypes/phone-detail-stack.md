@@ -57,8 +57,8 @@ surface's page frame.
      collapsible card reports each open or close to the consumer, so a
      **disclosure** of long-form text (a closed collapsible content card) is
      observable.
-3. **Action bar** (optional) — exactly one primary action, pinned above the
-   bottom navigation inside the safe area. No secondary action: a read-only
+3. **Action bar** (optional) — exactly one primary action, pinned to the lower
+   edge inside the safe area, on a phone above the navigation. No secondary action: a read-only
    record has one next step or none.
 
 ## Decision rules
