@@ -1,7 +1,7 @@
 ---
 area: archetypes
 opened: 2026-12-24
-status: ready
+status: done
 model: opus
 model_reason: "amends the phone surface contract and the device checks"
 value: normal
