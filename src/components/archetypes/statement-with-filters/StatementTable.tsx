@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { useLabels } from "../../../lib/labels";
 import { cn } from "../../../lib/utils";
 import { COL_HEADER_CLASS } from "../../layout/overline";
 import { Button } from "../../ui/button";
@@ -65,10 +66,12 @@ export type StatementTableProps = {
 export function StatementTable({
   columns,
   highlightColumns,
-  highlightLabel = "Different source than base period",
+  highlightLabel: highlightLabelProp,
   children,
   className,
 }: StatementTableProps): React.ReactElement {
+  const L = useLabels();
+  const highlightLabel = highlightLabelProp ?? L.highlightedPeriod;
   // `columns` is label-first: the numeric grid count is the rest.
   const grid = statementGridClass(columns.length - 1);
   // Valid figure-column indices only, as cell indices (column index - 1).

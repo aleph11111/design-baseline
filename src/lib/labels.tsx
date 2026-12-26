@@ -135,6 +135,37 @@ export type BaselineLabels = {
   current: string;
   upcoming: string;
   choicePending: string;
+  // Provenance (key-value rows, statement periods)
+  valueMissing: string;
+  valueContested: string;
+  valueSource: string;
+  highlightedPeriod: string;
+  // Feedback button
+  feedbackTitle: string;
+  feedbackDescription: string;
+  feedbackField: string;
+  feedbackError: string;
+  // Sending (feedback button, phone thread)
+  send: string;
+  sending: string;
+  // Phone surface
+  lookupIdle: string;
+  noMatches: string;
+  threadEmpty: string;
+  message: string;
+  notSent: string;
+  documents: string;
+  share: string;
+  download: string;
+  openPdf: string;
+  upload: string;
+  uploading: string;
+  category: string;
+  chooseCategory: string;
+  file: string;
+  undo: string;
+  queueRemaining: (left: number, total: number) => string;
+  queueDone: string;
 };
 
 export const labelsEn: BaselineLabels = {
@@ -254,6 +285,33 @@ export const labelsEn: BaselineLabels = {
   current: "current",
   upcoming: "upcoming",
   choicePending: "choice pending",
+  valueMissing: "Missing",
+  valueContested: "Contested",
+  valueSource: "Source",
+  highlightedPeriod: "Different source than base period",
+  feedbackTitle: "Send feedback",
+  feedbackDescription: "Tell us what happened or what you need. Page and browser details are attached.",
+  feedbackField: "Your feedback",
+  feedbackError: "Could not send feedback. Please try again.",
+  send: "Send",
+  sending: "Sending…",
+  lookupIdle: "Type to search",
+  noMatches: "No matches",
+  threadEmpty: "No messages yet",
+  message: "Message",
+  notSent: "Not sent",
+  documents: "Documents",
+  share: "Share",
+  download: "Download",
+  openPdf: "Open PDF",
+  upload: "Upload",
+  uploading: "Uploading…",
+  category: "Category",
+  chooseCategory: "Choose a category",
+  file: "File",
+  undo: "Undo",
+  queueRemaining: (left, total) => `${left} of ${total} left`,
+  queueDone: "All caught up",
 };
 
 export const labelsDe: BaselineLabels = {
@@ -373,6 +431,33 @@ export const labelsDe: BaselineLabels = {
   current: "aktuell",
   upcoming: "ausstehend",
   choicePending: "Wahl offen",
+  valueMissing: "Fehlt",
+  valueContested: "Widersprüchlich",
+  valueSource: "Quelle",
+  highlightedPeriod: "Andere Quelle als der Basiszeitraum",
+  feedbackTitle: "Feedback senden",
+  feedbackDescription: "Was ist passiert, oder was fehlt? Angaben zu Seite und Browser werden mitgeschickt.",
+  feedbackField: "Feedback",
+  feedbackError: "Senden fehlgeschlagen. Bitte erneut versuchen.",
+  send: "Senden",
+  sending: "Wird gesendet…",
+  lookupIdle: "Suchbegriff eingeben",
+  noMatches: "Keine Treffer",
+  threadEmpty: "Noch keine Nachrichten",
+  message: "Nachricht",
+  notSent: "Nicht gesendet",
+  documents: "Dokumente",
+  share: "Teilen",
+  download: "Herunterladen",
+  openPdf: "PDF öffnen",
+  upload: "Hochladen",
+  uploading: "Wird hochgeladen…",
+  category: "Kategorie",
+  chooseCategory: "Kategorie auswählen",
+  file: "Datei",
+  undo: "Rückgängig",
+  queueRemaining: (left, total) => `Noch ${left} von ${total}`,
+  queueDone: "Alles erledigt",
 };
 
 const BaselineLabelsContext = React.createContext<BaselineLabels>(labelsEn);
@@ -423,6 +508,3 @@ export function useLabels(): BaselineLabels {
   if (ctx !== labelsEn) return ctx;
   return lang.toLowerCase().startsWith("de") ? labelsDe : labelsEn;
 }
-
-/** For class components: `static contextType = BaselineLabelsContext`. */
-export { BaselineLabelsContext };

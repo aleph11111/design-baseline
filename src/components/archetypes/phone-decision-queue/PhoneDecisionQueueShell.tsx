@@ -26,12 +26,6 @@ export interface QueueLabels {
   done: string;
 }
 
-const defaultLabels: QueueLabels = {
-  undo: "Undo",
-  remaining: (left, total) => `${left} of ${total} left`,
-  done: "All caught up",
-};
-
 export interface PhoneDecisionQueueShellProps<T> {
   title: React.ReactNode;
   /** The undecided items, in order; the first is the active card. The consumer removes an item once its decision succeeds. */
@@ -99,8 +93,9 @@ export function PhoneDecisionQueueShell<T>({
   back,
   labels,
 }: PhoneDecisionQueueShellProps<T>): React.ReactElement {
-  const L = { ...defaultLabels, ...labels };
-  const fallback = useLabels().errorFallback;
+  const base = useLabels();
+  const L: QueueLabels = { undo: base.undo, remaining: base.queueRemaining, done: base.queueDone, ...labels };
+  const fallback = base.errorFallback;
   const item = items[0];
   const [pending, setPending] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<string | null>(null);

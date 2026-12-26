@@ -26,16 +26,6 @@ export type FeedbackButtonLabels = {
   error: string;
 };
 
-const DEFAULT_LABELS: FeedbackButtonLabels = {
-  open: "Send feedback",
-  title: "Send feedback",
-  description: "Tell us what happened or what you need. Page and browser details are attached.",
-  field: "Your feedback",
-  submit: "Send",
-  sending: "Sending…",
-  error: "Could not send feedback. Please try again.",
-};
-
 export type FeedbackButtonProps = {
   appName: string;
   version: string;
@@ -57,8 +47,17 @@ export function FeedbackButton({
   labels,
   className,
 }: FeedbackButtonProps) {
-  const L = { ...DEFAULT_LABELS, ...labels };
   const base = useLabels();
+  const L: FeedbackButtonLabels = {
+    open: base.feedbackTitle,
+    title: base.feedbackTitle,
+    description: base.feedbackDescription,
+    field: base.feedbackField,
+    submit: base.send,
+    sending: base.sending,
+    error: base.feedbackError,
+    ...labels,
+  };
   const id = React.useId();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
