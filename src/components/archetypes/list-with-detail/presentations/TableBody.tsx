@@ -53,7 +53,7 @@ export type TableBodyProps<Row> = RowPresentationProps<Row> & {
 };
 
 /** The leading checkbox column's state and handlers, derived by the shell. */
-export type TableBulk<Row> = {
+type TableBulk<Row> = {
   selected: ReadonlySet<string>;
   allSelected: boolean;
   someSelected: boolean;

@@ -658,6 +658,13 @@ deleted or tightened by the MAJOR bumps that shipped in `v0.2.0`:
 | `statement-with-filters` (MANIFEST 2.11, v0.121.0) | `statementGridClass` (shared) | changed: returns the subgrid row class | Only a direct caller outside `StatementTable` is affected: pass `template={statementTemplateClass(count)}` to the enclosing `FigureTable` |
 | `statement-with-filters` (MANIFEST 2.12, v0.122.0) | `StatementTable` 14 figure columns | added | None — a 14-column statement (13 rolling months plus a total) renders instead of throwing |
 | `statement-with-filters` (MANIFEST 2.13, v0.123.0) | `StatementTotalRow` `trailing` | added (optional) | Pass total-row markers (e.g. the adjusted-figure dot) as `trailing` instead of inside `label` |
+| `crud-dialog` (MANIFEST 3.13, v0.131.0) | `CRUD_ERRORS`, `useCrudErrors` | deleted | Read `crudLoadError` / `crudCreateError` / `crudUpdateError` / `crudDeleteError` from `useLabels()` |
+| `crud-dialog` (MANIFEST 3.13, v0.131.0) | `DEFAULT_CRUD_DIALOG_LABELS` | deleted | Drop it: the controller already takes its defaults from the label preset; read single labels from `useLabels()` |
+| `statement-with-filters` (MANIFEST 2.15, v0.131.0) | `StatementRow` `indent` | deleted (ignored since v0.118.0) | Drop it; hierarchy is `tier` |
+| `matrix-grid` (MANIFEST 4.2, v0.131.0) | `MatrixGridShell` `getRowId` | deleted | Drop it; every row already carries `id`. Map another identifier to `id` when building `rows` |
+| `raw-textarea` (MANIFEST 1.4, v0.131.0) | `TextareaField` `helperText` | deleted | Rename to `hint` |
+| `BottomNav` (v0.131.0) | `BottomNavItem` `end` | deleted | Rename to `exact`. Check nav arrays that are not typed as `BottomNavItem[]` too: there a leftover `end` is ignored without a type error |
+| `PageFrame` (v0.131.0) | `MAX_INLINE_FIELDS`, `PAGE_SHELL_FRAME_KEYS` exports | no longer exported | None needed; both are internal to the frame |
 
 A consumer carrying any of these should **converge each archetype first**: move its
 call sites to the closed API against its own vendored copy, one archetype per

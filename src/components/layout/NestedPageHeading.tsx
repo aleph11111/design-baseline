@@ -11,7 +11,7 @@ import { HeadingRow, unbreakableWords } from "./HeadingRow";
  * at the one fixed scale that sits between `PageHeader` (the h1 page title)
  * and `SectionHeading` (the 15px sub-section heading). No prop may change it:
  * a per-call-site size/weight/variant is exactly the appearance-prop that hard
- * rule 12 forbids, and it is the freedom that split the fleet's sub-tab headings
+ * rule 10 forbids, and it is the freedom that split the fleet's sub-tab headings
  * into competing weights.
  */
 export const NESTED_HEADING_CLASS =

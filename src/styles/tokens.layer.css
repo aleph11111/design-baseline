@@ -28,10 +28,11 @@
  * The typography plugin was similarly evaluated and left unloaded — the
  * baseline ships no `prose`-class typography; a target that needs it should
  * load the plugin itself.
- * If a target surface needs `animate-in` / `animate-out` utilities, install
- * `tw-animate-css` (the v4 port) and add `@import "tw-animate-css";` to its
- * TOKENS LAYER (this file in the donor; `tokens.layer.css` in a target, right
- * after `@import "tailwindcss";`) — keep the donor framework-agnostic. Use
+ * `animate-in` / `animate-out` on the overlay primitives (dialog, sheet,
+ * popover, select, menu) come from `tw-animate-css` (the v4 port, a dependency
+ * of this package). This layer does not import it: without the import overlays
+ * open without a transition. A target adds `@import "tw-animate-css";` to its
+ * own `tokens.css`, never to this file, which a tag bump replaces. Use
  * `@import`, not `@plugin`: `tw-animate-css@1.x` ships as a pure-CSS package
  * (its `exports` field declares only a `style` condition, no JS entry), so
  * `@tailwindcss/postcss@4`'s `@plugin` resolver cannot load it.

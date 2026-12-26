@@ -20,10 +20,6 @@ describe("isNavPathActive", () => {
     expect(isNavPathActive("/admin/users", { path: "/admin", exact: true })).toBe(false);
   });
 
-  it("still honours the deprecated end flag", () => {
-    expect(isNavPathActive("/admin/users", { path: "/admin", end: true })).toBe(false);
-  });
-
   it("matches itself and sub-routes by prefix", () => {
     expect(isNavPathActive("/orders", { path: "/orders" })).toBe(true);
     expect(isNavPathActive("/orders/42", { path: "/orders" })).toBe(true);

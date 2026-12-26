@@ -2,7 +2,7 @@ import { useRef } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import type { UseCrudDialogModeResult } from "./useCrudDialogMode";
 import { deriveSubmittingLabel } from "../shared/submittingLabel";
-import { labelsEn, useLabels } from "../../../lib/labels";
+import { useLabels } from "../../../lib/labels";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -19,10 +19,8 @@ export type CrudDialogMutation<TValues> = {
 
 /**
  * The user-facing strings the controller derives for the footer and the
- * dirty-close confirmation. The baseline ships English neutral defaults
- * (DEFAULT_CRUD_DIALOG_LABELS); consumers in another language pass their own
- * via the controller's `labels` option. i18n stays the consumer's concern —
- * the baseline never bakes a specific language into the primitive.
+ * dirty-close confirmation. Defaults come from the label preset
+ * (`useLabels()`); the controller's `labels` option overrides any of them.
  */
 export type CrudDialogLabels = {
   /** Primary action in view mode (enters edit). */
@@ -52,16 +50,6 @@ export type CrudDialogLabels = {
   creating?: string;
 };
 
-/** English preset only; the controller itself reads defaults from `BaselineLabelsProvider`. */
-export const DEFAULT_CRUD_DIALOG_LABELS: CrudDialogLabels = {
-  edit: labelsEn.edit,
-  create: labelsEn.create,
-  save: labelsEn.save,
-  close: labelsEn.close,
-  cancel: labelsEn.cancel,
-  discardPrompt: labelsEn.discardPrompt,
-};
-
 export type UseCrudDialogControllerOptions<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>;
   /** Result of useCrudDialogMode, wired with the form's isDirty. */
@@ -89,9 +77,8 @@ export type UseCrudDialogControllerOptions<TValues extends FieldValues> = {
    */
   canEdit?: boolean;
   /**
-   * Footer labels and discard prompt. Merged over
-   * DEFAULT_CRUD_DIALOG_LABELS, so consumers may override any subset. Pass a
-   * localized set here rather than translating downstream of primaryLabel /
+   * Footer labels and discard prompt. Merged over the label preset, so
+   * consumers may override any subset. Pass wording of your own here rather than translating downstream of primaryLabel /
    * secondaryLabel.
    */
   labels?: Partial<CrudDialogLabels>;

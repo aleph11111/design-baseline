@@ -129,7 +129,7 @@ describe("StatementTable — one-line rows with tiers", () => {
       <StatementTable columns={["Position", "Jan", "Feb"]}>
         <StatementRow tier="group" label="A. Fixed assets" cells={["10", "11"]} />
         <StatementRow tier="subgroup" label="I. Tangible assets" cells={["10", "11"]} />
-        <StatementRow tier="leaf" label={LONG} code="0400" cells={["10", null]} indent={2} />
+        <StatementRow tier="leaf" label={LONG} code="0400" cells={["10", null]} />
         <StatementTotalRow tier="grand-total" label="Total assets" cells={["10", "11"]} />
       </StatementTable>,
     );
@@ -142,7 +142,7 @@ describe("StatementTable — one-line rows with tiers", () => {
       expect(row.className).toContain("h-8");
       expect(row.className).toContain("whitespace-nowrap");
       expect(screen.getByText(text).className).toContain("truncate");
-      // No indentation tier survives, even for the deprecated `indent` prop.
+      // No indentation tier survives.
       const labelCell = row.firstElementChild as HTMLElement;
       expect(labelCell.className).not.toMatch(/\bpl-\d/);
       expect(labelCell.className).not.toContain("border-l");

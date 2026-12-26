@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.131.0
+
+- **Removed:** props and exports nobody uses, with one migration row each in `docs/PACKAGE.md`: `CRUD_ERRORS`, `useCrudErrors` and `DEFAULT_CRUD_DIALOG_LABELS` (`crud-dialog` 3.13), `StatementRow` `indent` (`statement-with-filters` 2.15), `MatrixGridShell` `getRowId` (`matrix-grid` 4.2), `TextareaField` `helperText` (`raw-textarea` 1.4), `BottomNavItem` `end`, and the `MAX_INLINE_FIELDS` and `PAGE_SHELL_FRAME_KEYS` exports of `PageFrame`.
+- **Removed (dependency):** `vaul`. No component used it.
+- **Consumer:** none of the known projects uses any of these from the package, so the bump needs no edit. A project that imports `vaul` itself must list it in its own `package.json`.
+- **Breaking:** yes, for code outside the known projects that still uses one of the names above.
+
 ## v0.130.1
 
 - **Fixed (`settings-table` 3.12):** the header cell of the actions column has a name for screen readers, as `list-with-detail` already had.

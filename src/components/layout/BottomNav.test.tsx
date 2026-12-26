@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { Home, Settings } from "lucide-react";
 import { BottomNav, type BottomNavItem } from "./BottomNav";
 
-const items: BottomNavItem[] = [{ path: "/", title: "Home", icon: Home, end: true }];
+const items: BottomNavItem[] = [{ path: "/", title: "Home", icon: Home, exact: true }];
 const moreItems: BottomNavItem[] = [{ path: "/settings", title: "Settings", icon: Settings }];
 
 function renderNav(props: Partial<React.ComponentProps<typeof BottomNav>> = {}) {
