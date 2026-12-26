@@ -7,6 +7,7 @@
 import * as React from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PhoneThread, type PhoneThreadMessage } from "@/components/archetypes/phone-thread";
+import { demoParam } from "./demoParam";
 
 type Variant = "thread" | "empty" | "send-pending" | "send-error" | "loading" | "error";
 
@@ -18,8 +19,7 @@ const THREAD: PhoneThreadMessage[] = [
 ];
 
 function variantFromHash(): Variant {
-  const m = /(?:variant|state)=([a-z-]+)/.exec(window.location.hash);
-  const v = m?.[1] as Variant | undefined;
+  const v = (demoParam("variant") ?? demoParam("state")) as Variant | undefined;
   return v && ["empty", "send-pending", "send-error", "loading", "error"].includes(v) ? v : "thread";
 }
 

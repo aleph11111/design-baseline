@@ -51,6 +51,7 @@ import {
   ProgressTracker,
   type ProgressStep,
 } from "@/components/archetypes/detail-overview";
+import { demoParam } from "./demoParam";
 
 // ---------------------------------------------------------------------------
 // Domain — a bookshop customer order
@@ -174,9 +175,9 @@ export function DetailOverviewDemo(): React.ReactElement {
   // `?variant=worst-title` (a hash variant, like transaction-document's): a long hyphenated title beside the wide
   // actions cluster, on the h1 (the shell) and on an h2 (`NestedPageHeading`). From `@xl` the row must wrap the
   // cluster beneath the title instead of squeezing a word mid-token (invariants `titleSqueeze`).
-  const worstTitle = typeof window !== "undefined" && window.location.hash.includes("variant=worst-title");
+  const worstTitle = demoParam("variant") === "worst-title";
   // `?variant=lead`: the record's header on the page lead (ADR-0020).
-  const lead = typeof window !== "undefined" && window.location.hash.includes("variant=lead");
+  const lead = demoParam("variant") === "lead";
   const [layout, setLayout] = React.useState<"vertical" | "rail">("rail");
   const [width, setWidth] = React.useState<"none" | "md" | "lg" | "xl">("md");
   // A ~780px column: what AppShell leaves at a 1133px viewport. The rail must

@@ -1,7 +1,7 @@
 ---
 area: tooling
 opened: 2026-12-26
-status: ready
+status: done
 value: normal
 conventional_hours: 6
 conventional_hours_by: agent
