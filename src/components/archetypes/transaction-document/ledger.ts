@@ -65,7 +65,7 @@ export type LinkAction = { label: string; href?: string; onSelect?: () => void }
 export type Lock = { reason: string; wayOut?: LinkAction };
 
 /** Smallest width of the row label column and of one figure column, in px. */
-export const LABEL_MIN = 160;
+const LABEL_MIN = 160;
 export const COLUMN_MIN = 112; // the inline column's fixed width
 
 /**

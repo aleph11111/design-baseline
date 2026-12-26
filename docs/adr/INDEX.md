@@ -25,3 +25,4 @@ Architecture Decision Records for design-baseline. One file per decision:
 | [0018](0018-matrix-grid-inspector-edge-overlay.md) | The matrix-grid inspector is the standard edge overlay over a backdrop, not a docked panel (amends ADR 0013 §2) | Accepted |
 | [0019](0019-phone-surface-two-surface-model.md) | Two surfaces: a work surface (`AppShell` + `PageFrame` + `kind: page`) and a phone surface (`PhoneShell` + `PhoneFrame` + `kind: phone-page`) | Accepted (§2, §4 amended by 0020) |
 | [0020](0020-one-lead-per-page-character-per-app.md) | One lead per page, one character per app: optional brand roles, a typed lead slot, progress as a path, the phone surface from `md` up | Accepted |
+| [0022](0022-drop-vaul-from-the-stack.md) | Drop `vaul` from the pinned stack; a drawer is `Sheet` | Accepted |

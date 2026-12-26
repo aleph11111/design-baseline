@@ -2,7 +2,7 @@
 key: M
 slug: matrix-grid
 kind: page
-version: 4.0
+version: 4.1
 promoted_from: hk-crm (inspector slot: controlling-app planset LinePanel + planung InspektorDrawer; body/dock slots: controlling-app workspace/planung, fleet synthesis)
 promoted_at: 2026-05-22
 source_spec_version: 1.4
@@ -146,7 +146,6 @@ This is the core layer. The matrix shell is generic over a single type parameter
 **Required props on the matrix-grid shell:**
 - `columns: MatrixColumn[]` — `{ key, label, group? }`. Adjacent columns sharing the same `group` are rendered under a merged header band (row 1 of the header); the per-column header (row 2) shows `label`. When no column has a `group`, row 1 is omitted.
 - `rows: MatrixRow<Cell>[]` — `{ id, label, cells: Record<string, Cell> }`. The `cells` map is keyed by `column.key`.
-- `getRowId?: (row) => string` — defaults to `row.id`. Consumers override only when the row type uses a different identifier field.
 - `rowHeaderLabel?: React.ReactNode` — heading for the sticky first column (e.g. "Customer", "Student"). Defaults to empty.
 
 **Cell contract:**
@@ -333,7 +332,6 @@ When a target project applies this archetype, it wires the generic primitive to 
 - **Create-from-empty flow.** Consumer's `onCellClick` opens a "create" overlay when `ctx.isFilled === false`. Multi-step flows (e.g. choose-vendor → fill-form) are encoded in the overlay's discriminated state.
 - **Picker overlay for multi-record cells.** Consumer's `onCellClick` opens a picker when the cell carries more than one record, falling through to the edit overlay on single-record cells.
 - **Project-specific cell renderers.** Consumers control the entire `renderCell` body — count badges, status dots, multi-line content. The shell does not constrain.
-- **Custom `getRowId`.** When the row identifier field is not `id`, override via the `getRowId` prop.
 
 **What stays in the project (does not propagate to baseline):**
 - Domain-specific query hooks (e.g. `useAssignmentsMatrix()`, `useGradebook()`).

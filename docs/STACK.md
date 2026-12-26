@@ -30,7 +30,6 @@ figure alignment) only hold on that stack. This file pins it.
 | Toasts | `sonner` | ^2 | `Toaster`/`toast()` contract |
 | Command palette | `cmdk` | ^1 | `Command` contract |
 | Date picking | `react-day-picker` | ^10 | `Calendar` contract; breaking majors |
-| Drawers | `vaul` | ^1 | Mobile sheet behavior |
 | Type | Inter (mono = system stack) | — | House face (ADR-0009); however loaded (`next/font`, `@font-face`), it MUST land on `--font-sans`. `--font-mono` loads no web font |
 
 ## Known trip points (the scars this file exists for)
@@ -51,7 +50,7 @@ figure alignment) only hold on that stack. This file pins it.
 4. **Fonts coupled by variable name.** `next/font` sets `--font-inter`; `@theme` maps
    it into `--font-sans`. Renaming either side silently falls back to
    system UI. Treat the var names as part of this contract.
-5. **Unstamped vendored peers.** `react-day-picker`, `sonner`, `vaul`, `cmdk`, `recharts`
+5. **Unstamped vendored peers.** `react-day-picker`, `sonner`, `cmdk`, `recharts`
    all have breaking majors, and nothing records which versions the vendored components
    were written against. The package version is the answer: with package consumption
    (`docs/PACKAGE.md`) the installed donor tag IS the stamp — one number names every

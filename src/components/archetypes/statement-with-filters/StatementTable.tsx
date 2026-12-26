@@ -326,11 +326,6 @@ export type StatementRowProps = {
    */
   trailing?: React.ReactNode;
   /**
-   * @deprecated Ignored since v0.118.0 — hierarchy is `tier`, not
-   * indentation. Accepted so existing call sites keep compiling; drop it.
-   */
-  indent?: 0 | 1 | 2;
-  /**
    * Group/section rows render this muted, non-figure label instead of cells.
    * A section row takes no `tier`, `kind`, `disclosure` or `trailing`.
    */

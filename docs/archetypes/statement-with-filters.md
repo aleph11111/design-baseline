@@ -2,7 +2,7 @@
 key: F
 slug: statement-with-filters
 kind: page
-version: 2.11
+version: 2.12
 promoted_from: controlling-app
 promoted_at: 2026-08-19
 source_spec_version: 1.0
@@ -47,7 +47,7 @@ status: locked
 > rule, rendered as label weight plus a whole-row background. The label column
 > is about a quarter of the table and stays pinned while the figure columns
 > scroll, so a twelve-month statement fits a laptop-width table. The indent
-> keying rule is retired; a row's indent step is accepted but ignored.
+> keying rule is retired.
 >
 > **v2.5 (2026-11-05) — back link to the parent page (Layer 3).** A
 > statement page can sit under a parent route: the shell now takes the

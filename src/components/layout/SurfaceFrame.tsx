@@ -14,23 +14,9 @@ export type SurfaceFrameProps = {
    * (flex rows, gap) — the frame does not prescribe it.
    */
   toolbar?: React.ReactNode;
-  /**
-   * Frame overflow behaviour — the frame is one bounded surface, so clipping
-   * is the frame's job, not a copy the shells re-make in a body div:
-   * - `"hidden"` (default): clip inner content to the card's rounding. Rendered
-   *   as `overflow: clip`, not `hidden`, so the frame is not a scroll container
-   *   and a sticky descendant (the detail-overview rail) sticks to the page.
-   * - `"auto"`: the frame itself is the horizontal scroll container, so its
-   *   toolbar band scrolls with the content. No donor shell uses it
-   *   since matrix-grid v1.5, which keeps its header in view with an inner
-   *   table scroller; kept for API compatibility.
-   */
-  overflow?: "hidden" | "auto";
   /** Passthrough for structural classes — width presets etc. Appearance is
    * NOT a frame prop (ADR-0004): the chrome string is fixed here. */
   className?: ClassValue;
-  /** Forwards to the root div. */
-  ref?: React.Ref<HTMLDivElement>;
 };
 
 /**
@@ -41,19 +27,17 @@ export type SurfaceFrameProps = {
  * This is the shell-level peer of `<SectionCard>` (the section-level bounded
  * surface): one frame, one owner of the chrome string — the four
  * independent spellings of "the card" the copy had produced (`shadow-sm` in
- * detail-overview, `overflow-x-auto` in matrix-grid) collapse to named modes
- * here. The shadcn `<Card>` (`ui/card.tsx`) stays a vendored leaf, untouched
- * (ADR-0004 distribution split — leaves are byte-identical across the fleet);
- * the frame does not compose it.
+ * detail-overview, `overflow-x-auto` in matrix-grid) are one here. The shadcn
+ * `<Card>` (`ui/card.tsx`) stays a vendored leaf, untouched (ADR-0004
+ * distribution split — leaves are byte-identical across the fleet); the frame
+ * does not compose it.
  *
- * Iterating the frame look baseline-wide is one edit in `FRAME_CHROME`.
+ * The look is one edit: `useRaisedChrome` (`surface.ts`) plus the classes below.
  */
 export function SurfaceFrame({
   children,
   toolbar,
-  overflow = "hidden",
   className,
-  ref,
 }: SurfaceFrameProps): React.ReactElement {
   const chrome = useRaisedChrome();
   // First card of a stack body: the page's band is this frame's first band.
@@ -70,7 +54,6 @@ export function SurfaceFrame({
   // surface it drops border and fill (ADR-0015).
   return (
     <div
-      ref={ref}
       data-surface="raised"
       className={cn(
         // relative: the frame is the containing block of absolute descendants
@@ -78,7 +61,9 @@ export function SurfaceFrame({
         // widening the page.
         "relative rounded-surface",
         chrome,
-        overflow === "auto" ? "overflow-x-auto" : "overflow-clip",
+        // clip, not hidden: the frame is no scroll container, so a sticky
+        // descendant (the detail-overview rail) sticks to the page.
+        "overflow-clip",
         className,
       )}
     >

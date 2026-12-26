@@ -146,7 +146,7 @@ export type PageShellFrameProps = Omit<
  * frame slot without a key here fails typecheck. A shell splits its props with
  * `splitShellFrameProps` so body props reach the body without a per-prop forward.
  */
-export const PAGE_SHELL_FRAME_KEYS = {
+const PAGE_SHELL_FRAME_KEYS = {
   title: true,
   subtitle: true,
   badges: true,
@@ -343,6 +343,3 @@ function stackChildren(children: React.ReactNode, band: React.ReactNode): React.
     </>
   );
 }
-
-/** Re-exported for tests and consumers; defined with the band that applies it. */
-export { MAX_INLINE_FIELDS } from "./ToolbarBand";
