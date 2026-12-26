@@ -80,6 +80,21 @@ export function demotePrimary({ primary, secondary = [], ...rest }: HeaderAction
   return { ...rest, secondary: primary ? [primary, ...secondary] : secondary };
 }
 
+/**
+ * Puts a shell's own actions into the consumer's: `primary` takes the primary slot (the consumer's
+ * moves to the secondaries) and `first` leads the secondaries. `menu` and `renderLink` survive.
+ * `undefined` when nobody passed an action.
+ */
+export function claimPrimary(
+  actions: HeaderActions | undefined,
+  primary: HeaderAction | undefined,
+  first: HeaderAction[] = [],
+): HeaderActions | undefined {
+  if (!actions && !primary && first.length === 0) return undefined;
+  const base: HeaderActions = primary ? { ...demotePrimary(actions ?? {}), primary } : { ...actions };
+  return { ...base, secondary: [...first, ...(base.secondary ?? [])] };
+}
+
 /** On a record's lead only the primary stays inline; the secondaries head the `⋯` menu (ADR-0020 §2). */
 export function collapseSecondary({ secondary = [], menu = [], ...rest }: HeaderActions): HeaderActions {
   return { ...rest, menu: [...secondary, ...menu] };

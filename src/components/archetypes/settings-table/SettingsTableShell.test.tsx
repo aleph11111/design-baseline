@@ -707,3 +707,13 @@ describe("SettingsTableShell — editDialog follows the pane's visibility", () =
     expect(pane().closest('[data-slot="settings-table-body"]')!.className).toContain("@container");
   });
 });
+
+describe("SettingsTableShell actions column", () => {
+  it("names the header cell, from the preset or from labels.rowActions", () => {
+    const base = { title: "T", rows: makeRows(1), columns, getRowId: (row: Row) => row.id, rowActions: [{ label: "Edit", onSelect: () => {} }] };
+    const { rerender } = render(<SettingsTableShell {...base} />);
+    expect(screen.getByRole("columnheader", { name: "Row actions" })).toBeTruthy();
+    rerender(<SettingsTableShell {...base} labels={{ rowActions: "Aktionen" }} />);
+    expect(screen.getByRole("columnheader", { name: "Aktionen" })).toBeTruthy();
+  });
+});

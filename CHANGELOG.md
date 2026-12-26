@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.130.1
+
+- **Fixed (`settings-table` 3.12):** the header cell of the actions column has a name for screen readers, as `list-with-detail` already had.
+- **Changed (internal; `list-with-detail` 4.17, `matrix-grid` 4.1, `structure-builder` 1.3):** the bulk-selection handlers, the row checkbox label, the previous/next buttons, the row presentation setup and the rule "one primary action per header" exist once instead of once per shell.
+- **Consumer:** nothing to do; the public props are unchanged.
+- **Breaking:** no.
+
 ## v0.130.0
 
 - **Fixed (labels):** more default strings follow the label preset, so a German page no longer shows them in English: `ErrorBoundary` on a page with `<html lang="de">` and no provider, `FeedbackButton`, `KeyValueRow` (`detail-overview` 4.13), the highlight marker of `StatementTable` (`statement-with-filters` 2.14), and the phone pages `phone-document-view` 1.4 (contract 1.3), `phone-lookup-list` 1.3 (contract 1.2), `phone-thread` 1.3 and `phone-decision-queue` 1.2. English text is unchanged, and every per-call label still wins.

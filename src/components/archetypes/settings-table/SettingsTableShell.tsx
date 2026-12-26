@@ -17,6 +17,8 @@ import {
   RowActionsMenu,
   alignClass,
   computeBulkSelection,
+  bulkToggles,
+  resolveRowSelectLabel,
   hideBelowClass,
   identifierCell,
   resolveBulkActions,
@@ -26,7 +28,7 @@ import {
   type TableColumn,
 } from "../shared";
 import { PageFrame, splitShellFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
-import type { HeaderAction, HeaderActions } from "../../layout/HeaderActions";
+import { claimPrimary, type HeaderAction } from "../../layout/HeaderActions";
 import { BandChrome, ToolbarBand } from "../../layout/ToolbarBand";
 import { cn } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
@@ -379,7 +381,8 @@ export function SettingsTableBody<Row>({
   const paneVisible = useEditPaneVisible(bodyRef, paneRef, hasPane);
 
   const selection = computeBulkSelection(rows, getRowId, selectedIds, hasBulk);
-  const { selectedSet, allIds, visibleSelected, allSelected, someSelected } = selection;
+  const { selectedSet, allSelected, someSelected } = selection;
+  const { onToggleAll, onToggleRow } = bulkToggles(selection, onBulkSelectChange);
 
   // The body's built-in select-all checkbox label — the consumer's `labels` merged over the
   // default with `??` (a spread would let an explicit `undefined` replace a default).
@@ -388,22 +391,6 @@ export function SettingsTableBody<Row>({
 
   // Identifier column — the default row-checkbox aria-label source.
   const identifierCol = columns.find((c) => c.isIdentifier);
-
-  function resolveRowSelectLabel(row: Row): string {
-    const sel = labels?.selectRow;
-    if (sel === undefined) {
-      if (identifierCol) {
-        const cellVal = identifierCol.cell(row);
-        if (typeof cellVal === "string" || typeof cellVal === "number") {
-          return L.selectRowNamed(cellVal);
-        }
-      }
-      const name = getRowLabel?.(row);
-      if (name) return L.selectRowNamed(name);
-      return L.selectRow;
-    }
-    return typeof sel === "function" ? sel(row) : sel;
-  }
 
   // Dev-only: a JSX identifier cell with no getRowLabel / labels.selectRow leaves every row
   // checkbox with the identical flat "Select row" name.
@@ -423,25 +410,6 @@ export function SettingsTableBody<Row>({
       );
     }
   }, [flatLabelFallback]);
-
-  function toggleAll() {
-    if (!onBulkSelectChange) return;
-    if (allSelected) {
-      onBulkSelectChange([]);
-    } else {
-      onBulkSelectChange(allIds);
-    }
-  }
-
-  function toggleRow(rowId: string) {
-    if (!onBulkSelectChange) return;
-    const base = visibleSelected;
-    if (selectedSet.has(rowId)) {
-      onBulkSelectChange(base.filter((id) => id !== rowId));
-    } else {
-      onBulkSelectChange([...base, rowId]);
-    }
-  }
 
   // Body content resolution
   const listState = resolveListState({ isLoading, error, isEmpty: rows.length === 0 });
@@ -473,7 +441,7 @@ export function SettingsTableBody<Row>({
             <TableHead className="w-10">
               <Checkbox
                 checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                onCheckedChange={toggleAll}
+                onCheckedChange={onToggleAll}
                 aria-label={selectAllLabel}
               />
             </TableHead>
@@ -483,7 +451,11 @@ export function SettingsTableBody<Row>({
               {col.header}
             </TableHead>
           ))}
-          {hasActions && <TableHead className="w-10" />}
+          {hasActions && (
+            <TableHead className="w-10">
+              <span className="sr-only">{labels?.rowActions || L.rowActions}</span>
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -500,8 +472,8 @@ export function SettingsTableBody<Row>({
                 <TableCell className="w-10">
                   <Checkbox
                     checked={isSelected}
-                    onCheckedChange={() => toggleRow(rowId)}
-                    aria-label={resolveRowSelectLabel(row)}
+                    onCheckedChange={() => onToggleRow(rowId)}
+                    aria-label={resolveRowSelectLabel({ L, row, identifierCol, getRowLabel, selectRow: labels?.selectRow })}
                   />
                 </TableCell>
               )}
@@ -682,27 +654,11 @@ export function SettingsTableShell<Row>(props: SettingsTableShellProps<Row>): Re
   });
 
   // The shell's create action is the page's one primary verb (create included, ADR-0008 slot
-  // map) — so it lands in the header `actions` as the typed `primary`, spread over the
-  // consumer's `menu` / `renderLink`, and the consumer's own primary demoted to `secondary`.
-  // (The same merge shape `StructureBuilderShell` uses for its Save action — save here that
-  // create always wins the primary slot when present.) `frame.actions` is the consumer's
-  // `actions` prop (routed by the split); the merge forwards it, so the swallowed-slot
-  // lint sees the forward.
+  // map). `frame.actions` is the consumer's `actions` prop (routed by the split).
   const createAction: HeaderAction | undefined = onAddNew
     ? { label: addNewLabel, icon: Plus, onSelect: onAddNew }
     : undefined;
-  const consumerActions: HeaderActions | undefined = frame.actions;
-  const headerActions: HeaderActions | undefined =
-    createAction || consumerActions
-      ? {
-          ...consumerActions,
-          primary: createAction ?? consumerActions?.primary,
-          secondary: [
-            ...(createAction && consumerActions?.primary ? [consumerActions.primary] : []),
-            ...(consumerActions?.secondary ?? []),
-          ],
-        }
-      : undefined;
+  const headerActions = claimPrimary(frame.actions, createAction);
 
   // The free-form bulk-write node (a `SegmentedControl` + inputs in the fleet — no header
   // hierarchy applies) has no header home: it rides the frame's internal `trailing` band slot,
