@@ -4,15 +4,21 @@ import { expect, test } from "@playwright/test";
 
 const manifest = JSON.parse(fs.readFileSync(new URL("../docs/archetypes/MANIFEST.json", import.meta.url), "utf8"));
 
+// Opens `route`, waits until it has settled and compares the viewport with the baseline `name`.
+// The demos derive "today" from the clock, so it is pinned to keep baselines from moving daily.
+async function shot(page, route, ready, name, { pin = true, prepare } = {}) {
+  if (pin) await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
+  await page.goto(route);
+  await page.waitForSelector(ready);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await prepare?.();
+  await expect(page).toHaveScreenshot(name);
+}
+
 for (const { slug } of manifest.archetypes.filter((a) => a.kind === "page")) {
   test(slug, async ({ page }) => {
-    // demos derive "today" from the clock; pin it so baselines don't move daily
-    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-    await page.goto(`/#/a/${slug}`);
-    await page.waitForSelector(".db-content-column h1");
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${slug}.png`);
+    await shot(page, `/#/a/${slug}`, ".db-content-column h1", `${slug}.png`);
   });
 }
 
@@ -21,12 +27,7 @@ for (const { slug } of manifest.archetypes.filter((a) => a.kind === "page")) {
 for (const { slug } of manifest.archetypes.filter((a) => a.kind === "phone-page")) {
   test(slug, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "phone", "phone-page archetypes are baselined at phone only");
-    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-    await page.goto(`/#/phone/${slug}`);
-    await page.waitForSelector('[data-slot="phone-shell"] h1');
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${slug}.png`);
+    await shot(page, `/#/phone/${slug}`, '[data-slot="phone-shell"] h1', `${slug}.png`);
   });
 }
 
@@ -38,11 +39,7 @@ for (const [name, route] of [
 ]) {
   test(name, async ({ page }, testInfo) => {
     test.skip(!["phone", "laptop14"].includes(testInfo.project.name), "the phone, and the layout from md up once");
-    await page.goto(`/#/phone/${route}`);
-    await page.waitForSelector('[data-slot="phone-shell"] h1');
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${name}.png`);
+    await shot(page, `/#/phone/${route}`, '[data-slot="phone-shell"] h1', `${name}.png`, { pin: false });
   });
 }
 
@@ -51,46 +48,28 @@ for (const [name, route] of [
 // scrolled to the section: the bulk band in place of the toolbar, the pinned
 // summary band, the checkbox column with two ticked rows.
 test("list-with-detail-bulk-summary", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-  await page.goto("/#/a/list-with-detail");
-  await page.waitForSelector(".db-content-column h1");
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
-  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Production budget", exact: true }) });
-  await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
-  await expect(page).toHaveScreenshot("list-with-detail-bulk-summary.png");
+  const scrollToBudget = async () => {
+    const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Production budget", exact: true }) });
+    await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  };
+  await shot(page, "/#/a/list-with-detail", ".db-content-column h1", "list-with-detail-bulk-summary.png", { prepare: scrollToBudget });
 });
 
 // phone-document-view's open document (the action bar with Share/Download), the states the list shot never shows.
 test("phone-phone-document-view-open", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
-  await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-  await page.goto("/#/phone/phone-document-view?state=open");
-  await page.waitForSelector('[data-slot="phone-frame-action-bar"]');
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("phone-document-view-open.png");
+  await shot(page, "/#/phone/phone-document-view?state=open", '[data-slot="phone-frame-action-bar"]', "phone-document-view-open.png");
 });
 
 // phone-document-view's upload form and status badges (viewport capture, like the other phone shots).
 test("phone-phone-document-view-upload", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "phone surface: the phone device only");
-  await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-  await page.goto("/#/phone/phone-document-view?state=upload");
-  await page.waitForSelector('[data-slot="phone-document-upload"]');
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("phone-document-view-upload.png");
+  await shot(page, "/#/phone/phone-document-view?state=upload", '[data-slot="phone-document-upload"]', "phone-document-view-upload.png");
 });
 
 // The page lead (ADR-0020 §2) on the two archetypes that have it.
 for (const slug of ["grouped-list", "detail-overview"]) {
   test(`${slug}-lead`, async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2026-10-29T10:00:00Z"));
-    await page.goto(`/#/a/${slug}?variant=lead`);
-    await page.waitForSelector('[data-slot="page-lead"]');
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${slug}-lead.png`);
+    await shot(page, `/#/a/${slug}?variant=lead`, '[data-slot="page-lead"]', `${slug}-lead.png`);
   });
 }

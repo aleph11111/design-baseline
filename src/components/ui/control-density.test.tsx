@@ -13,6 +13,7 @@ import { Switch } from "./switch";
 import { SidebarMenuButton, SidebarMenuSubButton, SidebarProvider, SidebarRail } from "./sidebar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
 import { ControlDensityProvider, OutsideToolbarBand, TOUCH_TARGET_CLASS, ToolbarBandContext, ToolbarSizeContext } from "./toolbar-band";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(cleanup);
 
@@ -94,16 +95,7 @@ describe("app control density", () => {
     const viewport = (width: number, pointer: "fine" | "coarse" = "fine") => {
       window.innerWidth = width;
       // useIsMobile asks `(max-width: 767px)`; the provider also asks `(pointer: coarse)`
-      window.matchMedia = ((query: string) => ({
-        matches: (width < 768 && /max-width/.test(query)) || (pointer === "coarse" && query === "(pointer: coarse)"),
-        media: query,
-        onchange: null,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        addListener: () => {},
-        removeListener: () => {},
-        dispatchEvent: () => false,
-      })) as typeof window.matchMedia;
+      window.matchMedia = matchMediaStub((query) => (width < 768 && /max-width/.test(query)) || (pointer === "coarse" && query === "(pointer: coarse)"));
     };
     afterEach(() => {
       window.matchMedia = original.mm;

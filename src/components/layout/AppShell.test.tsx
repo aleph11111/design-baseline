@@ -2,20 +2,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { AppShell } from "./AppShell";
 import { Button } from "../ui/button";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(cleanup);
 
 // SidebarProvider's useIsMobile() reads matchMedia, which jsdom does not implement.
-window.matchMedia ??= ((query: string) => ({
-  matches: window.innerWidth <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub((query) => window.innerWidth <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1));
 
 // Sonner's toaster renders its region as a <section aria-label="Notifications …">.
 const TOASTER = 'section[aria-label^="Notifications"]';

@@ -1,18 +1,10 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ListWithDetailDemo } from "./list-with-detail-demo";
+import { matchMediaStub } from "../../test-support/matchMedia";
 
 // jsdom lacks matchMedia; stub a desktop match (same stub the other demo tests set).
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 afterEach(cleanup);
 

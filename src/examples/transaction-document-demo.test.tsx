@@ -3,18 +3,10 @@ import { cleanup, render } from "@testing-library/react";
 import { TransactionDocumentDemo } from "./transaction-document-demo";
 import { checkPageInvariants } from "design-baseline/testing/invariants";
 import { devices } from "design-baseline/testing/devices";
+import { matchMediaStub } from "../../test-support/matchMedia";
 
 // jsdom lacks matchMedia; stub a desktop match (same stub the other demo tests set).
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 afterEach(cleanup);
 
