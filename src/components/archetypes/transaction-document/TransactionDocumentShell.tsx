@@ -16,7 +16,8 @@ import { cn } from "../../../lib/utils";
 import type { LedgerColumn, LedgerResult, LedgerRow, LinkAction, Lock } from "./ledger";
 import { LedgerTable, lockedColumns } from "./LedgerTable";
 import type { WorkflowStep, WorkflowTone } from "../shared/workflowStep";
-import { ActionLink, DocumentId, LockNote, LockPopover, RenderLinkContext, type RenderLink } from "./parts";
+import { ActionLink, DocumentId, LockNote, LockPopover, RenderLinkContext } from "./parts";
+import type { RenderLink } from "../shared/renderLink";
 
 /** The document's identity: who it is and where it stands. */
 export type TransactionIdentity = {

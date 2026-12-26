@@ -22,4 +22,13 @@ const Label = React.forwardRef<
 ))
 Label.displayName = LabelPrimitive.Root.displayName
 
-export { Label }
+/** The visual-only required `*` after a caption. */
+function RequiredMarker(): React.ReactElement {
+  return (
+    <span className="ml-0.5 text-status-danger-fg" aria-hidden="true">
+      *
+    </span>
+  )
+}
+
+export { Label, RequiredMarker }

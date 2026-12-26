@@ -13,6 +13,14 @@
  */
 export type WorkflowTone = "default" | "warning" | "danger" | "success";
 
+/** The badge variant that shows a tone. */
+export const WORKFLOW_TONE_BADGE = {
+  default: "secondary",
+  warning: "warning",
+  danger: "destructive",
+  success: "success",
+} as const satisfies Record<WorkflowTone, string>;
+
 /** One step of a document workflow (To pay › To pick › To pack › Shipped › Delivered). */
 export type WorkflowStep<Key extends string = string> = {
   /** Stable key; the consumer's status value. */

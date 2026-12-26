@@ -34,6 +34,11 @@ export const MAX_INLINE_FIELDS = 4;
 /** `cond && <X />` yields `false`: an absent slot, not an empty band. */
 export const has = (slot: React.ReactNode): boolean => slot != null && slot !== false;
 
+/** Whether a page has a toolbar band at all: one of its slots is filled. */
+export const hasToolbarBand = (
+  slots: Pick<ToolbarBandProps, "toolbar" | "viewSwitch" | "count" | "trailing" | "viewOptions">,
+): boolean => [slots.toolbar, slots.viewSwitch, slots.count, slots.trailing, slots.viewOptions].some(has);
+
 /**
  * The page's toolbar band, handed to the first card of a `PageFrame`
  * `body="stack"` (ADR-0015). Only the first child sees it; the first

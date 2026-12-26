@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { useIsMobile } from "../../hooks/use-mobile";
+import { useIsMobile, useMediaQuery } from "../../hooks/use-mobile";
 
 /**
  * True inside `PageFrame`'s toolbar band. A labeled field (SelectField,
@@ -78,19 +78,7 @@ export function ControlDensityProvider({
  * laptop with a trackpad reports `fine` and keeps the compact step. Not folded
  * into `useIsMobile` — its other callers mean width.
  */
-function useCoarsePointer(): boolean {
-  const [coarse, setCoarse] = React.useState(false);
-  React.useEffect(() => {
-    // jsdom (consumer test suites) has no matchMedia.
-    if (typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia("(pointer: coarse)");
-    const onChange = () => setCoarse(mql.matches);
-    mql.addEventListener("change", onChange);
-    onChange();
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-  return coarse;
-}
+const useCoarsePointer = () => useMediaQuery("(pointer: coarse)");
 
 /** App density alone (no band step) — for primitives that predate the band context and must not resize in the filter sheet. */
 export function useAppDensity(): "lg" | undefined {

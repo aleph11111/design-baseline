@@ -6,6 +6,7 @@ import { ProgressPath, type ProgressPathStep } from "../../layout/ProgressPath";
 import { Progress } from "../../ui/progress";
 import { cn } from "../../../lib/utils";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
+import { defaultRenderLink } from "../shared/renderLink";
 import { resolveListState } from "../shared/resolveListState";
 
 /** Where the case stands: a 0–100 value or the real steps, plus the current phase, read as one line. */
@@ -82,8 +83,6 @@ export type PhoneStatusOverviewShellProps = {
   renderLink?: (href: string, children: React.ReactNode) => React.ReactElement;
 };
 
-const defaultLink = (href: string, children: React.ReactNode) => <a href={href}>{children}</a>;
-
 function CardAction({
   action,
   variant,
@@ -124,7 +123,7 @@ function CardAction({
           {label}
         </a>
       ) : (
-        (renderLink ?? defaultLink)(action.href, label)
+        (renderLink ?? defaultRenderLink)(action.href, label)
       )}
     </Button>
   );

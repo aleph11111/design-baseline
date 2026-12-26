@@ -11,6 +11,7 @@ import {
 } from "../../ui/dropdown-menu";
 import { Button } from "../../ui/button";
 import { useLabels } from "../../../lib/labels";
+import { defaultRenderLink } from "./renderLink";
 
 /**
  * One menu action. `label` and `disabled` accept either a value or a function of
@@ -72,10 +73,6 @@ export type RowActionsMenuProps<Row> = {
  * the header renderer sets it — never a call-site prop (ADR-0004).
  */
 export const RowActionsTriggerContext = React.createContext<"row" | "header">("row");
-
-const defaultRenderLink = (href: string, children: React.ReactNode) => (
-  <a href={href}>{children}</a>
-);
 
 function isSeparator<Row>(item: RowActionItem<Row>): item is RowActionSeparator {
   return "separator" in item;

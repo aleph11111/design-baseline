@@ -7,6 +7,7 @@ import {
   type RowActionLabel,
   type RowActionSeparator,
 } from "../archetypes/shared/RowActionsMenu";
+import { defaultRenderLink } from "../archetypes/shared/renderLink";
 
 /**
  * One page-header action. Behaviour, not appearance (ADR-0004): where it
@@ -99,10 +100,6 @@ export function claimPrimary(
 export function collapseSecondary({ secondary = [], menu = [], ...rest }: HeaderActions): HeaderActions {
   return { ...rest, menu: [...secondary, ...menu] };
 }
-
-const defaultRenderLink = (href: string, children: React.ReactNode) => (
-  <a href={href}>{children}</a>
-);
 
 function ActionButton({
   action,
