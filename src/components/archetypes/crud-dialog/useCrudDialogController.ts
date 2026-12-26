@@ -78,8 +78,8 @@ export type UseCrudDialogControllerOptions<TValues extends FieldValues> = {
   canEdit?: boolean;
   /**
    * Footer labels and discard prompt. Merged over the label preset, so
-   * consumers may override any subset. Pass wording of your own here rather than translating downstream of primaryLabel /
-   * secondaryLabel.
+   * consumers may override any subset. Pass wording of your own here rather
+   * than translating downstream of primaryLabel / secondaryLabel.
    */
   labels?: Partial<CrudDialogLabels>;
 };

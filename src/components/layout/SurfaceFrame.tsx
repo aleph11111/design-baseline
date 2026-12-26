@@ -27,9 +27,10 @@ export type SurfaceFrameProps = {
  * This is the shell-level peer of `<SectionCard>` (the section-level bounded
  * surface): one frame, one owner of the chrome string — the four
  * independent spellings of "the card" the copy had produced (`shadow-sm` in
- * detail-overview, `overflow-x-auto` in matrix-grid) are one here. The shadcn `<Card>` (`ui/card.tsx`) stays a vendored leaf, untouched
- * (ADR-0004 distribution split — leaves are byte-identical across the fleet);
- * the frame does not compose it.
+ * detail-overview, `overflow-x-auto` in matrix-grid) are one here. The shadcn
+ * `<Card>` (`ui/card.tsx`) stays a vendored leaf, untouched (ADR-0004
+ * distribution split — leaves are byte-identical across the fleet); the frame
+ * does not compose it.
  *
  * The look is one edit: `useRaisedChrome` (`surface.ts`) plus the classes below.
  */

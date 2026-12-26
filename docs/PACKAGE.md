@@ -665,6 +665,8 @@ deleted or tightened by the MAJOR bumps that shipped in `v0.2.0`:
 | `raw-textarea` (MANIFEST 1.4, v0.131.0) | `TextareaField` `helperText` | deleted | Rename to `hint` |
 | `BottomNav` (v0.131.0) | `BottomNavItem` `end` | deleted | Rename to `exact`. Check nav arrays that are not typed as `BottomNavItem[]` too: there a leftover `end` is ignored without a type error |
 | `PageFrame` (v0.131.0) | `MAX_INLINE_FIELDS`, `PAGE_SHELL_FRAME_KEYS` exports | no longer exported | None needed; both are internal to the frame |
+| `SurfaceFrame` (v0.131.0; internal, not in the `layout` barrel) | `overflow`, `ref` | deleted | For a wide table put an inner `overflow-x-auto` scroller around it, as `matrix-grid` does; the frame always clips. Put a `ref` on your own element inside the frame |
+| `transaction-document`, `list-with-detail` (v0.131.0; internal, not in a barrel) | `LABEL_MIN` (`ledger.ts`), `TableBulk` (`TableBody.tsx`) exports | no longer exported | None needed; both are internal to their module |
 
 A consumer carrying any of these should **converge each archetype first**: move its
 call sites to the closed API against its own vendored copy, one archetype per
