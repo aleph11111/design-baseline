@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.129.1
+
+- **Fixed (`list-with-detail` 4.16, `feed-inbox` 3.9):** Enter or Space on a control inside a clickable row, such as its `⋯` menu, no longer opens the row too. The card-grid and action-row presentations did this; every clickable row and cell now ignores keys that come from a control inside it.
+- **Fixed (`testing/invariants`):** the `InvariantCode` type lists `figureOverflow`, so a TypeScript project can name it in `knownGaps`.
+- **Consumer:** none.
+- **Breaking:** no.
+
 ## v0.129.0
 
 - **Changed (phone surface, ADR-0020 §5):** from `md` up, `PhoneShell` shows the same nav as the top row of the header surface instead of a bar at the bottom, and every phone page's content is one centred column of at most 1040px. Below `md` nothing changes but the label fix below.
