@@ -3,7 +3,7 @@
 // built gallery at 430px and 360px. Run: npm run check:app-header-phone.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHROME, serveDir, launchChrome } from "./lib/serve-gallery.mjs";
+import { CHROME, serveDir, launchChrome, runCase, finish } from "./lib/serve-gallery.mjs";
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../gallery-dist");
 
@@ -12,10 +12,7 @@ const base = `${gallery.url}/#/l/app-header-phone`;
 
 const browser = await launchChrome();
 const widths = [1024, 430, 360];
-console.log(`app-header-phone check: ${widths.length} viewports against ${DIST} (Chrome: ${CHROME})`);
-const failures = [];
-let n = 0;
-for (const width of widths) {
+const cases = widths.map((width) => ({ label: `${width}px`, run: async () => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.goto(base);
   await page.waitForSelector('[data-testid="app-header-phone-demo"] header');
@@ -44,12 +41,12 @@ for (const width of widths) {
     // so only the header and its demo frame are held to the viewport there.
     ok = ok && (width < 430 || f.doc <= f.win) && f.headerScroll <= f.headerClient && f.headerClient <= width && f.btnInside && (f.centerW === null || f.centerW >= (width >= 640 ? 120 : 40));
   }
-  n++;
-  console.log(`[${new Date().toTimeString().slice(0, 8)}] ${n}/${widths.length} ${ok ? "ok  " : "FAIL"} ${width}px: document ${m.doc}/${m.win}; ` + frames.map((f, i) => `frame${i + 1} header ${f.headerScroll}/${f.headerClient} account-btn ${f.btnInside ? "in" : "CLIPPED"} center ${f.centerW ?? "-"}px`).join("; "));
-  if (!ok) failures.push(width);
   await page.close();
-}
+  return { ok, detail: `document ${m.doc}/${m.win}; ` + frames.map((f, i) => `frame${i + 1} header ${f.headerScroll}/${f.headerClient} account-btn ${f.btnInside ? "in" : "CLIPPED"} center ${f.centerW ?? "-"}px`).join("; ") };
+} }));
+console.log(`app-header-phone check: ${cases.length} viewports against ${DIST} (Chrome: ${CHROME})`);
+for (const c of cases) await runCase(c, cases.length);
+
 await browser.close();
 gallery.close();
-console.log(failures.length ? `FAILED at: ${failures.join(", ")}` : "all viewports ok");
-process.exit(failures.length ? 1 : 0);
+finish(cases.length);

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SettingsTableBody, SettingsTableShell, type SettingsColumn } from "./SettingsTableShell";
 import { PageFrame } from "../../layout/PageFrame";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 type Row = { id: string; name: string };
 
@@ -574,16 +575,7 @@ describe("SettingsTableBody — phone toolbar band", () => {
 
   it("collapses the toolbar into the Filter sheet like a PageFrame page, keeping the add action", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
-    window.matchMedia = ((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub(() => true);
     const { container } = render(
       <SettingsTableBody
         rows={makeRows(2)}

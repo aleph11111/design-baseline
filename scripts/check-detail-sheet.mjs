@@ -5,7 +5,7 @@
 // Run: npm run check:detail-sheet  (builds gallery-dist-dev first, uses local Chrome).
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHROME, serveDir, launchChrome } from "./lib/serve-gallery.mjs";
+import { CHROME, serveDir, launchChrome, runCase, finish } from "./lib/serve-gallery.mjs";
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../gallery-dist-dev");
 
@@ -13,8 +13,7 @@ const gallery = await serveDir(DIST);
 const url = `${gallery.url}/#/a/list-with-detail`;
 
 const browser = await launchChrome();
-const failures = [];
-let n = 0;
+const cases = [];
 const CASES = [
   // panel = the shell's page title; row = the identifier text to click (a table cell or an action row)
   { label: "7-column table @ 1280", width: 1280, panel: "Episode archive", row: "Riverbed", want: (w) => w > 448 && w < 1216, wantText: "> 448px, < ceiling 1216px", scrollFree: true, warns: false },
@@ -47,16 +46,9 @@ const CASES = [
 // The summary band stays pinned below the app header while the page scrolls
 // past its rows (desk27 is tall enough that the page may not scroll).
 const PIN_WIDTHS = [1512, 390];
-const total = CASES.length + PIN_WIDTHS.length;
-const report = (label, ok, detail) => {
-  n++;
-  console.log(`[${new Date().toTimeString().slice(0, 8)}] ${n}/${total} ${ok ? "ok  " : "FAIL"} ${label}: ${detail}`);
-  if (!ok) failures.push(label);
-};
-console.log(`detail-sheet check: ${total} cases against ${DIST} (Chrome: ${CHROME})`);
 
 for (const c of CASES) {
-  try {
+  cases.push({ label: c.label, run: async () => {
     const page = await browser.newPage({ viewport: { width: c.width, height: 900 } });
     const warnings = [];
     page.on("console", (m) => m.type() === "warning" && m.text().includes("[list-with-detail]") && warnings.push(m.text()));
@@ -106,16 +98,14 @@ for (const c of CASES) {
     const wrapOk = !c.wraps || (m.wrapped > 0 && m.multiline === 0);
     const warnOk = warnings.length === (c.warns ? 1 : 0) && (!c.warnText || warnings.every((t) => t.includes(c.warnText)));
     const ok = c.want(m.w) && m.title >= (c.minTitle ?? 1) && m.closeHits === 0 && (!c.scrollFree || m.sideways === 0) && warnOk && wrapOk && m.actionsOut === 0 && (!c.maxActionRows || m.actionRows <= c.maxActionRows);
-    report(c.label, ok, `${m.w}px (want ${c.wantText}), title ${m.title}px${c.minTitle ? ` (want >= ${c.minTitle})` : ""}, ${m.closeHits} close-button overlap(s), ${m.sideways} sideways scroller(s), ${warnings.length} warning(s) (want ${c.warns ? 1 : 0}${c.warnText ? ` naming ${c.warnText}` : ""})${c.maxActionRows ? `, ${m.actionRows} action row(s) (want <= ${c.maxActionRows}), ${m.actionsOut} action(s) outside the sheet` : ""}${c.wraps ? `, ${m.wrapped} wrapped free-text cell(s), ${m.multiline} wrapping non-free-text cell(s)` : ""}`);
     await page.close();
-  } catch (e) {
-    report(c.label, false, e.message.split("\n")[0]);
-  }
+    return { ok, detail: `${m.w}px (want ${c.wantText}), title ${m.title}px${c.minTitle ? ` (want >= ${c.minTitle})` : ""}, ${m.closeHits} close-button overlap(s), ${m.sideways} sideways scroller(s), ${warnings.length} warning(s) (want ${c.warns ? 1 : 0}${c.warnText ? ` naming ${c.warnText}` : ""})${c.maxActionRows ? `, ${m.actionRows} action row(s) (want <= ${c.maxActionRows}), ${m.actionsOut} action(s) outside the sheet` : ""}${c.wraps ? `, ${m.wrapped} wrapped free-text cell(s), ${m.multiline} wrapping non-free-text cell(s)` : ""}` };
+  } });
 }
 
 for (const width of PIN_WIDTHS) {
   const label = `summary band pins @ ${width}`;
-  try {
+  cases.push({ label, run: async () => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto(url);
     const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Production budget", exact: true }) });
@@ -143,14 +133,14 @@ for (const width of PIN_WIDTHS) {
       };
     });
     const ok = m.headerBottom > 0 && Math.abs(m.top - m.stickyTop) <= 1 && m.top >= m.headerBottom - 1 && m.tableTop < m.top;
-    report(label, ok, `band top ${m.top}px (want sticky offset ${m.stickyTop}px, >= app header bottom ${m.headerBottom}px), table top ${m.tableTop}px (want above the band, i.e. scrolled)`);
     await page.close();
-  } catch (e) {
-    report(label, false, e.message.split("\n")[0]);
-  }
+    return { ok, detail: `band top ${m.top}px (want sticky offset ${m.stickyTop}px, >= app header bottom ${m.headerBottom}px), table top ${m.tableTop}px (want above the band, i.e. scrolled)` };
+  } });
 }
+
+console.log(`detail-sheet check: ${cases.length} cases against ${DIST} (Chrome: ${CHROME})`);
+for (const c of cases) await runCase(c, cases.length);
 
 await browser.close();
 gallery.close();
-console.log(failures.length ? `FAILED: ${failures.length}/${total}` : `PASSED: ${total}/${total}`);
-process.exit(failures.length ? 1 : 0);
+finish(cases.length);

@@ -4,6 +4,7 @@ import { Home } from "lucide-react";
 import { PhoneShell } from "./PhoneShell";
 import { PhoneFrame } from "./PhoneFrame";
 import { Button } from "../ui/button";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(() => {
   cleanup();
@@ -48,7 +49,7 @@ describe("PhoneShell", () => {
 
 describe("PhoneShell by width", () => {
   const atWidth = (mobile: boolean) =>
-    vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: mobile, addEventListener: () => {}, removeEventListener: () => {} }));
+    vi.stubGlobal("matchMedia", matchMediaStub(() => mobile));
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([

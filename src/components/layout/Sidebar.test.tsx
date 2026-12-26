@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { Home, Upload, type LucideIcon } from "lucide-react";
 import { AppSidebar, type NavGroup } from "./Sidebar";
 import { SidebarProvider } from "../ui/sidebar";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(() => {
   cleanup();
@@ -10,16 +11,7 @@ afterEach(() => {
 });
 
 // SidebarProvider's useIsMobile() reads matchMedia, which jsdom does not implement.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 // Radix's tooltip positions via Popper, which observes the trigger. jsdom has no
 // ResizeObserver; a no-op is enough since we only assert on the rendered text.

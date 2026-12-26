@@ -33,41 +33,25 @@ function run(...args) {
  * treats them is the `include` filter working, not the content.
  */
 function runFixture(rules, ...args) {
-  const dir = mkdtempSync(join(tmpdir(), "lint-design-include-"));
-  const archDir = join(dir, "src", "components", "archetypes", "foo");
-  const layoutDir = join(dir, "src", "components", "layout");
-  const uiDir = join(dir, "src", "components", "ui");
-  try {
-    mkdirSync(archDir, { recursive: true });
-    mkdirSync(layoutDir, { recursive: true });
-    mkdirSync(uiDir, { recursive: true });
-    // Both a look-union `surface` prop and a top-level `className` escape hatch, so a
-    // `surface`-pattern rule and a `className`-pattern rule can each be scoped off path
-    // alone. Three archetype-layer files share the same two declarations — one named
-    // `*Shell.tsx`, one `*Sheet.tsx` (the overlay-shell suffix that is NOT `*Shell`), and
-    // one `*Panel.tsx` (a leaf, NOT a shell) — plus a shared-chrome file under
-    // `src/components/layout/` (the second `include` root the archetype-layer
-    // appearance rules carry) and a ui-layer control. Only paths differ.
-    const props = 'export type P = {\n  surface?: "a" | "b";\n  className?: string;\n};\n';
-    writeFileSync(join(archDir, "FooShell.tsx"), props);
-    writeFileSync(join(archDir, "FooSheet.tsx"), props);
-    writeFileSync(join(archDir, "FooPanel.tsx"), props);
-    writeFileSync(join(layoutDir, "SharedChrome.tsx"), props);
-    writeFileSync(join(uiDir, "button.tsx"), props);
-    writeFileSync(join(dir, "_adherence.json"), JSON.stringify({ targets: ["src"], rules }));
-    let r;
-    try {
-      // Absolute script path: cwd is the fixture root, not the donor, so a relative
-      // path would not resolve (the scanner reads its config from cwd, which is
-      // exactly where the fixture puts its `_adherence.json`).
-      r = { status: 0, stdout: execFileSync("node", [join(root, script), ...args], { cwd: dir, encoding: "utf8" }) };
-    } catch (err) {
-      r = { status: err.status, stdout: err.stdout ?? "" };
-    }
-    return r;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  // Both a look-union `surface` prop and a top-level `className` escape hatch, so a
+  // `surface`-pattern rule and a `className`-pattern rule can each be scoped off path
+  // alone. Three archetype-layer files share the same two declarations — one named
+  // `*Shell.tsx`, one `*Sheet.tsx` (the overlay-shell suffix that is NOT `*Shell`), and
+  // one `*Panel.tsx` (a leaf, NOT a shell) — plus a shared-chrome file under
+  // `src/components/layout/` (the second `include` root the archetype-layer
+  // appearance rules carry) and a ui-layer control. Only paths differ.
+  const props = 'export type P = {\n  surface?: "a" | "b";\n  className?: string;\n};\n';
+  return runFilesFixture(
+    rules,
+    {
+      "src/components/archetypes/foo/FooShell.tsx": props,
+      "src/components/archetypes/foo/FooSheet.tsx": props,
+      "src/components/archetypes/foo/FooPanel.tsx": props,
+      "src/components/layout/SharedChrome.tsx": props,
+      "src/components/ui/button.tsx": props,
+    },
+    ...args,
+  );
 }
 
 describe("lint-design CLI", () => {
@@ -121,44 +105,20 @@ describe("lint-design CLI", () => {
     // `app` target — the same class of typo the donor's `src` target would carry in
     // reverse shape) matches nothing and would be skipped without firing, so the
     // compiler rejects it instead of reporting a clean run.
-    const dir = mkdtempSync(join(tmpdir(), "lint-design-unreachable-"));
-    try {
-      const srcDir = join(dir, "app");
-      mkdirSync(srcDir, { recursive: true });
-      writeFileSync(join(srcDir, "page.tsx"), 'export const x = 1;\n');
-      // targets: ["app"] but the include is scoped to a sibling root the walk never visits.
-      writeFileSync(
-        join(dir, "_adherence.json"),
-        JSON.stringify({
-          targets: ["app"],
-          rules: [
-            {
-              id: "bad-include",
-              pattern: "x",
-              severity: "error",
-              include: "lib/components/**",
-            },
-          ],
-        }),
-      );
-      let r;
-      try {
-        r = {
-          status: 0,
-          stdout: execFileSync("node", [join(root, script)], { cwd: dir, encoding: "utf8" }),
-        };
-      } catch (err) {
-        r = { status: err.status, stderr: err.stderr ?? "", stdout: err.stdout ?? "" };
-      }
-      expect(r.status).toBe(2);
-      const diagnostic = (r.stderr ?? "") + (r.stdout ?? "");
-      expect(diagnostic).toContain("rule bad-include");
-      expect(diagnostic).toContain("unreachable include glob");
-      expect(diagnostic).toContain("lib/components/**");
-      expect(diagnostic).toContain('["app"]');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    // targets: ["app"] but the include is scoped to a sibling root the walk never visits.
+    const r = runFilesFixture([], {
+      "app/page.tsx": "export const x = 1;\n",
+      "_adherence.json": JSON.stringify({
+        targets: ["app"],
+        rules: [{ id: "bad-include", pattern: "x", severity: "error", include: "lib/components/**" }],
+      }),
+    });
+    expect(r.status).toBe(2);
+    const diagnostic = (r.stderr ?? "") + r.stdout;
+    expect(diagnostic).toContain("rule bad-include");
+    expect(diagnostic).toContain("unreachable include glob");
+    expect(diagnostic).toContain("lib/components/**");
+    expect(diagnostic).toContain('["app"]');
   });
 
   it("exits 0 when findings are at or under --ci-threshold", () => {
@@ -186,32 +146,22 @@ describe("lint-design missing target dir", () => {
     // defaults to `["src"]`, but a consumer can list `app` / `components`):
     // the missing dir contributes zero files instead of throwing, and the
     // scan completes over the targets that exist.
-    const dir = mkdtempSync(join(tmpdir(), "lint-design-missing-target-"));
-    try {
-      const src = join(dir, "src");
-      mkdirSync(src, { recursive: true });
-      writeFileSync(join(src, "Page.tsx"), 'export function P() { return "<button>"; }\n');
-      writeFileSync(
-        join(dir, "_adherence.json"),
-        JSON.stringify({
+    const r = runFilesFixture(
+      [],
+      {
+        "src/Page.tsx": 'export function P() { return "<button>"; }\n',
+        "_adherence.json": JSON.stringify({
           targets: ["src", "components"],
           rules: [{ id: "no-bare-button", tag: "button", severity: "warn" }],
         }),
-      );
-      let r;
-      try {
-        r = { status: 0, stdout: execFileSync("node", [join(root, script), "--json"], { cwd: dir, encoding: "utf8" }) };
-      } catch (err) {
-        r = { status: err.status, stdout: err.stdout ?? "" };
-      }
-      expect(r.status).toBe(0); // missing target is skipped silently, not fatal
-      const report = JSON.parse(r.stdout);
-      expect(report.summary.files).toBe(1); // only the `src` file — `components` contributes zero
-      expect(report.violations).toHaveLength(1);
-      expect(report.violations[0].file).toBe("src/Page.tsx");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+      },
+      "--json",
+    );
+    expect(r.status).toBe(0); // missing target is skipped silently, not fatal
+    const report = JSON.parse(r.stdout);
+    expect(report.summary.files).toBe(1); // only the `src` file — `components` contributes zero
+    expect(report.violations).toHaveLength(1);
+    expect(report.violations[0].file).toBe("src/Page.tsx");
   });
 });
 
@@ -532,16 +482,17 @@ describe("lint-design per-rule include glob", () => {
 function runFilesFixture(rules, files, ...args) {
   const dir = mkdtempSync(join(tmpdir(), "lint-design-union-"));
   try {
+    // written first, so a `files["_adherence.json"]` entry replaces it (other targets)
+    writeFileSync(join(dir, "_adherence.json"), JSON.stringify({ targets: ["src"], rules }));
     for (const [rel, content] of Object.entries(files)) {
       const abs = join(dir, rel);
       mkdirSync(join(abs, ".."), { recursive: true });
       writeFileSync(abs, content);
     }
-    writeFileSync(join(dir, "_adherence.json"), JSON.stringify({ targets: ["src"], rules }));
     try {
       return { status: 0, stdout: execFileSync("node", [join(root, script), ...args], { cwd: dir, encoding: "utf8" }) };
     } catch (err) {
-      return { status: err.status, stdout: err.stdout ?? "" };
+      return { status: err.status, stdout: err.stdout ?? "", stderr: err.stderr ?? "" };
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -1636,25 +1587,17 @@ describe("the `pageShell` rule — a page renders one kind:page archetype shell,
   });
 
   it("CLI: exits 1 on an unshelled page and reads the MANIFEST itself", () => {
-    const dir = mkdtempSync(join(tmpdir(), "lint-design-page-shell-"));
-    try {
-      mkdirSync(join(dir, "src", "app", "bad"), { recursive: true });
-      mkdirSync(join(dir, "src", "app", "good"), { recursive: true });
-      writeFileSync(join(dir, "src", "app", "bad", "page.tsx"), 'import { PageFrame } from "design-baseline/layout";\n');
-      writeFileSync(join(dir, "src", "app", "good", "page.tsx"), pkgShell);
-      writeFileSync(join(dir, "_adherence.json"), JSON.stringify({ targets: ["src"], rules: [{ ...rule, grandfathered: ["src/app/gone/page.tsx"] }] }));
-      let r;
-      try {
-        r = { status: 0, stdout: execFileSync("node", [join(root, script), "--json"], { cwd: dir, encoding: "utf8" }) };
-      } catch (err) {
-        r = { status: err.status, stdout: err.stdout ?? "" };
-      }
-      expect(r.status).toBe(1);
-      const files = JSON.parse(r.stdout).violations.map((v) => v.file).sort();
-      expect(files).toEqual(["src/app/bad/page.tsx", "src/app/bad/page.tsx", "src/app/gone/page.tsx"]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const r = runFilesFixture(
+      [{ ...rule, grandfathered: ["src/app/gone/page.tsx"] }],
+      {
+        "src/app/bad/page.tsx": 'import { PageFrame } from "design-baseline/layout";\n',
+        "src/app/good/page.tsx": pkgShell,
+      },
+      "--json",
+    );
+    expect(r.status).toBe(1);
+    const files = JSON.parse(r.stdout).violations.map((v) => v.file).sort();
+    expect(files).toEqual(["src/app/bad/page.tsx", "src/app/bad/page.tsx", "src/app/gone/page.tsx"]);
   });
 });
 
@@ -1666,23 +1609,7 @@ describe("pageframe-body-call-site (ADR-0015: the body shape belongs to the arch
   // Multi-line opening tag: `body=` sits lines below `<PageFrame` — the `wholeFile` case.
   const usage = '<PageFrame\n  title="Order"\n  body="stack"\n>\n  x\n</PageFrame>;\n';
 
-  function scan(files) {
-    const dir = mkdtempSync(join(tmpdir(), "lint-design-pageframe-body-"));
-    try {
-      for (const [rel, text] of Object.entries(files)) {
-        mkdirSync(join(dir, rel, ".."), { recursive: true });
-        writeFileSync(join(dir, rel), text);
-      }
-      writeFileSync(join(dir, "_adherence.json"), JSON.stringify({ targets: ["src"], rules: [rule] }));
-      try {
-        return { status: 0, stdout: execFileSync("node", [join(root, script)], { cwd: dir, encoding: "utf8" }) };
-      } catch (err) {
-        return { status: err.status, stdout: err.stdout ?? "" };
-      }
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  }
+  const scan = (files) => runFilesFixture([rule], files);
 
   it("is an error at a page call site, reported at the tag's line", () => {
     const { status, stdout } = scan({ "src/app/orders/page.tsx": usage });

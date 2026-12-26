@@ -2,19 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AppHeader } from "./Header";
 import { SidebarProvider } from "../ui/sidebar";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(cleanup);
 
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 const LONG_EMAIL = "someone.with.a.very.long.address@a-rather-long-company-domain.example.com";
 const LONG_TITLE = "A very long page title that would otherwise push the header past the viewport";
