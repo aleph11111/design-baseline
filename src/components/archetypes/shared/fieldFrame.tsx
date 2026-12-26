@@ -1,7 +1,9 @@
 "use client";
 import * as React from "react";
-import { Label } from "../../ui/label";
+import { Label, RequiredMarker } from "../../ui/label";
 import { cn } from "../../../lib/utils";
+
+export { RequiredMarker };
 
 // The **shared labeled-field frame** — the one owner of the label + hint + error
 // assembly every labeled field in the baseline composes (NativeField (I),
@@ -72,23 +74,14 @@ export function FieldFrame({ className, children }: FieldFrameProps): React.Reac
   return <div className={cn("flex flex-col gap-1.5", className)}>{children}</div>;
 }
 
-/** The visual-only required `*` after a caption — shared by `FieldLabel` and the group legend. */
-export function RequiredMarker(): React.ReactElement {
-  return (
-    <span className="ml-0.5 text-status-danger-fg" aria-hidden="true">
-      *
-    </span>
-  );
-}
-
 export interface FieldLabelProps extends React.ComponentPropsWithoutRef<typeof Label> {
   /** Renders the required marker after the caption. */
   required?: boolean;
 }
 
 /**
- * The field caption + required marker. The marker span lives here — exactly once
- * in `src/components` — so every field gets the same `*` affordance for free.
+ * The field caption + required marker (`RequiredMarker`, `ui/label`), so every
+ * field gets the same `*` affordance for free.
  * `htmlFor` associates a native control; a button-based control (Radix Select's
  * trigger) takes no `htmlFor` but keeps the `id` (its trigger carries
  * `aria-labelledby` pointing at it).

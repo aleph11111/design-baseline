@@ -4,19 +4,12 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../../ui/shee
 import { DETAIL_OVERLAY_CLASS } from "../shared/detailOverlay";
 import { SurfaceHeaderBar } from "../../layout/SurfaceHeaderBar";
 import { renderHeaderActions, splitHeaderActions, type HeaderActions } from "../../layout/HeaderActions";
+import { useMediaQuery } from "../../../hooks/use-mobile";
 import { isDevBuild } from "../../../lib/env";
 
 // The detail overlay — list-with-detail's only detail surface, on every width.
 // Shared with grouped-list's page-level detail, so both render one overlay with
 // the same sizing, header and close guard.
-
-const PHONE_QUERY = "(max-width: 639px)"; // below `sm`: the sheet is full-screen
-const subscribePhone = (onChange: () => void) => {
-  const mql = window.matchMedia?.(PHONE_QUERY);
-  mql?.addEventListener("change", onChange);
-  return () => mql?.removeEventListener("change", onChange);
-};
-const isPhone = () => window.matchMedia?.(PHONE_QUERY).matches ?? false;
 
 /**
  * Typed detail actions in the overlay header. From `sm` up the capped row
@@ -26,7 +19,7 @@ const isPhone = () => window.matchMedia?.(PHONE_QUERY).matches ?? false;
  * it too (primary + `⋯`); when none would, the secondaries stay inline.
  */
 function DetailHeaderActions({ value }: { value: HeaderActions }): React.ReactNode {
-  const phone = React.useSyncExternalStore(subscribePhone, isPhone, () => false);
+  const phone = useMediaQuery("(max-width: 639px)"); // below `sm`: the sheet is full-screen
   if (!phone || splitHeaderActions(value).menu.length === 0) return renderHeaderActions(value);
   const secondary = value.secondary ?? [];
   return renderHeaderActions({

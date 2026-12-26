@@ -4,7 +4,7 @@ import type { ClassValue } from "clsx";
 import { PageHeader, useBackLink, type PageHeaderProps, type PageTitleStep } from "./PageHeader";
 import { NestedPageHeading } from "./NestedPageHeading";
 import { SurfaceFrame } from "./SurfaceFrame";
-import { BandChrome, ToolbarBand, ToolbarLeadContext, has, type FilterLabels } from "./ToolbarBand";
+import { BandChrome, ToolbarBand, ToolbarLeadContext, has, hasToolbarBand, type FilterLabels } from "./ToolbarBand";
 import { HeadingHostContext } from "../ui/heading-host";
 import { PageFrameContext, RaisedSurfaceContext } from "./surface";
 import { cn } from "../../lib/utils";
@@ -222,7 +222,7 @@ export function PageFrame({
   const nested = React.useContext(PageFrameContext);
   const hostTitled = React.useContext(HeadingHostContext);
 
-  const hasBand = has(toolbar) || has(viewSwitch) || has(count) || has(trailing) || has(viewOptions);
+  const hasBand = hasToolbarBand({ toolbar, viewSwitch, count, trailing, viewOptions });
   const band = hasBand ? (
     <ToolbarBand
       toolbar={toolbar}

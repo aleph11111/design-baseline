@@ -15,8 +15,9 @@ import {
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
+import { defaultRenderLink } from "../shared/renderLink";
 import { resolveListState } from "../shared/resolveListState";
-import type { WorkflowStep, WorkflowTone } from "../shared/workflowStep";
+import { WORKFLOW_TONE_BADGE, type WorkflowStep, type WorkflowTone } from "../shared/workflowStep";
 
 /** One label/value fact on a card ("Box" → "A-12"). */
 export type PhoneDetailFact = {
@@ -114,16 +115,6 @@ export type PhoneDetailStackShellProps = {
   labels?: ListStateLabels;
 };
 
-const BADGE: Record<
-  WorkflowTone,
-  "secondary" | "warning" | "destructive" | "success"
-> = {
-  default: "secondary",
-  warning: "warning",
-  danger: "destructive",
-  success: "success",
-};
-
 const ROW_ICON: Record<
   WorkflowTone,
   { Icon: typeof Circle; className: string }
@@ -133,10 +124,6 @@ const ROW_ICON: Record<
   danger: { Icon: XCircle, className: "text-status-danger-fg" },
   success: { Icon: CheckCircle2, className: "text-status-success-fg" },
 };
-
-const defaultLink = (href: string, children: React.ReactNode) => (
-  <a href={href}>{children}</a>
-);
 
 function DetailCard({
   card,
@@ -150,7 +137,7 @@ function DetailCard({
   const [open, setOpen] = React.useState(card.defaultOpen ?? true);
   const expanded = !card.collapsible || open;
   const status = card.status && (
-    <Badge variant={BADGE[card.status.tone ?? "default"]}>
+    <Badge variant={WORKFLOW_TONE_BADGE[card.status.tone ?? "default"]}>
       {card.status.label}
     </Badge>
   );
@@ -215,7 +202,7 @@ function DetailCard({
               const { Icon, className } = ROW_ICON[r.status?.tone ?? "default"];
               return (
                 <li key={r.id} className="[&>a]:block">
-                  {(renderLink ?? defaultLink)(
+                  {(renderLink ?? defaultRenderLink)(
                     r.href,
                     <span className="flex min-h-11 items-center gap-3 py-2">
                       <Icon

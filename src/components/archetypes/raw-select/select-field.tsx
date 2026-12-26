@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../ui/select";
+import { RequiredMarker } from "../../ui/label";
 import { cn } from "../../../lib/utils";
 import { hasWidthClass, useInToolbarBand } from "../../ui/toolbar-band";
 import {
@@ -129,11 +130,7 @@ export function SelectField({
             joined ? (
               <>
                 {label}
-                {required && (
-                  <span className="ml-0.5 text-status-danger-fg" aria-hidden="true">
-                    *
-                  </span>
-                )}
+                {required && <RequiredMarker />}
               </>
             ) : undefined
           }

@@ -2,30 +2,24 @@
 import * as React from "react";
 import { SectionCard } from "../../layout/SectionCard";
 import { PageFrame, type PageFrameProps } from "../../layout/PageFrame";
-import { type WizardStep, type WizardStepperProps } from "./WizardStepper";
-import { WizardPanel } from "./WizardPanel";
+import { type WizardStepperProps } from "./WizardStepper";
+import { WizardPanel, type WizardPanelProps } from "./WizardPanel";
 
-export type WizardShellProps = {
-  /** Ordered steps (e.g. Upload → Map → Verify → Commit). */
-  steps: WizardStep[];
-  /** Index of the active step (consumer-owned state). */
-  current: number;
-  /** Back to the previous step. Hidden on the first step. */
-  onBack?: () => void;
-  /** Advance to the next step. Used on every step except the last. */
-  onNext?: () => void;
-  /** Finish — the terminal action on the last step (the actual import/commit). */
-  onCommit?: () => void;
-  /** Disable the forward action (Next/Commit) until the current step is valid. */
-  canProceed?: boolean;
-  /** Show a spinner + disable the footer while the commit is in flight. */
-  busy?: boolean;
-  nextLabel?: string;
-  commitLabel?: string;
-  /** Back button label. Default "Back". */
-  backLabel?: string;
-  /** Commit button label while `busy`. Default "Importing…". */
-  busyLabel?: string;
+export type WizardShellProps = Pick<
+  WizardPanelProps,
+  | "steps"
+  | "current"
+  | "onBack"
+  | "onNext"
+  | "onCommit"
+  | "canProceed"
+  | "busy"
+  | "nextLabel"
+  | "commitLabel"
+  | "backLabel"
+  | "busyLabel"
+  | "children"
+> & {
   /** Screen-reader state words in the stepper. Default completed / current / upcoming. */
   stepStateLabels?: WizardStepperProps["stateLabels"];
   /**
@@ -33,8 +27,6 @@ export type WizardShellProps = {
    * frame (title kept, one raised surface) in place of stepper, step and footer.
    */
   done?: React.ReactNode;
-  /** The current step's body. */
-  children: React.ReactNode;
 } & Pick<
   PageFrameProps,
   "title" | "subtitle" | "badges" | "viewSwitch" | "viewOptions" | "viewOptionsLabel"
@@ -55,17 +47,6 @@ export type WizardShellProps = {
  * display-only toggles in `viewOptions`; both persist in the `done` state.
  */
 export function WizardShell({
-  steps,
-  current,
-  onBack,
-  onNext,
-  onCommit,
-  canProceed = true,
-  busy = false,
-  nextLabel,
-  commitLabel,
-  backLabel,
-  busyLabel,
   stepStateLabels,
   done,
   children,
@@ -75,8 +56,9 @@ export function WizardShell({
   viewSwitch,
   viewOptions,
   viewOptionsLabel,
+  ...panel
 }: WizardShellProps): React.ReactElement {
-  const stepLabel = steps[current]?.label;
+  const stepLabel = panel.steps[panel.current]?.label;
   const frame = { title, subtitle, badges, viewSwitch, viewOptions, viewOptionsLabel };
 
   if (done != null) {
@@ -89,21 +71,7 @@ export function WizardShell({
 
   return (
     <PageFrame {...frame}>
-      <WizardPanel
-        className="p-5"
-        steps={steps}
-        current={current}
-        onBack={onBack}
-        onNext={onNext}
-        onCommit={onCommit}
-        canProceed={canProceed}
-        busy={busy}
-        nextLabel={nextLabel}
-        commitLabel={commitLabel}
-        backLabel={backLabel}
-        busyLabel={busyLabel}
-        stateLabels={stepStateLabels}
-      >
+      <WizardPanel {...panel} className="p-5" stateLabels={stepStateLabels}>
         <SectionCard title={stepLabel}>{children}</SectionCard>
       </WizardPanel>
     </PageFrame>

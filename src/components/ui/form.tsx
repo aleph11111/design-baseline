@@ -12,7 +12,7 @@ import {
 } from "react-hook-form"
 
 import { cn } from "../../lib/utils"
-import { Label } from "./label"
+import { Label, RequiredMarker } from "./label"
 
 const Form = FormProvider
 
@@ -112,11 +112,7 @@ const FormLabel = React.forwardRef<
       {...props}
     >
       {children}
-      {required && (
-        <span aria-hidden="true" className="ml-0.5 text-status-danger-fg">
-          *
-        </span>
-      )}
+      {required && <RequiredMarker />}
       {optional && !required && (
         <span className="ml-1 font-normal text-muted-foreground">(Optional)</span>
       )}

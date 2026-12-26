@@ -6,12 +6,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { useAppDensity } from "../../ui/toolbar-band";
 import { cn } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
+import { defaultRenderLink, type RenderLink } from "../shared/renderLink";
 import type { LinkAction, Lock } from "./ledger";
 
-export type RenderLink = (href: string, children: React.ReactNode) => React.ReactElement;
-
 /** The page's router link adaptor, set once by the shell. */
-export const RenderLinkContext = React.createContext<RenderLink>((href, children) => <a href={href}>{children}</a>);
+export const RenderLinkContext = React.createContext<RenderLink>(defaultRenderLink);
 
 /** A link the shell renders inline in text: a route (`href`) or a handler. */
 export function ActionLink({ action }: { action: LinkAction }): React.ReactElement {

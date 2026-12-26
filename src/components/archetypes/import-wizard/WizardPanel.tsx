@@ -11,7 +11,9 @@ export type WizardPanelProps = {
   steps: WizardStep[];
   /** Index of the active step (consumer-owned state). */
   current: number;
+  /** Back to the previous step. Disabled on the first step (unless `onFirstBack` is set). */
   onBack?: () => void;
+  /** Advance to the next step. Used on every step except the last. */
   onNext?: () => void;
   /** Finish — the terminal action on the last step. */
   onCommit?: () => void;

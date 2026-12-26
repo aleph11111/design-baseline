@@ -4,7 +4,7 @@ import { Undo2 } from "lucide-react";
 import { PhoneFrame } from "../../layout/PhoneFrame";
 import { Button } from "../../ui/button";
 import { StateView } from "../../ui/state-view";
-import { cn } from "../../../lib/utils";
+import { cn, errorText } from "../../../lib/utils";
 import { useLabels } from "../../../lib/labels";
 
 /** Where a swipe goes. Right is the affirmative decision, left the negative one, up the in-between one: the hint colour follows the side, so no per-decision tone prop exists. */
@@ -61,10 +61,6 @@ export interface PhoneDecisionQueueShellProps<T> {
 const SWIPE_PX = 96;
 /** Movement before a touch becomes a drag; below it the pointer is a tap and stays with the tapped control. */
 const SLOP_PX = 10;
-
-function errorText(e: unknown, fallback: string): string {
-  return e instanceof Error ? e.message : typeof e === "string" ? e : fallback;
-}
 
 const hintClass: Record<SwipeDirection, string> = {
   right: "text-status-success-fg",

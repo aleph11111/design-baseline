@@ -146,6 +146,16 @@ function NavRow({
   );
 }
 
+function NavList({ items, pathname, renderLink }: { items: NavItem[] } & Pick<AppSidebarProps, "pathname" | "renderLink">) {
+  return (
+    <SidebarMenu>
+      {items.map((item) => (
+        <NavRow key={item.path} item={item} isActive={isNavPathActive(pathname, item)} renderLink={renderLink} />
+      ))}
+    </SidebarMenu>
+  );
+}
+
 export function AppSidebar({
   brand,
   appName,
@@ -187,16 +197,7 @@ export function AppSidebar({
         {topItems.length > 0 && (
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {topItems.map((item) => (
-                  <NavRow
-                    key={item.path}
-                    item={item}
-                    isActive={isNavPathActive(pathname, item)}
-                    renderLink={renderLink}
-                  />
-                ))}
-              </SidebarMenu>
+              <NavList items={topItems} pathname={pathname} renderLink={renderLink} />
             </SidebarGroupContent>
           </SidebarGroup>
         )}
@@ -234,16 +235,7 @@ export function AppSidebar({
                 </SidebarGroupLabel>
                 <CollapsibleContent>
                   <SidebarGroupContent>
-                    <SidebarMenu>
-                      {group.items.map((item) => (
-                        <NavRow
-                          key={item.path}
-                          item={item}
-                          isActive={isNavPathActive(pathname, item)}
-                          renderLink={renderLink}
-                        />
-                      ))}
-                    </SidebarMenu>
+                    <NavList items={group.items} pathname={pathname} renderLink={renderLink} />
                   </SidebarGroupContent>
                 </CollapsibleContent>
               </SidebarGroup>
@@ -254,16 +246,7 @@ export function AppSidebar({
         {bottomItems.length > 0 && (
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {bottomItems.map((item) => (
-                  <NavRow
-                    key={item.path}
-                    item={item}
-                    isActive={isNavPathActive(pathname, item)}
-                    renderLink={renderLink}
-                  />
-                ))}
-              </SidebarMenu>
+              <NavList items={bottomItems} pathname={pathname} renderLink={renderLink} />
             </SidebarGroupContent>
           </SidebarGroup>
         )}

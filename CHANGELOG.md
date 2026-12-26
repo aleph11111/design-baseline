@@ -2,6 +2,14 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.132.0
+
+- **Changed (internal):** small helpers that existed in two to five copies exist once: the default link renderer, the media-query subscription, the badge variant of a workflow tone, the required marker, the error text, the sidebar's nav list and the toolbar-band condition. The props of `CrudDialogFooter`, `FormPageActions` and `WizardShell` are derived from the component they wrap. MANIFEST: `analytics-dashboard` 4.11, `crud-dialog` 3.14, `form-page` 3.4, `grouped-list` 4.10, `import-wizard` 3.11, `kanban-board` 3.11, `list-with-detail` 4.18, `phone-decision-queue` 1.3, `phone-detail-stack` 1.5, `phone-status-overview` 1.5, `raw-select` 1.4.0, `transaction-document` 1.13.
+- **Fixed:** on a coarse pointer (a touch tablet) controls have their touch size on the first client render, not only after an effect.
+- **Added:** `useMediaQuery` (`hooks/use-mobile`), `errorText` (`lib/utils`), `RequiredMarker` (`ui/label`).
+- **Consumer:** nothing to do; the public props are unchanged.
+- **Breaking:** no.
+
 ## v0.131.0
 
 - **Removed:** props and exports nobody uses, with one migration row each in `docs/PACKAGE.md`: `CRUD_ERRORS`, `useCrudErrors` and `DEFAULT_CRUD_DIALOG_LABELS` (`crud-dialog` 3.13), `StatementRow` `indent` (`statement-with-filters` 2.15), `MatrixGridShell` `getRowId` (`matrix-grid` 4.2), `TextareaField` `helperText` (`raw-textarea` 1.4), `BottomNavItem` `end`, and the `MAX_INLINE_FIELDS` and `PAGE_SHELL_FRAME_KEYS` exports of `PageFrame`.
