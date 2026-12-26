@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-task-form — every documented state, live:
@@ -61,11 +62,14 @@ function DecisionDemo(): React.ReactElement {
 }
 
 export function PhoneTaskFormDemo(): React.ReactElement {
-  return window.location.hash.includes("state=decision") ? <DecisionDemo /> : <EntryDemo />;
+  return demoParam("state") === "decision" ? <DecisionDemo /> : <EntryDemo />;
 }
 
 function EntryDemo(): React.ReactElement {
-  const [load, setLoad] = React.useState<Load>(() => (/[?&]state=(loading|empty|error)/.exec(window.location.hash)?.[1] as Load | undefined) ?? "content");
+  const [load, setLoad] = React.useState<Load>(() => {
+    const s = demoParam("state");
+    return s === "loading" || s === "empty" || s === "error" ? s : "content";
+  });
   const pinned = React.useRef(load !== "content");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string>();

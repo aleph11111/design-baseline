@@ -35,8 +35,6 @@ design-baseline/
     │   ├── layout/                 # AppShell, AppSidebar, AppHeader (router-agnostic)
     │   └── archetypes/             # page-shape contracts — docs/archetypes/MANIFEST.json is the living list
     └── examples/
-        ├── DemoNextApp.tsx         # wiring for Next.js 16 App Router
-        └── DemoViteApp.tsx         # wiring for Vite + React Router 7
 ```
 
 ### Methodology

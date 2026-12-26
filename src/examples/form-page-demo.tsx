@@ -26,7 +26,7 @@
  */
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type ControllerRenderProps } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -277,15 +277,6 @@ function RecipeForm(props: RecipeFormProps): React.ReactElement {
 
   const [isDeleting, setIsDeleting] = React.useState(false);
 
-  // Every field write marks the field dirty (so the Cancel guard sees edits and
-  // an edit back to the original value clears) and, once a submit has been
-  // attempted, revalidates so a shown error clears when the value is fixed.
-  const setField: typeof form.setValue = (name, value) =>
-    form.setValue(name, value, {
-      shouldDirty: true,
-      shouldValidate: form.formState.isSubmitted,
-    });
-
   async function onSubmit(values: FormValues) {
     page.beginSubmit();
     try {
@@ -336,27 +327,24 @@ function RecipeForm(props: RecipeFormProps): React.ReactElement {
     mode === "edit" ? `Edit Recipe — ${props.initial.title}` : "New Recipe";
 
   // ---------------------------------------------------------------------------
-  // Field renderers — reused across layouts. shadcn `<Select>` is a
-  // Radix-controlled component (value/onChange via onValueChange), so it
-  // wraps RHF through `form.setValue` + a `Controller`-free value read from
-  // `form.watch` — the same contract-compliant RHF wiring the demo always
-  // had, factored out so each layout renders from one field set.
+  // Field renderers — reused across layouts. Each control takes RHF's `field`;
+  // shadcn `<Select>` is Radix-controlled, so it binds `value`/`onValueChange`.
   // ---------------------------------------------------------------------------
 
-  function renderField(
-    name: keyof FormValues,
+  function renderField<N extends keyof FormValues>(
+    name: N,
     label: string,
-    control: React.ReactNode,
+    control: (field: ControllerRenderProps<FormValues, N>) => React.ReactNode,
     description?: string,
   ): React.ReactElement {
     return (
       <FormField
         control={form.control}
         name={name}
-        render={() => (
+        render={({ field }) => (
           <FormItem required={REQUIRED_FIELDS.has(name)}>
             <FormLabel optional={OPTIONAL_FIELDS.has(name)}>{label}</FormLabel>
-            <FormControl>{control}</FormControl>
+            <FormControl>{control(field)}</FormControl>
             {description && <FormDescription>{description}</FormDescription>}
             <FormMessage />
           </FormItem>
@@ -369,133 +357,146 @@ function RecipeForm(props: RecipeFormProps): React.ReactElement {
     title: renderField(
       "title",
       "Title",
-      <Input
-        placeholder="Sunday Carbonara"
-        value={form.watch("title")}
-        onChange={(e) => setField("title", e.target.value)}
-      />,
+      (field) => (
+        <Input
+          placeholder="Sunday Carbonara"
+          {...field}
+        />
+      ),
     ),
     cuisine: renderField(
       "cuisine",
       "Cuisine",
-      <Select
-        onValueChange={(v) => setField("cuisine", v as Cuisine)}
-        value={form.watch("cuisine")}
-      >
-        <FormControl>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent>
-          {CUISINES.map((c) => (
-            <SelectItem key={c} value={c}>
-              {CUISINE_LABELS[c]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>,
+      (field) => (
+        <Select
+          onValueChange={field.onChange}
+          value={field.value}
+        >
+          <FormControl>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            {CUISINES.map((c) => (
+              <SelectItem key={c} value={c}>
+                {CUISINE_LABELS[c]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
     ),
     serves: renderField(
       "serves",
       "Serves",
-      <Input
-        type="number"
-        min={1}
-        value={form.watch("serves")}
-        onChange={(e) => setField("serves", e.target.value)}
-      />,
+      (field) => (
+        <Input
+          type="number"
+          min={1}
+          {...field}
+        />
+      ),
     ),
     difficulty: renderField(
       "difficulty",
       "Difficulty",
-      <Select
-        onValueChange={(v) => setField("difficulty", v as Difficulty)}
-        value={form.watch("difficulty")}
-      >
-        <FormControl>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent>
-          {DIFFICULTIES.map((d) => (
-            <SelectItem key={d} value={d}>
-              {DIFFICULTY_LABELS[d]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>,
+      (field) => (
+        <Select
+          onValueChange={field.onChange}
+          value={field.value}
+        >
+          <FormControl>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            {DIFFICULTIES.map((d) => (
+              <SelectItem key={d} value={d}>
+                {DIFFICULTY_LABELS[d]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
     ),
     prepMinutes: renderField(
       "prepMinutes",
       "Prep (min)",
-      <Input
-        type="number"
-        min={1}
-        value={form.watch("prepMinutes")}
-        onChange={(e) => setField("prepMinutes", e.target.value)}
-      />,
+      (field) => (
+        <Input
+          type="number"
+          min={1}
+          {...field}
+        />
+      ),
     ),
     cookMinutes: renderField(
       "cookMinutes",
       "Cook (min)",
-      <Input
-        type="number"
-        min={1}
-        value={form.watch("cookMinutes")}
-        onChange={(e) => setField("cookMinutes", e.target.value)}
-      />,
+      (field) => (
+        <Input
+          type="number"
+          min={1}
+          {...field}
+        />
+      ),
     ),
     ingredients: renderField(
       "ingredients",
       "Ingredients",
-      <Textarea
-        rows={3}
-        placeholder="One per line…"
-        value={form.watch("ingredients")}
-        onChange={(e) => setField("ingredients", e.target.value)}
-      />,
+      (field) => (
+        <Textarea
+          rows={3}
+          placeholder="One per line…"
+          {...field}
+        />
+      ),
     ),
     tag: renderField(
       "tag",
       "Tag",
-      <Input
-        placeholder="weeknight-classic"
-        value={form.watch("tag")}
-        onChange={(e) => setField("tag", e.target.value)}
-      />,
+      (field) => (
+        <Input
+          placeholder="weeknight-classic"
+          {...field}
+        />
+      ),
       "A single kebab-case label.",
     ),
     visibility: renderField(
       "visibility",
       "Visibility",
-      <Select
-        onValueChange={(v) => setField("visibility", v as Visibility)}
-        value={form.watch("visibility")}
-      >
-        <FormControl>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent>
-          {VISIBILITIES.map((v) => (
-            <SelectItem key={v} value={v}>
-              {VISIBILITY_LABELS[v]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>,
+      (field) => (
+        <Select
+          onValueChange={field.onChange}
+          value={field.value}
+        >
+          <FormControl>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            {VISIBILITIES.map((v) => (
+              <SelectItem key={v} value={v}>
+                {VISIBILITY_LABELS[v]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
     ),
     notes: renderField(
       "notes",
       "Notes",
-      <Textarea
-        rows={3}
-        value={form.watch("notes")}
-        onChange={(e) => setField("notes", e.target.value)}
-      />,
+      (field) => (
+        <Textarea
+          rows={3}
+          {...field}
+        />
+      ),
     ),
   };
 

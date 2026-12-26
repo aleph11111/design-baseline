@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
+import { demoParam } from "./demoParam";
 
 // ---------------------------------------------------------------------------
 // Domain — a beekeeping club's balance sheet, month-end balances
@@ -264,12 +265,12 @@ const DEFAULT_TUPLE: Tuple = { entity: "club", side: "assets", year: "2026", str
  * accounting negatives across 13 columns. No figure may paint over its
  * neighbour; the label column yields first, then the table scrolls.
  */
-const FEDERATION = typeof window !== "undefined" && window.location.hash.includes("variant=federation");
+const FEDERATION = demoParam("variant") === "federation";
 /**
  * The widest statement (`?variant=rolling`): the federation over a rolling
  * thirteen months plus its change column — fourteen figure columns.
  */
-const ROLLING = typeof window !== "undefined" && window.location.hash.includes("variant=rolling");
+const ROLLING = demoParam("variant") === "rolling";
 
 export function StatementWithFiltersDemo(): React.ReactElement {
   const [tuple, setTuple] = React.useState<Tuple>(

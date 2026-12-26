@@ -2,6 +2,7 @@ import * as React from "react";
 import { LogOut, Users } from "lucide-react";
 import { PhoneStatusOverviewShell, type PhoneStatusCard } from "@/components/archetypes/phone-status-overview";
 import { Button } from "@/components/ui/button";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-status-overview demo: a patient portal home. Progress header, a
@@ -16,8 +17,8 @@ import { Button } from "@/components/ui/button";
 type DemoState = "content" | "steps" | "loading" | "empty" | "error" | "links";
 
 function stateFromHash(): DemoState {
-  const h = window.location.hash;
-  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : h.includes("state=links") ? "links" : h.includes("state=steps") ? "steps" : "content";
+  const s = demoParam("state");
+  return s === "loading" || s === "empty" || s === "error" || s === "links" || s === "steps" ? s : "content";
 }
 
 const STEPS = Array.from({ length: 10 }, (_, i) => ({ state: i < 4 ? "done" : i === 4 ? "current" : "open" }) as const);

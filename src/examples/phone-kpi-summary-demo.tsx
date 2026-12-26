@@ -1,5 +1,6 @@
 import * as React from "react";
 import { PhoneKpiSummary, type PhoneKpiTile } from "@/components/archetypes/phone-kpi-summary";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-kpi-summary demo: one month of figures for a bakery. Every documented
@@ -11,8 +12,8 @@ import { PhoneKpiSummary, type PhoneKpiTile } from "@/components/archetypes/phon
 type DemoState = "content" | "loading" | "empty" | "error";
 
 function stateFromHash(): DemoState {
-  const h = window.location.hash;
-  return h.includes("state=loading") ? "loading" : h.includes("state=empty") ? "empty" : h.includes("state=error") ? "error" : "content";
+  const s = demoParam("state");
+  return s === "loading" || s === "empty" || s === "error" ? s : "content";
 }
 
 const MONTHS = [38, 41, 36, 44, 47, 52];
