@@ -7,6 +7,7 @@ import { Button } from "../../ui/button";
 import { Badge } from "../../ui/badge";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
+import { useLabels } from "../../../lib/labels";
 import { ListStateView, type ListStateLabels } from "../shared/ListStateView";
 import { resolveListState } from "../shared/resolveListState";
 
@@ -143,7 +144,7 @@ function download(doc: DownloadDoc) {
  * Renders through `PhoneFrame`; a page renders this and nothing else.
  */
 export function PhoneDocumentView({
-  title = "Documents",
+  title,
   documents,
   isLoading,
   error,
@@ -157,6 +158,7 @@ export function PhoneDocumentView({
   onBack,
   labels,
 }: PhoneDocumentViewProps): React.ReactElement {
+  const L = useLabels();
   const formId = React.useId();
   const fileRef = React.useRef<HTMLInputElement>(null);
   const chosenFile = upload?.file ?? null;
@@ -173,8 +175,8 @@ export function PhoneDocumentView({
         title={open.title}
         back={{ onBack: onClose ?? (() => {}) }}
         actions={{
-          primary: { label: labels?.share ?? "Share", onClick: () => void shareOrDownload(open), disabled: !ready },
-          secondary: { label: labels?.download ?? "Download", onClick: () => download(open), disabled: !ready },
+          primary: { label: labels?.share ?? L.share, onClick: () => void shareOrDownload(open), disabled: !ready },
+          secondary: { label: labels?.download ?? L.download, onClick: () => download(open), disabled: !ready },
         }}
       >
         {open.isLoading ? (
@@ -196,7 +198,7 @@ export function PhoneDocumentView({
             className="h-[70dvh] w-full rounded-md border bg-card"
           >
             <a href={open.url} className="flex min-h-11 items-center justify-center text-sm underline">
-              {labels?.openFallback ?? "Open PDF"}
+              {labels?.openFallback ?? L.openPdf}
             </a>
           </object>
         )}
@@ -208,13 +210,13 @@ export function PhoneDocumentView({
   const uploadReady = !!upload && !!upload.category && !!upload.file && !upload.pending;
   return (
     <PhoneFrame
-      title={title}
+      title={title ?? L.documents}
       back={onBack ? { onBack } : undefined}
       actions={
         upload
           ? {
               primary: {
-                label: upload.pending ? (labels?.uploadPending ?? "Uploading…") : (labels?.uploadSubmit ?? "Upload"),
+                label: upload.pending ? (labels?.uploadPending ?? L.uploading) : (labels?.uploadSubmit ?? L.upload),
                 type: "submit",
                 form: formId,
                 pending: upload.pending,
@@ -247,7 +249,7 @@ export function PhoneDocumentView({
           className="mb-4 flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${formId}-category`}>{labels?.uploadCategory ?? "Category"}</Label>
+            <Label htmlFor={`${formId}-category`}>{labels?.uploadCategory ?? L.category}</Label>
             <select
               id={`${formId}-category`}
               value={upload.category}
@@ -256,7 +258,7 @@ export function PhoneDocumentView({
               className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
             >
               <option value="" disabled>
-                {labels?.uploadCategoryPlaceholder ?? "Choose a category"}
+                {labels?.uploadCategoryPlaceholder ?? L.chooseCategory}
               </option>
               {upload.categories.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -266,7 +268,7 @@ export function PhoneDocumentView({
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${formId}-file`}>{labels?.uploadFile ?? "File"}</Label>
+            <Label htmlFor={`${formId}-file`}>{labels?.uploadFile ?? L.file}</Label>
             <Input
               id={`${formId}-file`}
               ref={fileRef}

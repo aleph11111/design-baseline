@@ -72,10 +72,10 @@ export function PhoneThread({
   error,
   onRetry,
   composer,
-  emptyMessage = "No messages yet",
+  emptyMessage,
   stateLabels,
-  failedLabel = "Not sent",
-  pendingLabel = "Sending…",
+  failedLabel,
+  pendingLabel,
 }: PhoneThreadProps): React.ReactElement {
   const L = useLabels();
   const formId = React.useId();
@@ -84,7 +84,7 @@ export function PhoneThread({
     error,
     isEmpty: messages.length === 0,
   });
-  const label = composer.label ?? "Message";
+  const label = composer.label ?? L.message;
 
   // Keep the newest message in view: scroll the page to its end (the action bar is
   // last in flow, so the end shows the last message just above it).
@@ -115,7 +115,7 @@ export function PhoneThread({
       back={back}
       actions={{
         primary: {
-          label: composer.sendLabel ?? "Send",
+          label: composer.sendLabel ?? L.send,
           type: "submit",
           form: formId,
           pending: composer.pending,
@@ -171,9 +171,9 @@ export function PhoneThread({
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   {m.meta}
-                  {m.pending && <span>{pendingLabel}</span>}
+                  {m.pending && <span>{pendingLabel ?? L.sending}</span>}
                   {m.failed && (
-                    <span className="text-status-danger-fg">{failedLabel}</span>
+                    <span className="text-status-danger-fg">{failedLabel ?? L.notSent}</span>
                   )}
                   {!m.pending && !m.failed && m.sentAt}
                   {m.failed && m.onRetry && (
@@ -198,7 +198,7 @@ export function PhoneThread({
           error={error}
           onRetry={onRetry}
           labels={stateLabels}
-          emptyMessage={emptyMessage}
+          emptyMessage={emptyMessage ?? L.threadEmpty}
         />
       )}
     </PhoneFrame>

@@ -2,7 +2,7 @@
 key: PLk
 slug: phone-lookup-list
 kind: phone-page
-version: 1.1
+version: 1.2
 promoted_from: see MANIFEST.json (fleet synthesis, two consumers)
 promoted_at: 2026-12-10
 source_spec_version: n/a (fleet synthesis; design spec docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
@@ -89,9 +89,9 @@ lookup matters most exactly when the primary query found nothing or failed.
 - Cards are the only result presentation. No table, no grid.
 - Every tap target (search input, each type-filter option,
   each card, every fallback-panel control) is at least 44px tall.
-- English default copy for every string the archetype renders on its own
-  (search name, idle line, no-match line, loading, error title, retry), each
-  overridable per call site.
+- Every string the archetype renders on its own (search name, idle line,
+  no-match line, loading, error title, retry) has default copy in the project's
+  language preset (English or German), each overridable per call site.
 
 ## Forbidden patterns
 

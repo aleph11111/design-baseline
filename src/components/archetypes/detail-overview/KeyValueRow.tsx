@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { CircleDashed, TriangleAlert } from "lucide-react";
+import { useLabels } from "../../../lib/labels";
 import { cn } from "../../../lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 import { useCompactDensity, useTouchTarget } from "../../ui/toolbar-band";
@@ -83,7 +84,7 @@ export type KeyValueRowProps = {
    * pass `{ reason }` to say why (e.g. "not enriched yet").
    */
   missing?: boolean | { reason?: string };
-  /** Copy for the new affordances (defaults are English). */
+  /** Copy for the new affordances; defaults come from the label preset. */
   labels?: KeyValueRowLabels;
   className?: string;
 };
@@ -131,6 +132,7 @@ export function KeyValueRow({
   labels,
   className,
 }: KeyValueRowProps): React.ReactElement {
+  const L = useLabels();
   const contested = alternatives && alternatives.length > 0;
   // touch density: a 44pt hit area around the small chip / marker
   const touch = useTouchTarget();
@@ -150,7 +152,7 @@ export function KeyValueRow({
             <span className="min-w-0 [overflow-wrap:anywhere]">
               {(typeof missing === "object" && missing.reason) ||
                 labels?.missing ||
-                "Missing"}
+                L.valueMissing}
             </span>
           </span>
         ) : (
@@ -159,7 +161,7 @@ export function KeyValueRow({
         {provenance && (
           <Popover>
             <PopoverTrigger
-              aria-label={`${labels?.source ?? "Source"}: ${provenance.source}`}
+              aria-label={`${labels?.source ?? L.valueSource}: ${provenance.source}`}
               className={cn(chip, touch, "border border-border font-sans text-muted-foreground hover:text-foreground")}
             >
               <span className="truncate">{provenance.source}</span>
@@ -172,11 +174,11 @@ export function KeyValueRow({
         {contested && (
           <Popover>
             <PopoverTrigger
-              aria-label={`${labels?.contested ?? "Contested"} (${alternatives.length + 1})`}
+              aria-label={`${labels?.contested ?? L.valueContested} (${alternatives.length + 1})`}
               className={cn(chip, touch, "bg-status-warning-bg font-sans font-medium text-status-warning-fg")}
             >
               <TriangleAlert aria-hidden className="size-3 shrink-0" />
-              {labels?.contested ?? "Contested"}
+              {labels?.contested ?? L.valueContested}
             </PopoverTrigger>
             <PopoverContent align="end" className={popover}>
               <ul className="divide-y divide-border">
