@@ -1,7 +1,7 @@
 ---
 area: i18n
 opened: 2026-12-26
-status: ready
+status: done
 value: normal
 conventional_hours: 8
 conventional_hours_by: agent
