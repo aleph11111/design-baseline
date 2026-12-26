@@ -14,8 +14,8 @@ import { cn } from "../../../../lib/utils";
 import { useTouchTarget } from "../../../ui/toolbar-band";
 import { Checkbox } from "../../../ui/checkbox";
 import { RowActionsMenu, alignClass, hideBelowClass, identifierCell } from "../../shared";
-import type { RowAction } from "../../shared";
-import type { ListColumn, SortDirection } from "../ListWithDetailShell";
+import type { SortDirection } from "../ListWithDetailShell";
+import type { RowPresentationProps } from "./rowPresentation";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -44,18 +44,10 @@ function SortIcon({
 // Public types
 // ---------------------------------------------------------------------------
 
-export type TableBodyProps<Row> = {
-  rows: Row[];
-  columns: ListColumn<Row>[];
-  getRowId: (row: Row) => string;
-  selectedRowId?: string | null;
-  rowActions?: RowAction<Row>[];
-  /** Accessible name of each row's `⋯` trigger (`labels.rowActions`). */
-  rowActionsLabel?: string;
+export type TableBodyProps<Row> = RowPresentationProps<Row> & {
   sortBy?: string;
   sortDirection?: SortDirection;
   onSortChange?: (sortBy: string, sortDirection: SortDirection) => void;
-  onRowSelect?: (row: Row) => void;
   /** Bulk mode: the leading checkbox column (absent = no column). */
   bulk?: TableBulk<Row>;
 };
