@@ -99,6 +99,28 @@ describe("ListWithDetailShell", () => {
     }
   });
 
+  it.each(["table", "card-grid", "action-row"] as const)(
+    "%s: Enter/Space on the row menu, or on an item in it, does not open the row",
+    (presentation) => {
+      const onRowSelect = vi.fn();
+      render(
+        <ListWithDetailShell title="T"
+          rows={rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          onRowSelect={onRowSelect}
+          rowActions={[{ label: "Delete", onSelect: () => {} }]}
+          presentation={presentation}
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: "Row actions" });
+      fireEvent.keyDown(trigger, { key: " " });
+      fireEvent.keyDown(screen.getByRole("menuitem", { name: "Delete" }), { key: "Enter" });
+      fireEvent.keyDown(trigger, { key: "Enter" });
+      expect(onRowSelect).not.toHaveBeenCalled();
+    },
+  );
+
   it("table: actions column header has a visually hidden accessible name", () => {
     render(
       <ListWithDetailShell title="T"

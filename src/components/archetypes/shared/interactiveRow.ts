@@ -14,6 +14,8 @@ export const interactiveRowFocusRing =
  * button element. Spread the result onto the element alongside its existing
  * `onClick`: it becomes a tab stop, is exposed to assistive tech as a button,
  * and fires `onActivate` on Enter/Space (Space also suppresses page scroll).
+ * Only keys pressed on the row itself count: a key from a control inside it, or
+ * from a menu it opened (portals bubble through React), belongs to that control.
  * Returns `{}` when `onActivate` is undefined, so non-interactive rows/cells
  * are left untouched.
  */
@@ -27,6 +29,7 @@ export function getInteractiveRowProps(onActivate: (() => void) | undefined): {
     role: "button",
     tabIndex: 0,
     onKeyDown: (event) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key === "Enter" || event.key === " ") {
         if (event.key === " ") event.preventDefault();
         onActivate();
