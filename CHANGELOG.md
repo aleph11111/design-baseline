@@ -2,6 +2,13 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
+## v0.133.0
+
+- **Added (`editable-table` 1.0, contract 1.0, ADR-0021):** a `kind: page` archetype for correcting one to three values on many rows: typing with Enter / arrow keys, paste from a spreadsheet, shift-click ranges, bulk actions, undo, and one save. Exports `EditableTableShell`, `useCellDrafts`, `parseClipboardGrid`. Scaffold with `design-baseline new-page editable-table <Name>`.
+- **Added (labels):** `changedCells`, `invalidCells`, `cellsPasted`, `discardChanges`.
+- **Consumer:** none. A project that passes a complete `BaselineLabels` object must add the four labels.
+- **Breaking:** no.
+
 ## v0.132.0
 
 - **Changed (internal):** small helpers that existed in two to five copies exist once: the default link renderer, the media-query subscription, the badge variant of a workflow tone, the required marker, the error text, the sidebar's nav list and the toolbar-band condition. The props of `CrudDialogFooter`, `FormPageActions` and `WizardShell` are derived from the component they wrap. MANIFEST: `analytics-dashboard` 4.11, `crud-dialog` 3.14, `form-page` 3.4, `grouped-list` 4.10, `import-wizard` 3.11, `kanban-board` 3.11, `list-with-detail` 4.18, `phone-decision-queue` 1.3, `phone-detail-stack` 1.5, `phone-status-overview` 1.5, `raw-select` 1.4.0, `transaction-document` 1.13.

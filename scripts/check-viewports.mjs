@@ -45,7 +45,7 @@ const COLUMN = { laptop14: 1144, desk27: 1680 };
 // The full-bleed archetypes, a closed set (ADR-0007 §1, STYLE.md "Spacing &
 // rhythm"). Pinned by name: a shell that loses its marker would otherwise pass
 // as a plain column.
-const FULL_BLEED = ["matrix-grid", "list-with-detail", "kanban-board", "calendar", "statement-with-filters"];
+const FULL_BLEED = ["matrix-grid", "list-with-detail", "kanban-board", "calendar", "statement-with-filters", "editable-table"];
 // Document-column archetypes (ADR-0015): the column holds at --db-document-max
 // on every desktop device — the wide-desk steps never widen it.
 const DOCUMENT_COLUMN = ["transaction-document"];
