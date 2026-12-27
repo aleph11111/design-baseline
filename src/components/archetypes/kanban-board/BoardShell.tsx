@@ -3,7 +3,7 @@ import * as React from "react";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
 import { RaisedSurfaceContext, useFullBleedClass } from "../../layout/surface";
 import { SurfaceFrame } from "../../layout/SurfaceFrame";
-import { has } from "../../layout/ToolbarBand";
+import { hasToolbarBand } from "../../layout/ToolbarBand";
 import { ScrollCue } from "../shared/ScrollCue";
 
 /** The page header's back-link slot — `BoardShell` opts into the back-link
@@ -37,7 +37,7 @@ export function BoardShell({
   const raised = React.useContext(RaisedSurfaceContext);
   // Same band condition as PageFrame: a band-only first card only when there
   // is a band to carry (spec rule 5).
-  const hasBand = has(frame.toolbar) || has(frame.viewSwitch) || has(frame.count) || has(frame.viewOptions);
+  const hasBand = hasToolbarBand(frame);
   return (
     <PageFrame {...frame} body="stack" className={fullBleed}>
       {hasBand && <SurfaceFrame>{null}</SurfaceFrame>}

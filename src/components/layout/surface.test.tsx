@@ -13,18 +13,10 @@ import { CalendarShell } from "../archetypes/calendar/CalendarShell";
 import { BoardShell } from "../archetypes/kanban-board/BoardShell";
 import { MatrixGridShell } from "../archetypes/matrix-grid/MatrixGridShell";
 import { StatementWithFiltersShell } from "../archetypes/statement-with-filters/StatementWithFiltersShell";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 // ListWithDetailShell's useIsMobile reads matchMedia, which jsdom lacks.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 afterEach(cleanup);
 

@@ -19,6 +19,7 @@ export type InvariantCode =
   | "tapOverlap"
   | "actionBar"
   | "figureTable"
+  | "figureOverflow"
   | "tableColumn"
   | "scrollCue"
   | "bareCanvas";

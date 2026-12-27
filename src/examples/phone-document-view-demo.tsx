@@ -1,5 +1,6 @@
 import * as React from "react";
 import { PhoneDocumentView, type PhoneDocument } from "@/components/archetypes/phone-document-view";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-document-view demo — monthly statements. `?state=` picks one documented
@@ -35,8 +36,7 @@ const CATEGORIES = [
 ];
 
 function initialState(): string {
-  const q = window.location.hash.split("?")[1] ?? window.location.search;
-  const s = new URLSearchParams(q).get("state") ?? "list";
+  const s = demoParam("state") ?? "list";
   // Shared phone-demo vocabulary (docs/archetypes/README.md) aliases the list-level views.
   return ["loading", "empty", "error"].includes(s) ? `list-${s}` : s;
 }

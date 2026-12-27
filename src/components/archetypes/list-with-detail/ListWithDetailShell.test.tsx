@@ -6,6 +6,7 @@ import {
   type ListColumn,
   type ListWithDetailShellProps,
 } from "./ListWithDetailShell";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 afterEach(() => {
   cleanup();
@@ -98,6 +99,28 @@ describe("ListWithDetailShell", () => {
       unmount();
     }
   });
+
+  it.each(["table", "card-grid", "action-row"] as const)(
+    "%s: Enter/Space on the row menu, or on an item in it, does not open the row",
+    (presentation) => {
+      const onRowSelect = vi.fn();
+      render(
+        <ListWithDetailShell title="T"
+          rows={rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          onRowSelect={onRowSelect}
+          rowActions={[{ label: "Delete", onSelect: () => {} }]}
+          presentation={presentation}
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: "Row actions" });
+      fireEvent.keyDown(trigger, { key: " " });
+      fireEvent.keyDown(screen.getByRole("menuitem", { name: "Delete" }), { key: "Enter" });
+      fireEvent.keyDown(trigger, { key: "Enter" });
+      expect(onRowSelect).not.toHaveBeenCalled();
+    },
+  );
 
   it("table: actions column header has a visually hidden accessible name", () => {
     render(
@@ -248,11 +271,7 @@ describe("ListWithDetailShell", () => {
   });
 
   const stubPhone = () =>
-    vi.stubGlobal("matchMedia", (q: string) => ({
-      matches: q.includes("max-width"),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    vi.stubGlobal("matchMedia", matchMediaStub((q) => q.includes("max-width")));
 
   it("typed detailActions on a phone: when ⋯ renders anyway, every secondary folds into it", () => {
     stubPhone();
@@ -378,11 +397,7 @@ describe("ListWithDetailShell", () => {
 
   it("dev overflow guard warns only when the detail scrolls sideways at the ceiling", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    vi.stubGlobal("matchMedia", matchMediaStub(() => true));
     let overflow = 0;
     const sw = vi
       .spyOn(HTMLElement.prototype, "scrollWidth", "get")
@@ -427,11 +442,7 @@ describe("ListWithDetailShell", () => {
 
   it("dev overflow warning on a table names marking free-text columns first", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    vi.stubGlobal("matchMedia", matchMediaStub(() => true));
     const sw = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => 700);
     const cw = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => 500);
     try {

@@ -1,20 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { SettingsTableDemo } from "./settings-table-demo";
+import { matchMediaStub } from "../../test-support/matchMedia";
 
 // The edit dialog (CrudDialogSheet) reads useIsMobile, which reads matchMedia —
 // jsdom lacks it. Stub a desktop (max-width) match. The pane/dialog switch itself
 // keys on the shell's container, not on this stub.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-})) as typeof window.matchMedia;
+window.matchMedia ??= matchMediaStub();
 
 afterEach(() => {
   cleanup();

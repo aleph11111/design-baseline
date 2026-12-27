@@ -1,10 +1,9 @@
 "use client";
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import type * as React from 'react';
 import { Alert, AlertTitle, AlertDescription } from './alert';
 import { Button } from './button';
 import { logger } from '../../utils/logger';
-import { BaselineLabelsContext } from '../../lib/labels';
+import { useLabels } from '../../lib/labels';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -20,10 +19,29 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  static override contextType = BaselineLabelsContext;
-  declare context: React.ContextType<typeof BaselineLabelsContext>;
+/** The default fallback. A function component, because only a hook sees the full label resolution. */
+function ErrorFallback({
+  error,
+  title,
+  description,
+  retryLabel,
+  onRetry,
+}: Pick<ErrorBoundaryProps, 'title' | 'description' | 'retryLabel'> & { error: Error | null; onRetry: () => void }) {
+  const L = useLabels();
+  return (
+    <Alert variant="destructive" className="my-4">
+      <AlertTitle>{title ?? L.errorTitle}</AlertTitle>
+      <AlertDescription className="space-y-4">
+        <p>{description ?? (error?.message || L.errorUnexpected)}</p>
+        <Button onClick={onRetry} variant="outline">
+          {retryLabel ?? L.retry}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
+}
 
+export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {
@@ -58,17 +76,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <Alert variant="destructive" className="my-4">
-          <AlertTitle>{this.props.title ?? this.context.errorTitle}</AlertTitle>
-          <AlertDescription className="space-y-4">
-            <p>
-              {this.props.description ?? (this.state.error?.message || this.context.errorUnexpected)}
-            </p>
-            <Button onClick={this.resetError} variant="outline">
-              {this.props.retryLabel ?? this.context.retry}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <ErrorFallback
+          error={this.state.error}
+          title={this.props.title}
+          description={this.props.description}
+          retryLabel={this.props.retryLabel}
+          onRetry={this.resetError}
+        />
       );
     }
 

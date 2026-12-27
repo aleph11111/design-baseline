@@ -2,12 +2,49 @@
 
 One entry per `package.json` version (`## v<version>`), newest first. Each records what changed, what a consumer must do, and whether it is breaking. `scripts/verify-package-version.mjs` fails `npm test` on a version bump without an entry here. Per-archetype removals live in the migration table in `docs/PACKAGE.md`.
 
-## v0.130.0
+## v0.133.0
 
 - **Added (`editable-table` 1.0, contract 1.0, ADR-0021):** a `kind: page` archetype for correcting one to three values on many rows: typing with Enter / arrow keys, paste from a spreadsheet, shift-click ranges, bulk actions, undo, and one save. Exports `EditableTableShell`, `useCellDrafts`, `parseClipboardGrid`. Scaffold with `design-baseline new-page editable-table <Name>`.
-- **Added (labels):** `changedCells`, `invalidCells`, `cellsPasted`, `undo`, `discardChanges`.
-- **Changed (`phone-decision-queue`):** the Undo button takes the shared `undo` label, so it is German in a German app. The `undo` prop label still wins.
-- **Consumer:** none. A project that passes a complete `BaselineLabels` object must add the five labels.
+- **Added (labels):** `changedCells`, `invalidCells`, `cellsPasted`, `discardChanges`.
+- **Consumer:** none. A project that passes a complete `BaselineLabels` object must add the four labels.
+- **Breaking:** no.
+
+## v0.132.0
+
+- **Changed (internal):** small helpers that existed in two to five copies exist once: the default link renderer, the media-query subscription, the badge variant of a workflow tone, the required marker, the error text, the sidebar's nav list and the toolbar-band condition. The props of `CrudDialogFooter`, `FormPageActions` and `WizardShell` are derived from the component they wrap. MANIFEST: `analytics-dashboard` 4.11, `crud-dialog` 3.14, `form-page` 3.4, `grouped-list` 4.10, `import-wizard` 3.11, `kanban-board` 3.11, `list-with-detail` 4.18, `phone-decision-queue` 1.3, `phone-detail-stack` 1.5, `phone-status-overview` 1.5, `raw-select` 1.4.0, `transaction-document` 1.13.
+- **Fixed:** on a coarse pointer (a touch tablet) controls have their touch size on the first client render, not only after an effect.
+- **Added:** `useMediaQuery` (`hooks/use-mobile`), `errorText` (`lib/utils`), `RequiredMarker` (`ui/label`).
+- **Consumer:** nothing to do; the public props are unchanged.
+- **Breaking:** no.
+
+## v0.131.0
+
+- **Removed:** props and exports nobody uses, with one migration row each in `docs/PACKAGE.md`: `CRUD_ERRORS`, `useCrudErrors` and `DEFAULT_CRUD_DIALOG_LABELS` (`crud-dialog` 3.13), `StatementRow` `indent` (`statement-with-filters` 2.15), `MatrixGridShell` `getRowId` (`matrix-grid` 4.2), `TextareaField` `helperText` (`raw-textarea` 1.4), `BottomNavItem` `end`, and the `MAX_INLINE_FIELDS` and `PAGE_SHELL_FRAME_KEYS` exports of `PageFrame`.
+- **Removed (internal, not in any barrel):** `SurfaceFrame` `overflow` and `ref`, and the `LABEL_MIN` and `TableBulk` exports. A vendored copy that uses `overflow="auto"` needs its own inner horizontal scroller.
+- **Removed (dependency):** `vaul`. No component used it (ADR-0022).
+- **Consumer:** none of the known projects uses any of these from the package, so the bump needs no edit. A project that imports `vaul` itself must list it in its own `package.json`.
+- **Breaking:** yes, for code outside the known projects that still uses one of the names above.
+
+## v0.130.1
+
+- **Fixed (`settings-table` 3.12):** the header cell of the actions column has a name for screen readers, as `list-with-detail` already had.
+- **Changed (internal; `list-with-detail` 4.17, `matrix-grid` 4.1, `structure-builder` 1.3):** the bulk-selection handlers, the row checkbox label, the previous/next buttons, the row presentation setup and the rule "one primary action per header" exist once instead of once per shell.
+- **Consumer:** nothing to do; the public props are unchanged.
+- **Breaking:** no.
+
+## v0.130.0
+
+- **Fixed (labels):** more default strings follow the label preset, so a German page no longer shows them in English: `ErrorBoundary` on a page with `<html lang="de">` and no provider, `FeedbackButton`, `KeyValueRow` (`detail-overview` 4.13), the highlight marker of `StatementTable` (`statement-with-filters` 2.14), and the phone pages `phone-document-view` 1.4 (contract 1.3), `phone-lookup-list` 1.3 (contract 1.2), `phone-thread` 1.3 and `phone-decision-queue` 1.2. English text is unchanged, and every per-call label still wins.
+- **Added (labels):** 27 keys in `BaselineLabels`, from `valueMissing` to `queueDone`.
+- **Removed (labels):** the `BaselineLabelsContext` export. It returned English on a German page without a provider. Use `useLabels()`; a class component renders a small function component that calls it.
+- **Consumer:** a German project can drop overrides that only translated these strings. A project that passes a complete `BaselineLabels` object must add the new keys. A German browser test that looks for one of the English strings must look for the German one.
+- **Breaking:** only for code that imports `BaselineLabelsContext`; no known project does.
+
+## v0.129.1
+
+- **Fixed (`list-with-detail` 4.16, `feed-inbox` 3.9):** Enter or Space on a control inside a clickable row, such as its `⋯` menu, no longer opens the row too. The card-grid and action-row presentations did this; every clickable row and cell now ignores keys that come from a control inside it.
+- **Fixed (`testing/invariants`):** the `InvariantCode` type lists `figureOverflow`, so a TypeScript project can name it in `knownGaps`.
+- **Consumer:** none.
 - **Breaking:** no.
 
 ## v0.129.0

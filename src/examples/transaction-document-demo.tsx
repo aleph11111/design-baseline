@@ -31,6 +31,7 @@ import {
   type TransactionDocumentShellProps,
   type WorkflowStep,
 } from "@/components/archetypes/transaction-document";
+import { demoParam } from "./demoParam";
 
 type Variant = "order" | "offer" | "purchase" | "shipped" | "compact" | "worst-title" | "locked-start" | "large-amounts";
 const noop = () => {};
@@ -436,12 +437,10 @@ function largeAmounts(): TransactionDocumentShellProps {
 // HashRouter keeps it there: `#/a/transaction-document?variant=shipped`), never
 // through the strip: the default view is the strip's four options, and its
 // pixel baseline must not move.
+const hashVariant = demoParam("variant");
 const initialVariant: Variant =
-  typeof window === "undefined" ? "order"
-    : window.location.hash.includes("variant=shipped") ? "shipped"
-      : window.location.hash.includes("variant=worst-title") ? "worst-title"
-        : window.location.hash.includes("variant=locked-start") ? "locked-start"
-          : window.location.hash.includes("variant=large-amounts") ? "large-amounts" : "order";
+  hashVariant === "shipped" || hashVariant === "worst-title" || hashVariant === "locked-start" || hashVariant === "large-amounts"
+    ? hashVariant : "order";
 
 export function TransactionDocumentDemo() {
   const [variant, setVariant] = React.useState<Variant>(initialVariant);

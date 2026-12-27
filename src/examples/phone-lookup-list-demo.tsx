@@ -1,6 +1,7 @@
 import * as React from "react";
 import { PhoneLookupList, type PhoneLookupRow } from "@/components/archetypes/phone-lookup-list";
 import { Button } from "@/components/ui/button";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-lookup-list demo: a remote lot lookup driven by typing. The default
@@ -40,7 +41,7 @@ function search(query: string, type: LotType): PhoneLookupRow[] {
 }
 
 export function PhoneLookupListDemo(): React.ReactElement {
-  const [pinned] = React.useState(() => window.location.hash.match(/[?&]state=([a-z-]+)/)?.[1]);
+  const [pinned] = React.useState(() => demoParam("state"));
   const [query, setQuery] = React.useState(pinned === "idle" ? "" : (pinned === "no-match" || pinned === "empty") ? "zzz" : "2x");
   const [type, setType] = React.useState<LotType>("lots");
   const [settled, setSettled] = React.useState({ query, type });

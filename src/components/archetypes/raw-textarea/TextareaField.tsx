@@ -30,8 +30,6 @@ export interface TextareaFieldProps
   label?: React.ReactNode;
   /** Muted helper line below the textarea. Renders alongside `error` — same frame slot as every other field. */
   hint?: React.ReactNode;
-  /** Muted helper line below the textarea. Renders alongside `error`. @deprecated use `hint`. */
-  helperText?: React.ReactNode;
   /** Error message below the textarea. Wires `aria-invalid`. */
   error?: React.ReactNode;
   /** Show the required marker by the label and set the native `required` attribute. */
@@ -57,7 +55,6 @@ export interface TextareaFieldProps
 export function TextareaField({
   label,
   hint,
-  helperText,
   error,
   required,
   mono = false,
@@ -73,8 +70,6 @@ export function TextareaField({
   ref,
   ...props
 }: TextareaFieldProps) {
-  // `helperText` is the pre-frame alias for `hint`.
-  const helper = hint ?? helperText;
   // Frame wiring (id scheme + the aria-describedby join + aria-invalid) shared
   // with NativeField and SelectField; the counter id is this field's own.
   const {
@@ -83,7 +78,7 @@ export function TextareaField({
     errorId,
     describedBy: frameDescribedBy,
     invalid,
-  } = useFieldIds({ id, hint: helper, error });
+  } = useFieldIds({ id, hint, error });
   const countId = `${fieldId}-count`;
 
   // Track length for the counter without forcing the field to be controlled:
@@ -138,7 +133,7 @@ export function TextareaField({
         )}
         {...props}
       />
-      {helper && <FieldHint id={hintId}>{helper}</FieldHint>}
+      {hint && <FieldHint id={hintId}>{hint}</FieldHint>}
       {error && <FieldError id={errorId}>{error}</FieldError>}
       {hasCount && (
         <p className="text-right text-sm tabular-nums text-muted-foreground">

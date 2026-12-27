@@ -52,8 +52,6 @@ export type MatrixGridShellProps<Cell> = {
   rows: MatrixRow<Cell>[];
   /** Heading for the sticky first column (e.g. "Customer", "Student"). */
   rowHeaderLabel?: React.ReactNode;
-  /** Override the row identifier. Defaults to `row.id`. */
-  getRowId?: (row: MatrixRow<Cell>) => string;
   /** Determines whether a cell is "filled". Default: `cell != null`. */
   isFilled?: (cell: Cell | undefined) => boolean;
   /** Renders content for filled cells. Empty cells render no content by default. */
@@ -113,7 +111,6 @@ export function MatrixGridShell<Cell>({
   columns,
   rows,
   rowHeaderLabel,
-  getRowId,
   isFilled,
   renderCell,
   renderEmptyCell,
@@ -127,7 +124,6 @@ export function MatrixGridShell<Cell>({
 }: MatrixGridShellProps<Cell>) {
   const fullBleed = useFullBleedClass();
   const isFilledFn = isFilled ?? defaultIsFilled;
-  const rowIdOf = getRowId ?? ((r: MatrixRow<Cell>) => r.id);
   const clickable = onCellClick !== undefined || inspector !== undefined;
   const selection = inspector?.selection ?? null;
   // Only the latest request may apply: an earlier, slower guard answer is dropped.
@@ -143,11 +139,11 @@ export function MatrixGridShell<Cell>({
     inspector.onSelectionChange(next);
   }
   // prev / next step the rows (lines), keeping the column.
-  const at = selection ? rows.findIndex((r) => rowIdOf(r) === selection.rowId) : -1;
+  const at = selection ? rows.findIndex((r) => r.id === selection.rowId) : -1;
   const step = (d: -1 | 1) => {
     const row = at >= 0 ? rows[at + d] : undefined;
     return row && selection
-      ? () => void requestSelect({ rowId: rowIdOf(row), columnKey: selection.columnKey })
+      ? () => void requestSelect({ rowId: row.id, columnKey: selection.columnKey })
       : undefined;
   };
 
@@ -173,7 +169,7 @@ export function MatrixGridShell<Cell>({
           <MatrixGridHead columns={columns} rowHeaderLabel={rowHeaderLabel} />
           <tbody>
             {rows.map((row) => {
-              const rowKey = rowIdOf(row);
+              const rowKey = row.id;
               const rowSelected = selection?.rowId === rowKey;
               return (
                 <tr

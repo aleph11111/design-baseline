@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "../../ui/button";
 import {
   Sheet,
@@ -11,6 +11,7 @@ import {
 } from "../../ui/sheet";
 import { useLabels } from "../../../lib/labels";
 import { cn } from "../../../lib/utils";
+import { StepButtons } from "../shared";
 import { DETAIL_OVERLAY_CLASS } from "../shared/detailOverlay";
 
 /** The open intersection: the row (line) and the column it was opened from. */
@@ -54,12 +55,7 @@ function NavButtons({ onClose, onPrev, onNext }: Pick<PanelProps, "onClose" | "o
   const L = useLabels();
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <Button variant="outline" size="icon" aria-label={L.previous} disabled={!onPrev} onClick={onPrev}>
-        <ChevronUp className="h-4 w-4" />
-      </Button>
-      <Button variant="outline" size="icon" aria-label={L.next} disabled={!onNext} onClick={onNext}>
-        <ChevronDown className="h-4 w-4" />
-      </Button>
+      <StepButtons onPrev={onPrev} onNext={onNext} />
       <Button variant="ghost" size="icon" aria-label={L.close} onClick={onClose}>
         <X className="h-4 w-4" />
       </Button>

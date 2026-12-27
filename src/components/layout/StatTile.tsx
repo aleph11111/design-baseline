@@ -39,7 +39,7 @@ export type StatTileProps = {
  * Shared layout primitive (used by detail-overview's `stats` slot and the
  * analytics-dashboard KPI row). Visual contract:
  *   [Label (12px medium muted)]
- *   [value (display-stat mono semibold tabular)]
+ *   [value (display-stat, regular weight, tabular)]
  *   [hint — the context line (xs muted, optional)]
  *
  * The cell carries no border of its own — the strip draws the outer boundary

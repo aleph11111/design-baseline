@@ -53,6 +53,47 @@ export function computeBulkSelection<Row>(
 }
 
 /**
+ * The checkbox column's toggles. Both report the visible ticked ids only, so an id a filter
+ * hides never travels with a toggle.
+ */
+export function bulkToggles(
+  { selectedSet, allIds, visibleSelected, allSelected }: BulkSelection,
+  onBulkSelectChange?: (selectedIds: string[]) => void,
+): { onToggleAll: () => void; onToggleRow: (rowId: string) => void } {
+  return {
+    onToggleAll: () => onBulkSelectChange?.(allSelected ? [] : allIds),
+    onToggleRow: (rowId) =>
+      onBulkSelectChange?.(
+        selectedSet.has(rowId) ? visibleSelected.filter((id) => id !== rowId) : [...visibleSelected, rowId],
+      ),
+  };
+}
+
+/**
+ * A row checkbox's accessible name: the consumer's `selectRow`, else "Select {name}" from a text
+ * identifier cell or `getRowLabel`, else the flat "Select row".
+ */
+export function resolveRowSelectLabel<Row>({
+  L,
+  row,
+  identifierCol,
+  getRowLabel,
+  selectRow,
+}: {
+  L: BaselineLabels;
+  row: Row;
+  identifierCol?: { cell: (row: Row) => React.ReactNode };
+  getRowLabel?: (row: Row) => string | undefined;
+  selectRow?: string | ((row: Row) => string);
+}): string {
+  if (selectRow !== undefined) return typeof selectRow === "function" ? selectRow(row) : selectRow;
+  const cell = identifierCol?.cell(row);
+  if (typeof cell === "string" || typeof cell === "number") return L.selectRowNamed(cell);
+  const name = getRowLabel?.(row);
+  return name ? L.selectRowNamed(name) : L.selectRow;
+}
+
+/**
  * The count caption: "{n} selected" while a visible row is selected AND a bulk action exists
  * (a selection with no bulk action is visually indistinguishable from "no selection"),
  * otherwise "{n} {rowLabel}" — or `undefined` when no `rowLabel` is set. One derivation the

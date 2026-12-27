@@ -21,6 +21,8 @@ export { resolveListState, type ListStatePhase, type ResolveListStateInput } fro
 
 export { ListStateView, type ListStateViewProps, type ListStateLabels } from "./ListStateView";
 
+export { StepButtons, type StepButtonsProps } from "./StepButtons";
+
 export { ActionFooterBar, type ActionFooterBarProps } from "./ActionFooterBar";
 
 export { deriveSubmittingLabel, resolveSubmittingLabel } from "./submittingLabel";
@@ -53,6 +55,8 @@ export { ScrollCue, FIRST_COLUMN_CLASS, type ScrollCueProps } from "./ScrollCue"
 
 export {
   computeBulkSelection,
+  bulkToggles,
+  resolveRowSelectLabel,
   resolveCountLabel,
   resolveBulkActions,
   type BulkSelection,

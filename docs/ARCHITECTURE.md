@@ -41,7 +41,6 @@ Two independent verification paths, both donor-only (never copied to targets):
 | `bin/new-page.mjs` + `templates/` | The shipped page scaffolder and its one template per page archetype (see §7) |
 | `.github/workflows/tag-version.yml` | CI that creates the `v<version>` git tag from `package.json` when missing — the tag consumers pin |
 | `src/examples/<slug>-demo.tsx` | Sandbox demo per archetype — the "generic-ness contract" proving the primitive has zero domain-type leakage. Donor-dev only, **never copied** to targets |
-| `src/examples/DemoNextApp.tsx` / `DemoViteApp.tsx` | Reference wiring for Next.js 16 App Router / Vite + React Router 7 consumers |
 | `gallery/` | Donor-dev Vite app (`Gallery.tsx`, `registry.ts`, `layout-demos.tsx`) that mounts every demo behind a nav; also the buildable `gallery-dist/` surface the dashboard hub iframes per `docs/PLUGIN-CONTRACT.md` |
 | `docs/archetypes/MANIFEST.json` | Versioned registry: `plugin` block (hub-binding metadata + declared actions), `namespaces`, the `archetypes` array (key, slug, version, promoted_from/promoted_at, source_spec_version, spec, primitives_dir, example), and the `methodology` array (the cross-archetype methodology docs: slug, version, status, doc, governs) |
 | `docs/archetypes/<slug>.md` | Stack-agnostic **contract** per archetype (see §5) |

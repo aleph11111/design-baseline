@@ -1,6 +1,5 @@
 "use client";
 import * as React from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "../../ui/button";
 import { DetailOverlay, useDetailOverlay } from "./DetailOverlay";
 import { PageFrame, type PageFrameProps, type PageShellFrameProps } from "../../layout/PageFrame";
@@ -17,9 +16,12 @@ import { TableBody } from "./presentations/TableBody";
 import { CardGridBody } from "./presentations/CardGridBody";
 import { ActionRowBody } from "./presentations/ActionRowBody";
 import {
+  bulkToggles,
   computeBulkSelection,
   resolveBulkActions,
   resolveListState,
+  resolveRowSelectLabel,
+  StepButtons,
   type RowAction,
   type TableColumn,
 } from "../shared";
@@ -315,19 +317,9 @@ export function ListWithDetailBody<Row>(
         selected: selection.selectedSet,
         allSelected: selection.allSelected,
         someSelected: selection.someSelected,
-        onToggleAll: () => onBulkSelectChange?.(selection.allSelected ? [] : selection.allIds),
-        onToggleRow: (rowId: string) =>
-          onBulkSelectChange?.(
-            selection.selectedSet.has(rowId)
-              ? selection.visibleSelected.filter((id) => id !== rowId)
-              : [...selection.visibleSelected, rowId],
-          ),
+        ...bulkToggles(selection, onBulkSelectChange),
         selectAllLabel: labels?.selectAll ?? L.selectAll,
-        rowLabel: (row: Row) => {
-          if (labels?.selectRow !== undefined) return labels.selectRow;
-          const name = identifierCol?.cell(row);
-          return typeof name === "string" || typeof name === "number" ? L.selectRowNamed(name) : L.selectRow;
-        },
+        rowLabel: (row: Row) => resolveRowSelectLabel({ L, row, identifierCol, selectRow: labels?.selectRow }),
       }
     : undefined;
 
@@ -366,16 +358,9 @@ export function ListWithDetailBody<Row>(
     const target = selectedIndex < 0 ? undefined : rows[selectedIndex + delta];
     return target !== undefined && onRowSelect ? () => leaveDetail(() => handleRowSelect(target)) : undefined;
   };
-  const prev = stepTo(-1);
-  const next = stepTo(1);
   const stepper = detailStepping ? (
     <div data-slot="detail-stepper" className="flex shrink-0 items-center gap-1">
-      <Button variant="outline" size="icon" aria-label={labels?.previous ?? L.previous} disabled={!prev} onClick={prev}>
-        <ChevronUp className="h-4 w-4" />
-      </Button>
-      <Button variant="outline" size="icon" aria-label={labels?.next ?? L.next} disabled={!next} onClick={next}>
-        <ChevronDown className="h-4 w-4" />
-      </Button>
+      <StepButtons onPrev={stepTo(-1)} onNext={stepTo(1)} labels={labels} />
     </div>
   ) : null;
 

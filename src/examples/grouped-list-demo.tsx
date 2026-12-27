@@ -18,6 +18,7 @@ import { KeyValueList, KeyValueRow } from "@/components/archetypes/detail-overvi
 import { GroupedListLeadDemo } from "./lead-demo";
 import { Badge } from "@/components/ui/badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { demoParam } from "./demoParam";
 
 // ---------------------------------------------------------------------------
 // Domain types — recipes by cuisine. Written without reference to the source
@@ -96,7 +97,7 @@ const VARIANTS = ["taxonomy", "work-queue"] as const;
 
 export function GroupedListDemo() {
   // `?variant=lead` (a hash variant, like detail-overview's): the page with a lead.
-  const lead = typeof window !== "undefined" && window.location.hash.includes("variant=lead");
+  const lead = demoParam("variant") === "lead";
   // Variant switch: taxonomy groups (the default) or the work-queue variant
   // (groups keyed by workflow step).
   const [variant, setVariant] = useState<(typeof VARIANTS)[number]>("taxonomy");

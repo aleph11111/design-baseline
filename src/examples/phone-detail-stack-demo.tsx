@@ -1,5 +1,6 @@
 import * as React from "react";
 import { PhoneDetailStackShell, type PhoneDetailCard } from "@/components/archetypes/phone-detail-stack";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-detail-stack demo. The default is the full record with the action
@@ -114,8 +115,7 @@ const PROSE_CARDS: PhoneDetailCard[] = [
 type State = "record" | "no-action" | "plan" | "prose" | "loading" | "empty" | "error";
 
 function stateFromHash(): State {
-  const m = window.location.hash.match(/[?&]state=([a-z-]+)/);
-  const s = m?.[1];
+  const s = demoParam("state");
   return s === "no-action" || s === "plan" || s === "prose" || s === "loading" || s === "empty" || s === "error" ? s : "record";
 }
 
@@ -125,7 +125,7 @@ export function PhoneDetailStackDemo(): React.ReactElement {
   return (
     <PhoneDetailStackShell
       title={state === "prose" ? "Step 3 · First session" : state === "plan" ? "Treatment plan" : "Lot 1042"}
-      line={window.location.hash.includes("state=line") ? { name: "Harbour Street Workshop", actions: [{ label: "Sign out", onClick: () => {} }] } : undefined}
+      line={demoParam("state") === "line" ? { name: "Harbour Street Workshop", actions: [{ label: "Sign out", onClick: () => {} }] } : undefined}
       back={{ onBack: () => window.history.back() }}
       cards={state === "empty" ? [] : state === "prose" ? PROSE_CARDS : state === "plan" ? PLAN_CARDS : CARDS}
       isLoading={state === "loading"}

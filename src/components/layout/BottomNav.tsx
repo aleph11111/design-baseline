@@ -15,10 +15,7 @@ import type { NavItem } from "./Sidebar";
 import { useLabels } from "../../lib/labels";
 
 /** A `NavItem`, so one route list feeds `<AppSidebar>` and `<BottomNav>` alike. */
-export interface BottomNavItem extends NavItem {
-  /** @deprecated Use `exact` — `end` is react-router's name for the same flag. */
-  end?: boolean;
-}
+export type BottomNavItem = NavItem;
 
 interface BottomNavProps {
   items: readonly BottomNavItem[];

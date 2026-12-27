@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SettingsTableBody, SettingsTableShell, type SettingsColumn } from "./SettingsTableShell";
 import { PageFrame } from "../../layout/PageFrame";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 type Row = { id: string; name: string };
 
@@ -574,16 +575,7 @@ describe("SettingsTableBody — phone toolbar band", () => {
 
   it("collapses the toolbar into the Filter sheet like a PageFrame page, keeping the add action", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
-    window.matchMedia = ((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub(() => true);
     const { container } = render(
       <SettingsTableBody
         rows={makeRows(2)}
@@ -713,5 +705,15 @@ describe("SettingsTableShell — editDialog follows the pane's visibility", () =
     render(<Page />);
     expect(pane().className).toContain("hidden w-1/2 @4xl:block @4xl:border-l");
     expect(pane().closest('[data-slot="settings-table-body"]')!.className).toContain("@container");
+  });
+});
+
+describe("SettingsTableShell actions column", () => {
+  it("names the header cell, from the preset or from labels.rowActions", () => {
+    const base = { title: "T", rows: makeRows(1), columns, getRowId: (row: Row) => row.id, rowActions: [{ label: "Edit", onSelect: () => {} }] };
+    const { rerender } = render(<SettingsTableShell {...base} />);
+    expect(screen.getByRole("columnheader", { name: "Row actions" })).toBeTruthy();
+    rerender(<SettingsTableShell {...base} labels={{ rowActions: "Aktionen" }} />);
+    expect(screen.getByRole("columnheader", { name: "Aktionen" })).toBeTruthy();
   });
 });

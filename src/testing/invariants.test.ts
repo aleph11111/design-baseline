@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // through the package's own export, as a consumer imports it
 import { assertPageInvariants, checkPageInvariants } from "design-baseline/testing/invariants";
@@ -13,6 +14,16 @@ import { PhoneFrame } from "../components/layout/PhoneFrame";
 const page = (problems: string[]) => ({ evaluate: async () => problems as never });
 
 describe("page invariants", () => {
+  it("types every problem code the measurement emits", () => {
+    const read = (f: string) => readFileSync(`${process.cwd()}/src/testing/${f}`, "utf8");
+    // A problem string starts with its code: `overflow: …`, "phoneNav: …".
+    const code = read("invariants.mjs").replace(/^\s*(\/\/|\*).*$/gm, "");
+    const emitted = new Set([...code.matchAll(/[`"]([a-z][A-Za-z]+): /g)].map((m) => m[1]));
+    const union = read("invariants.d.mts").match(/type InvariantCode =([^;]+);/)![1]!;
+    const typed = new Set([...union.matchAll(/"(\w+)"/g)].map((m) => m[1]));
+    expect([...emitted].sort()).toEqual([...typed].sort());
+  });
+
   it("passes the device's phone flag into the measurement", async () => {
     let arg: { mobile: boolean; tap: number } | undefined;
     await checkPageInvariants({ evaluate: async (_fn, a) => { arg = a as never; return [] as never; } }, devices.phone);

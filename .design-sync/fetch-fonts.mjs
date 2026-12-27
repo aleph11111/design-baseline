@@ -5,7 +5,7 @@
 // @font-face stylesheet. Re-runnable; skips existing woff2. So the DS ships its
 // fonts instead of depending on the gallery's runtime Google-Fonts <link>.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

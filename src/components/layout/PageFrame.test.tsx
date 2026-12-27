@@ -15,6 +15,7 @@ import { SegmentedControl } from "../ui/segmented-control";
 import { ControlDensityProvider } from "../ui/toolbar-band";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../ui/sheet";
 import { SectionCard } from "./SectionCard";
+import { matchMediaStub } from "../../../test-support/matchMedia";
 
 afterEach(cleanup);
 
@@ -94,16 +95,7 @@ describe("PageFrame — mobile filter sheet (below xl)", () => {
       writable: true,
       value: width,
     });
-    window.matchMedia = ((query: string) => ({
-      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub((query) => width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1));
   }
 
   afterEach(() => setViewport(1280));
@@ -315,16 +307,7 @@ describe("PageFrame — mobile filter sheet (below xl)", () => {
 describe("PageFrame — stack body (ADR-0015)", () => {
   function setViewport(width: number) {
     Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
-    window.matchMedia = ((query: string) => ({
-      matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub((query) => width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1));
   }
   afterEach(() => setViewport(1280));
 
@@ -417,16 +400,7 @@ describe("PageFrame — desktop toolbar cap", () => {
     window.matchMedia = realMatchMedia;
   });
   beforeEach(() => {
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub();
   });
 
   it("keeps up to the cap inline and renders no Filter trigger", () => {

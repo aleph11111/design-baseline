@@ -6,6 +6,7 @@ import {
   SettingsTableBody,
   type SettingsColumn,
 } from "../settings-table";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 afterEach(() => {
   cleanup();
@@ -44,17 +45,7 @@ describe("SettingsPageShell — one page frame (ADR-0008)", () => {
     const original = window.matchMedia;
     const originalWidth = window.innerWidth;
     window.innerWidth = 430;
-    window.matchMedia = ((query: string) => ({
-      // useIsMobile asks `(max-width: 767px)`; match only the narrow query.
-      matches: /max-width/.test(query),
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    })) as typeof window.matchMedia;
+    window.matchMedia = matchMediaStub((query) => /max-width/.test(query));
     try {
       render(<SettingsPageShell title="Workspace" tabs={tabs} />);
       expect(

@@ -20,16 +20,6 @@ describe("TextareaField", () => {
     expectFieldHintOnly(screen.getByLabelText("Notes"), "Markdown is fine.");
   });
 
-  it("accepts the deprecated helperText alias for hint", () => {
-    render(
-      <TextareaField label="Notes" helperText="Markdown is fine." />,
-    );
-    expectFieldHintOnly(
-      screen.getByLabelText("Notes"),
-      "Markdown is fine.",
-    );
-  });
-
   it("co-renders the hint with the error — both named by aria-describedby, and marks the field invalid", () => {
     render(
       <TextareaField

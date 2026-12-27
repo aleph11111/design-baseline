@@ -78,42 +78,21 @@ describe("SurfaceFrame — canonical bounded surface", () => {
   // Tailwind's sr-only is position:absolute. Without a positioned frame its
   // containing block sits outside the scroll box, the overflow doesn't clip
   // it, and a label scrolled past the edge widens the whole page.
-  it("is the containing block for sr-only descendants in both overflow modes", () => {
-    for (const overflow of ["auto", "hidden"] as const) {
-      const { container } = render(
-        <SurfaceFrame overflow={overflow}>
-          <div style={{ width: 3000 }}>
-            <span className="sr-only">label</span>
-          </div>
-        </SurfaceFrame>,
-      );
-      const frame = container.firstElementChild as HTMLElement;
-      expect(frame.className).toMatch(/(^|\s)relative(\s|$)/);
-      expect(frame.contains(container.querySelector(".sr-only"))).toBe(true);
-      cleanup();
-    }
+  it("is the containing block for sr-only descendants", () => {
+    const { container } = render(
+      <SurfaceFrame>
+        <div style={{ width: 3000 }}>
+          <span className="sr-only">label</span>
+        </div>
+      </SurfaceFrame>,
+    );
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame.className).toMatch(/(^|\s)relative(\s|$)/);
+    expect(frame.contains(container.querySelector(".sr-only"))).toBe(true);
   });
 
-  it("clips by default and scrolls horizontally in the named `auto` mode", () => {
-    const clipped = render(
-      <SurfaceFrame>b</SurfaceFrame>,
-    );
-    expect((clipped.container.firstElementChild as HTMLElement).className).toContain(
-      "overflow-clip",
-    );
-    expect(
-      (clipped.container.firstElementChild as HTMLElement).className,
-    ).not.toContain("overflow-x-auto");
-    cleanup();
-
-    const scrolling = render(
-      <SurfaceFrame overflow="auto">b</SurfaceFrame>,
-    );
-    expect((scrolling.container.firstElementChild as HTMLElement).className).toContain(
-      "overflow-x-auto",
-    );
-    expect(
-      (scrolling.container.firstElementChild as HTMLElement).className,
-    ).not.toContain("overflow-clip");
+  it("clips its content without being a scroll container", () => {
+    const { container } = render(<SurfaceFrame>b</SurfaceFrame>);
+    expect((container.firstElementChild as HTMLElement).className).toContain("overflow-clip");
   });
 });

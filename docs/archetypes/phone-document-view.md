@@ -2,7 +2,7 @@
 key: Pdv
 slug: phone-document-view
 kind: phone-page
-version: 1.2
+version: 1.3
 promoted_from: see MANIFEST.json
 promoted_at: 2026-12-10
 source_spec_version: n/a (no source spec — fleet-synthesis promotion from the phone-surface archetype family design, docs/superpowers/plans/2026-12-10-phone-surface-archetype-family-design.md)
@@ -67,7 +67,8 @@ Pick it over its neighbours (`docs/CHOOSING-A-SURFACE.md`):
 - The page renders exactly this shell and nothing around it.
 - Every tap target is at least 44px.
 - No new dependency: PDF rendering and sharing are the platform's.
-- Copy is overridable per call; English defaults.
+- Default copy follows the project's language preset (English or German) and is
+  overridable per call.
 
 ## Checks
 

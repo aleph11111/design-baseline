@@ -11,8 +11,7 @@ const noop = () => {};
  * (no desktop-first flash). The server snapshot is `false`: SSR markup matches
  * the desktop render. `unknown` is the answer where there is no viewport to ask.
  */
-function useBelow(breakpoint: number, unknown = false) {
-  const query = `(max-width: ${breakpoint - 1}px)`;
+export function useMediaQuery(query: string, unknown = false): boolean {
   // jsdom (consumer test suites rendering a PageFrame) has no matchMedia.
   const has = typeof window !== "undefined" && typeof window.matchMedia === "function";
   const subscribe = React.useCallback(
@@ -27,6 +26,9 @@ function useBelow(breakpoint: number, unknown = false) {
   const getSnapshot = () => (has ? window.matchMedia(query).matches : unknown);
   return React.useSyncExternalStore(subscribe, getSnapshot, () => unknown);
 }
+
+const useBelow = (breakpoint: number, unknown?: boolean) =>
+  useMediaQuery(`(max-width: ${breakpoint - 1}px)`, unknown);
 
 /** `unknown`: what to assume on the server and in jsdom. Pass `true` on a phone-first surface. */
 export function useIsMobile(unknown = false) {

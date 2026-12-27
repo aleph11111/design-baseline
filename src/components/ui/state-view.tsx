@@ -3,7 +3,7 @@ import * as React from "react";
 import { AlertTriangle, type LucideIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "./alert";
 import { Button } from "./button";
-import { cn } from "../../lib/utils";
+import { cn, errorText } from "../../lib/utils";
 import { useLabels } from "../../lib/labels";
 
 export type StateViewVariant = "loading" | "empty" | "error";
@@ -57,12 +57,6 @@ export type StateViewProps = {
   action?: React.ReactNode;
   className?: string;
 };
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === "string") return error;
-  return fallback;
-}
 
 /**
  * StateView — the single owner of the three async planes (loading / empty /
@@ -119,7 +113,7 @@ export function StateView({
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>{title ?? labels?.error ?? L.errorTitle}</AlertTitle>
           <AlertDescription className="flex flex-col gap-2">
-            <span>{description ?? message ?? errorMessage(error, L.errorFallback)}</span>
+            <span>{description ?? message ?? errorText(error, L.errorFallback)}</span>
             {onRetry && (
               <Button
                 variant="outline"
@@ -200,7 +194,7 @@ export function InlineError({
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="flex flex-col gap-2">
-        <span>{message ?? errorMessage(error, L.errorFallback)}</span>
+        <span>{message ?? errorText(error, L.errorFallback)}</span>
         {onRetry && (
           <Button variant="outline" size="sm" className="w-fit" onClick={onRetry}>
             {retryLabel ?? L.retry}

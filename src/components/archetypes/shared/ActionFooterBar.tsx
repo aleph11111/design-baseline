@@ -13,6 +13,10 @@ import { useLabels } from "../../../lib/labels";
 export type ActionFooterBarProps = {
   // Primary action (rightmost button)
   primaryLabel?: string;
+  /**
+   * Omitted, the primary button is `type="submit"` and submits the closest <form>.
+   * Pass it when submission is controlled imperatively.
+   */
   onPrimary?: () => void;
   primaryDisabled?: boolean;
   /**
@@ -20,7 +24,11 @@ export type ActionFooterBarProps = {
    * with the resolved submitting label.
    */
   isSubmitting?: boolean;
-  /** Explicit submitting label; overrides the English derivation. */
+  /**
+   * Label of the primary button while `isSubmitting`. Omitted, it is derived from
+   * `primaryLabel` ("Save" → "Saving…"). That derivation only works for English;
+   * a non-English consumer MUST pass this ("Speichern" → "Speicherning…").
+   */
   submittingLabel?: string;
 
   /**
@@ -33,7 +41,10 @@ export type ActionFooterBarProps = {
   secondaryLabel?: string;
   onSecondary?: () => void;
 
-  // Destructive action (leading/left edge)
+  /**
+   * Destructive action, on the leading (left) edge. Omit it when the entity cannot be
+   * deleted. `onDestructive` opens the consumer's confirm flow, not the mutation itself.
+   */
   destructiveLabel?: string;
   onDestructive?: () => void;
   /**
@@ -45,11 +56,12 @@ export type ActionFooterBarProps = {
   showDestructive?: boolean;
   /**
    * When true, the destructive button renders disabled (no spinner) — a
-   * static gate distinct from `isDeleting`'s in-flight state. Defaults to false.
+   * static gate distinct from `isDeleting`'s in-flight state (view mode, a
+   * business rule). Defaults to false.
    */
   destructiveDisabled?: boolean;
 
-  /** Overflow slot, rendered left of the secondary/primary group. */
+  /** Slot for further actions (Duplicate, Archive, Export), left of the secondary/primary group. */
   overflowMenu?: React.ReactNode;
 
   /**

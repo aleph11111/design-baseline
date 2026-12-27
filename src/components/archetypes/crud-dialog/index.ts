@@ -23,10 +23,7 @@ export type {
   UseCrudDialogModeResult,
 } from "./useCrudDialogMode";
 
-export {
-  useCrudDialogController,
-  DEFAULT_CRUD_DIALOG_LABELS,
-} from "./useCrudDialogController";
+export { useCrudDialogController } from "./useCrudDialogController";
 export type {
   CrudDialogLabels,
   CrudDialogMutation,
@@ -34,4 +31,4 @@ export type {
   UseCrudDialogControllerResult,
 } from "./useCrudDialogController";
 
-export { CRUD_ERRORS, CRUD_DISCARD_PROMPT, confirmDiscard, useConfirmDiscard, useCrudErrors } from "./crudStrings";
+export { CRUD_DISCARD_PROMPT, confirmDiscard, useConfirmDiscard } from "./crudStrings";

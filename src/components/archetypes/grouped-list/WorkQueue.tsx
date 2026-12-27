@@ -8,7 +8,7 @@ import { SectionCard } from "../../layout/SectionCard";
 import { ToolbarLeadContext } from "../../layout/ToolbarBand";
 import { useLabels } from "../../../lib/labels";
 import { cn } from "../../../lib/utils";
-import type { WorkflowStep, WorkflowTone } from "../shared/workflowStep";
+import { WORKFLOW_TONE_BADGE, type WorkflowStep, type WorkflowTone } from "../shared/workflowStep";
 import { GroupedListSection, type GroupedListSectionProps } from "./GroupedListSection";
 
 /** The work queue's three views — a closed set, so no status tab is ever always empty. */
@@ -67,13 +67,6 @@ export type WorkQueueGroupsProps<Row> = Pick<
   density: "open" | "archive";
 };
 
-const BADGE: Record<WorkflowTone, "secondary" | "warning" | "destructive" | "success"> = {
-  default: "secondary",
-  warning: "warning",
-  danger: "destructive",
-  success: "success",
-};
-
 // Bounded density: fixed single-line row heights (44px open, 38px archive).
 const DENSITY = {
   open: "[&_tbody_tr]:h-11",
@@ -106,7 +99,7 @@ export function WorkQueueGroups<Row>({ groups, density, ...table }: WorkQueueGro
           className={cn(DENSITY[density], ROW)}
           actions={
             <span className="flex items-center gap-2">
-              <Badge variant={BADGE[tone]} className="tabular-nums">{g.rows.length}</Badge>
+              <Badge variant={WORKFLOW_TONE_BADGE[tone]} className="tabular-nums">{g.rows.length}</Badge>
               {g.bulkAction ? (
                 <Button size="sm" variant="outline" className={cn("-my-1.5 h-7 text-xs", touchTarget)} onClick={g.bulkAction.onSelect}>
                   {g.bulkAction.label}
@@ -166,7 +159,7 @@ export function WaitingAgeCell({ days, thresholds, since }: WaitingAgeCellProps)
   const tone: WorkflowTone = days >= thresholds.danger ? "danger" : days >= thresholds.warning ? "warning" : "default";
   return (
     <span className="inline-flex items-center gap-1.5" data-slot="waiting-age" data-tone={tone}>
-      <Badge variant={BADGE[tone]} className="tabular-nums">{L.waitingDays(days)}</Badge>
+      <Badge variant={WORKFLOW_TONE_BADGE[tone]} className="tabular-nums">{L.waitingDays(days)}</Badge>
       {since ? <span className="text-xs text-muted-foreground">{since}</span> : null}
     </span>
   );

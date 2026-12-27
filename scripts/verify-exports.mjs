@@ -21,8 +21,8 @@
 //      must exist on disk.
 //   3. Every exported barrel carries `"use client";` as its first statement
 //      (P4): the directive marks a module boundary, so one per barrel covers
-//      its whole subtree — 24 barrels (23 archetype `index.ts` +
-//      `layout/index.ts`), mechanically checkable.
+//      its whole subtree — one per archetype `index.ts` plus
+//      `layout/index.ts`, mechanically checkable.
 //   4. `files` ships no compiled CSS (P5/P6): every `.css` file inside the
 //      `files` scopes stays source CSS under `src/styles/` — the compiled-CSS
 //      skew objection dies because a consumer compiles every class from
@@ -42,7 +42,7 @@
 //      not the layer import's specifier, which differs between the copy channel
 //      (`./tokens.layer.css`) and the package channel (`design-baseline/…`).
 //   7. Every consumer-measured leaf carries `"use client";` as its first line
-//      (ADR-0006): invariant 3's one-directive-per-barrel covers the 24
+//      (ADR-0006): invariant 3's one-directive-per-barrel covers the
 //      `index.ts` barrels, but `./ui/*` (and the layout/archetypes leaves) are
 //      exported directly as source, so a consumer resolving, say,
 //      `@/components/ui/sidebar` through `node_modules/` needs the leaf itself
@@ -96,14 +96,13 @@
 //         exit 0 all invariants hold; exit 1 at least one broken; exit 2
 //         package.json unreadable/malformed.
 //
-// The module is importable: `hasAtAliasImports`, `resolveExportTargets`,
-// `barrelHasUseClient`, and `filesShipCompiledCss` are pure and exported
-// (see scripts/verify-exports.test.mjs). Only `main()` touches argv, the
-// filesystem, stdout, and the exit code, and it runs only when the file
-// is the entry point — importing it scans nothing.
+// The module is importable: the per-invariant predicates are exported (see the
+// `export` list at the end and scripts/verify-exports.test.mjs). Only `main()`
+// touches argv, stdout, and the exit code, and it runs only when the file is
+// the entry point — importing it scans nothing.
 
 import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // The four packaged source dirs invariant 1 walks and whose import graph must
@@ -113,7 +112,7 @@ import { pathToFileURL } from 'node:url';
 const PACKAGED_DIRS = ['src/components', 'src/lib', 'src/hooks', 'src/utils'];
 
 // The exported barrels invariant 3 requires `"use client";` on (P4). Derived
-// from the actual archetype directories rather than hardcoded 23, so a new
+// from the actual archetype directories rather than hardcoded, so a new
 // archetype folder is required to carry the directive the moment its
 // `index.ts` exists — the check grows with the tree instead of a list to
 // hand-update.

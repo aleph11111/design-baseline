@@ -4,19 +4,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { GroupedListShell } from "./GroupedListShell";
 import { GroupedListSection } from "./GroupedListSection";
 import type { ListColumn } from "../list-with-detail";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 // jsdom has no matchMedia; the list body reads it (via useIsMobile) on mount.
 if (!window.matchMedia) {
-  window.matchMedia = ((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  window.matchMedia = matchMediaStub();
 }
 
 afterEach(cleanup);

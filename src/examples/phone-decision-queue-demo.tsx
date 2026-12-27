@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { PhoneDecisionQueueShell, type QueueDecision } from "@/components/archetypes/phone-decision-queue";
+import { demoParam } from "./demoParam";
 
 /**
  * phone-decision-queue demo — a sample-box triage (domain far from any source
@@ -32,13 +33,8 @@ const decisions: [QueueDecision, QueueDecision, QueueDecision] = [
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function demoState(): string {
-  const read = () => new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("state") ?? "";
-  return read();
-}
-
 export function PhoneDecisionQueueDemo(): React.ReactElement {
-  const state = demoState();
+  const state = demoParam("state");
   const total = SAMPLES.length;
   const [items, setItems] = React.useState<Sample[]>(state === "last" ? SAMPLES.slice(-1) : state === "empty" ? [] : state === "undo" ? SAMPLES.slice(1) : SAMPLES);
   const [history, setHistory] = React.useState<Sample[]>(state === "undo" ? SAMPLES.slice(0, 1) : []);

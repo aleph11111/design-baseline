@@ -44,4 +44,15 @@ describe("getInteractiveRowProps", () => {
     props.onKeyDown!(keyEvent("a"));
     expect(onActivate).not.toHaveBeenCalled();
   });
+
+  it("ignores keys that bubble from a control inside the row", () => {
+    const onActivate = vi.fn();
+    const props = getInteractiveRowProps(onActivate);
+    for (const key of ["Enter", " "]) {
+      const event = { ...keyEvent(key), target: {}, currentTarget: {} } as unknown as React.KeyboardEvent;
+      props.onKeyDown!(event);
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    }
+    expect(onActivate).not.toHaveBeenCalled();
+  });
 });

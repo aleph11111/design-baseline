@@ -6,7 +6,7 @@ import { Button } from "../../ui/button";
 import { StateView } from "../../ui/state-view";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../../ui/sheet";
 import { PageFrame, type PageShellFrameProps } from "../../layout/PageFrame";
-import { type HeaderAction, type HeaderActions } from "../../layout/HeaderActions";
+import { claimPrimary, type HeaderAction } from "../../layout/HeaderActions";
 import { useLabels } from "../../../lib/labels";
 
 /** The coverage check: how many palette items are not placed in the tree yet,
@@ -127,19 +127,7 @@ export function StructureBuilderShell({
     history && ready ? { label: L.structureHistory, icon: History, onSelect: () => openHistory(true) } : undefined;
   const saveAction: HeaderAction | undefined =
     onSave && ready ? { label: saving ? L.saving : L.save, onSelect: onSave, disabled: !dirty || saving } : undefined;
-  // Spread `…actions` first so the consumer's `menu` (a destructive Delete can
-  // only live there) and `renderLink` survive — this shell rewrites only the
-  // primary/secondary slots; the frame renders the rest.
-  const headerActions: HeaderActions | undefined =
-    historyAction || saveAction || actions ? {
-      ...actions,
-      primary: saveAction ?? actions?.primary,
-      secondary: [
-        ...(historyAction ? [historyAction] : []),
-        ...(saveAction && actions?.primary ? [actions?.primary] : []),
-        ...(actions?.secondary ?? []),
-      ],
-    } : undefined;
+  const headerActions = claimPrimary(actions, saveAction, historyAction ? [historyAction] : []);
 
   const headerBadges =
     badges || (dirty && ready) ? (

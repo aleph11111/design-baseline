@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { CrudDialogSheet } from "./CrudDialogSheet";
+import { matchMediaStub } from "../../../../test-support/matchMedia";
 
 afterEach(() => {
   cleanup();
@@ -36,11 +37,7 @@ describe("CrudDialogSheet — desktop width steps", () => {
 describe("CrudDialogSheet — mobile", () => {
   it("is full-viewport at xl (no inline width)", () => {
     vi.stubGlobal("innerWidth", 500);
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: 500 <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    vi.stubGlobal("matchMedia", matchMediaStub((query) => 500 <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1)));
     expect(sheetStyle("xl").width).toBe("");
   });
 });

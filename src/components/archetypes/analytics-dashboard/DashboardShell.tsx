@@ -2,7 +2,7 @@
 import * as React from "react";
 import { PageFrame, type PageShellFrameProps } from "../../layout/PageFrame";
 import { SurfaceFrame } from "../../layout/SurfaceFrame";
-import { has } from "../../layout/ToolbarBand";
+import { hasToolbarBand } from "../../layout/ToolbarBand";
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -32,7 +32,7 @@ export function DashboardShell({
   children,
   ...frame
 }: DashboardShellProps): React.ReactElement {
-  const hasBand = has(frame.toolbar) || has(frame.viewSwitch) || has(frame.count) || has(frame.viewOptions);
+  const hasBand = hasToolbarBand(frame);
   return (
     <PageFrame {...frame} body="stack">
       {/* First child is not a card: the band rides on an empty one (ADR-0015 rule 5). */}

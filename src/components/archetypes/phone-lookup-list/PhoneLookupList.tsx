@@ -37,7 +37,7 @@ export type PhoneLookupFallback = {
   children: React.ReactNode;
 };
 
-/** Every string the archetype renders on its own; English defaults. */
+/** Every string the archetype renders on its own; defaults come from the label preset. */
 export type PhoneLookupListLabels = ListStateLabels & {
   /** Accessible name of the search input. Default "Search". */
   search?: string;
@@ -145,7 +145,7 @@ export function PhoneLookupList<T extends string = string>({
         )}
       </div>
       <div data-slot="phone-lookup-results" data-phase={phase} className="pt-4">
-        {phase === "idle" && <StateView variant="empty" message={labels?.idle ?? "Type to search"} />}
+        {phase === "idle" && <StateView variant="empty" message={labels?.idle ?? L.lookupIdle} />}
         {phase === "results" ? (
           <ul className="space-y-3">
             {results.map((row) => (
@@ -159,7 +159,7 @@ export function PhoneLookupList<T extends string = string>({
               error={error}
               onRetry={onRetry}
               labels={labels}
-              emptyMessage={labels?.noMatch ?? "No matches"}
+              emptyMessage={labels?.noMatch ?? L.noMatches}
             />
           )
         )}
