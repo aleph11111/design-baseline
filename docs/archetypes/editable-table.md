@@ -52,7 +52,7 @@ The page renders through the one page frame (ADR-0008), slot by slot:
 - **Keyboard.** Enter and Arrow Down go to the next editable cell of the column, Shift+Enter and Arrow Up to the previous one; read-only cells are skipped. Focus selects the cell's text. Escape restores the stored value. Ctrl/Cmd+Z undoes.
 - **Paste.** Several lines or columns from a spreadsheet fill down and right from the focused cell. Rows stay aligned: a value meant for a read-only cell is dropped, never shifted to the next row. The user is told how many cells were filled and how many values had no cell.
 - **Range selection.** Shift-click on a checkbox applies to every shown row in between.
-- **One undo** covers typing, pasting and bulk actions. Keystrokes in one cell are one step.
+- **One undo** covers typing, pasting and bulk actions. Keystrokes in one cell are one step; every paste and every bulk action is its own.
 - **Drafts survive filtering.** A change on a hidden row stays counted and is saved.
 - **Bulk actions change drafts**, not stored data, when they change a value of an editable column.
 
@@ -65,7 +65,7 @@ The page renders through the one page frame (ADR-0008), slot by slot:
 
 ## States
 
-Loading, error (with retry), empty and filtered-empty are the shared list planes. While saving, the cells and the save bar are disabled. The page reports success or failure; after a partial failure only the saved cells lose their drafts.
+Loading, error (with retry), empty and filtered-empty are the shared list planes. While saving, the cells, the bulk band and the save bar are disabled, and a draft that changed after the save began stays open. The page reports success or failure; after a partial failure only the saved cells lose their drafts.
 
 ## Data
 

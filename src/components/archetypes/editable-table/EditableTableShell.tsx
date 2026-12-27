@@ -129,7 +129,9 @@ export function EditableTableShell<Row>({
   const fullBleed = useFullBleedClass();
   const compact = useCompactDensity();
   const tableRef = React.useRef<HTMLTableElement>(null);
-  const [notice, setNotice] = React.useState<string | null>(null);
+  // The paste result holds only for the drafts that paste produced; any later edit retires it.
+  const [pasted, setPasted] = React.useState<{ text: string; revision: number } | null>(null);
+  const notice = pasted?.revision === drafts.revision ? pasted.text : null;
   const { setOpen, overlayProps } = useDetailOverlay({
     selectedRowId,
     onDetailClose,
@@ -216,7 +218,10 @@ export function EditableTableShell<Row>({
       }),
     );
     drafts.apply(changes);
-    setNotice(L.cellsPasted(changes.length, dropped));
+    setPasted({
+      text: L.cellsPasted(changes.length, dropped),
+      revision: drafts.revision + (changes.length > 0 ? 1 : 0),
+    });
   };
 
   // ── Bands ────────────────────────────────────────────────────────────────
@@ -238,7 +243,13 @@ export function EditableTableShell<Row>({
       {bulkBand && (
         // Pinned below the app header (`--db-sticky-top`), so a range ticked far down the rows can be
         // changed without scrolling back.
-        <div className="sticky top-[var(--db-sticky-top,0px)] z-10 rounded-t-surface bg-surface-raised">
+        <div
+          inert={isSaving}
+          className={cn(
+            "sticky top-[var(--db-sticky-top,0px)] z-10 rounded-t-surface bg-surface-raised",
+            isSaving && "[&>*]:opacity-50",
+          )}
+        >
           <BandChrome slot="table-bulk-band">
             <ToolbarBand
             count={L.selectedCount(selection.visibleSelected.length)}
@@ -332,10 +343,11 @@ export function EditableTableShell<Row>({
                               placeholder={col.edit.placeholder?.(row)}
                               value={drafts.text(rowId, col.key)}
                               disabled={isSaving}
-                              onChange={(e) => {
-                                setNotice(null);
-                                drafts.apply([{ rowId, columnKey: col.key, text: e.target.value }]);
-                              }}
+                              onChange={(e) =>
+                                drafts.apply([{ rowId, columnKey: col.key, text: e.target.value }], {
+                                  typing: true,
+                                })
+                              }
                               onFocus={(e) => e.currentTarget.select()}
                               onKeyDown={(e) => onCellKeyDown(e, index, rowId, col.key)}
                               onPaste={(e) => onCellPaste(e, index, col.key)}

@@ -95,7 +95,7 @@ export function EditableTableDemo() {
           onClick={() =>
             drafts.apply(
               rows
-                .filter((p) => selectedIds.includes(p.id) && !p.auction)
+                .filter((p) => selectedIds.includes(p.id) && !p.auction && !drafts.error(p.id, "price"))
                 .map((p) => ({
                   rowId: p.id,
                   columnKey: "price",

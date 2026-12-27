@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { EditableTableDemo } from "./editable-table-demo";
-import { parseClipboardGrid } from "@/components/archetypes/editable-table";
+import { EditableTableShell, parseClipboardGrid, useCellDrafts } from "@/components/archetypes/editable-table";
 
 afterEach(cleanup);
 
@@ -87,6 +87,61 @@ describe("EditableTableShell", () => {
     expect(price("Fern").value).toBe("8.50");
     expect(screen.queryByText(/not saved/)).toBeNull();
   });
+});
+
+it("keeps a bulk action on one row apart from the typing before it", () => {
+  render(<EditableTableDemo />);
+  type(price("Lavender"), "6.00");
+  fireEvent.click(screen.getAllByRole("checkbox", { name: "Select row" })[0]!);
+  fireEvent.click(button("Raise price 5 %"));
+  fireEvent.click(button("Raise price 5 %"));
+  expect(price("Lavender").value).toBe("6.62");
+  fireEvent.click(button("Undo"));
+  expect(price("Lavender").value).toBe("6.30");
+  fireEvent.click(button("Undo"));
+  expect(price("Lavender").value).toBe("6.00");
+});
+
+it("drops the paste message once something else changes the drafts", () => {
+  render(<EditableTableDemo />);
+  paste(price("Lavender"), "5.00\n6.00");
+  expect(screen.getByRole("status").textContent).toBe("2 cells filled");
+  fireEvent.click(button("Save"));
+  expect(screen.getByRole("status").textContent).toBe("");
+  fireEvent.click(screen.getAllByRole("checkbox", { name: "Select row" })[0]!);
+  fireEvent.click(button("Raise price 5 %"));
+  expect(screen.getByText("1 change not saved").textContent).toBe("1 change not saved");
+});
+
+it("keeps a draft that changed while its older text was being saved", () => {
+  const { result } = renderHook(() => useCellDrafts({ stored: () => "4.50" }));
+  const cell = { rowId: "p1", columnKey: "price" };
+  act(() => result.current.apply([{ ...cell, text: "5.00" }]));
+  const saving = result.current.changes;
+  act(() => result.current.apply([{ ...cell, text: "5.25" }]));
+  act(() => result.current.discard(saving));
+  expect(result.current.text("p1", "price")).toBe("5.25");
+  act(() => result.current.discard(result.current.changes));
+  expect(result.current.changes).toEqual([]);
+});
+
+it("takes the bulk band out of reach while saving", () => {
+  const Page = () => (
+    <EditableTableShell
+      title="Prices"
+      rows={[{ id: "p1" }]}
+      columns={[{ key: "name", header: "Name", cell: (r) => r.id }]}
+      getRowId={(r) => r.id}
+      drafts={useCellDrafts({ stored: () => "" })}
+      onSave={() => {}}
+      isSaving
+      selectedIds={["p1"]}
+      onBulkSelectChange={() => {}}
+      bulkActions={<button>Raise</button>}
+    />
+  );
+  render(<Page />);
+  expect(screen.getByText("Raise").closest("[inert]")).not.toBeNull();
 });
 
 describe("parseClipboardGrid", () => {

@@ -21,5 +21,5 @@ The operator asked on 2026-12-25 for pages where "viele Daten" can be edited fas
 
 ## Consequences
 
-- `list-with-detail` and `settings-table` keep their "no inline edit" rule and point here.
+- `list-with-detail` and `settings-table` keep their "no inline edit" rule; `docs/CHOOSING-A-SURFACE.md` points here.
 - The rows are not virtualised. The first page has 175 rows; a page with thousands filters or pages first.
